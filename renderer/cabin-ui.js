@@ -20,7 +20,7 @@ let st = null, ranking = [], obsUrl = '';
 /* ---------- réglages (stockés dans db.cabinCfg, poussés au moteur) ---------- */
 const DEF = {
   enabled: true, window: { enabled: true, everyMin: 20 }, flyover: { enabled: true, radiusKm: 20, warnMin: 5 }, routeAnnounce: true, countries: true,
-  quiz: { enabled: true, everyMin: 25, answerSec: 75 }, arrivalGuess: true, chatGapMin: 6,
+  quiz: { enabled: true, mode: 'auto', everyMin: 25, answerSec: 75, firstMin: 8, bonus: 50, order: 'list', fillAuto: true, questions: [] }, arrivalGuess: true, chatGapMin: 6,
   turbulence: { enabled: false, auto: true, random: false, everyMin: 45, answerSec: 60, penalty: 50, sensitivity: 'medium' },
   dutyFree: { enabled: true, priceMult: 1 },
   title: { autoPropose: true, template: '✈️ {indicatif} · {depart} → {arrivee} · {avion} | !embarquer pour monter à bord', category: 'Microsoft Flight Simulator 2024' },
@@ -50,6 +50,16 @@ function bindSettings(){
   sw('cbCountries', () => c.countries, v => c.countries = v);
   sw('cbQuiz', () => c.quiz.enabled, v => c.quiz.enabled = v);
   rng('cbQuizEvery', ' min', () => c.quiz.everyMin, v => c.quiz.everyMin = v);
+  // v2.5 — quiz : mode automatique / manuel, délais, temps de réponse, miles, questions perso.
+  rng('cbQuizFirst', ' min', () => c.quiz.firstMin, v => c.quiz.firstMin = v);
+  rng('cbQuizSec', ' s', () => c.quiz.answerSec, v => c.quiz.answerSec = v);
+  rng('cbQuizBonus', ' miles', () => c.quiz.bonus, v => c.quiz.bonus = v);
+  sw('cbQuizFillAuto', () => c.quiz.fillAuto, v => c.quiz.fillAuto = v);
+  const qm = $('cbQuizMode'); qm.value = c.quiz.mode; qm.addEventListener('change', () => { c.quiz.mode = qm.value; push(); renderQuizEditor(); });
+  const qo = $('cbQuizOrder'); qo.value = c.quiz.order; qo.addEventListener('change', () => { c.quiz.order = qo.value; push(); });
+  $('cbQuiz').addEventListener('change', renderQuizEditor);
+  bindQuizEditor();
+  renderQuizEditor();
   sw('cbArrival', () => c.arrivalGuess, v => c.arrivalGuess = v);
   rng('cbChatGap', ' min', () => c.chatGapMin, v => c.chatGapMin = v);
   sw('cbTurb', () => c.turbulence.enabled, v => c.turbulence.enabled = v);
@@ -94,6 +104,77 @@ FBCabin.turbulence = async () => {
   st = r.state; renderState();
   m.className = 'status-msg ' + (r.ok ? 'ok' : 'err');
   m.textContent = r.ok ? 'Signal ceinture allumé ✓' : !cfg().turbulence.enabled ? "Active d'abord l'alerte turbulences (réglages à gauche)." : "Impossible maintenant : il faut un vol en cours, pas d'alerte déjà en cours, et au moins un passager actif dans le chat.";
+};
+
+/* ---------- v2.5 — éditeur des questions du quiz (mode manuel) ---------- */
+function renderQuizEditor(){
+  const c = cfg(), q = c.quiz;
+  if(!$('cbQuizOpts')) return;
+  $('cbQuizOpts').classList.toggle('dimmed', !q.enabled);
+  $('cbQuizManual').classList.toggle('hidden', q.mode !== 'manual');
+  if(q.mode !== 'manual') return;
+  const asked = new Set((st && st.quizAsked) || []);
+  const list = $('cbQuizList');
+  list.innerHTML = q.questions.length ? q.questions.map((x, i) => `
+    <div class="quiz-q${asked.has(x.id) ? ' asked' : ''}" data-i="${i}">
+      <div class="quiz-q-head"><b>Question ${i + 1}</b>${asked.has(x.id) ? '<span class="cb-tag">déjà posée ce vol</span>' : ''}
+        <span class="quiz-q-actions">
+          <button class="icon-btn" type="button" data-act="ask" title="Poser cette question maintenant (vol en cours)">▶ Poser</button>
+          <button class="icon-btn" type="button" data-act="up" title="Monter"${i ? '' : ' disabled'}>↑</button>
+          <button class="icon-btn" type="button" data-act="down" title="Descendre"${i < q.questions.length - 1 ? '' : ' disabled'}>↓</button>
+          <button class="icon-btn" type="button" data-act="del" title="Supprimer">✕</button>
+        </span></div>
+      <input type="text" data-k="text" maxlength="300" placeholder="Ex. : Quel est le surnom de l'A380 ?" value="${esc(x.text)}">
+      <div class="quiz-q-grid">
+        <label>Réponse<input type="text" data-k="answer" maxlength="200" placeholder="${x.type === 'number' ? 'Ex. : 853' : 'Ex. : Superjumbo|Super Jumbo'}" value="${esc(x.answer)}"></label>
+        <label>Type<select data-k="type"><option value="text"${x.type !== 'number' ? ' selected' : ''}>Texte</option><option value="number"${x.type === 'number' ? ' selected' : ''}>Nombre (le plus proche)</option></select></label>
+        ${x.type === 'number' ? `<label>Unité<input type="text" data-k="unit" maxlength="12" placeholder="ft, NM, kg…" value="${esc(x.unit || '')}"></label>` : ''}
+        <label title="Vide : la question arrive au fil de l'intervalle, pendant la croisière">Apparition (min après décollage)<input type="number" data-k="atMin" min="0" max="1440" step="1" placeholder="au fil du vol" value="${x.atMin ?? ''}"></label>
+        <label>Temps de réponse (s)<input type="number" data-k="answerSec" min="15" max="900" step="5" placeholder="${q.answerSec}" value="${x.answerSec ?? ''}"></label>
+        <label>Miles<input type="number" data-k="bonus" min="0" max="10000" step="10" placeholder="${q.bonus}" value="${x.bonus ?? ''}"></label>
+      </div>
+    </div>`).join('') : '<div class="hint">Aucune question pour l\'instant : ajoute la première ci-dessous.</div>';
+}
+function quizNum(v){ return v === '' || v == null || !isFinite(+v) ? null : +v; }
+function bindQuizEditor(){
+  const list = $('cbQuizList'); if(!list) return;
+  const qOf = e => { const card = e.target.closest('.quiz-q'); return card ? { card, i: +card.dataset.i, q: cfg().quiz.questions[+card.dataset.i] } : null; };
+  list.addEventListener('input', e => {
+    const r = qOf(e), k = e.target.dataset.k; if(!r || !r.q || !k) return;
+    r.q[k] = ['atMin', 'answerSec', 'bonus'].includes(k) ? quizNum(e.target.value) : e.target.value;
+    push();
+  });
+  list.addEventListener('change', e => { if(e.target.dataset.k === 'type') renderQuizEditor(); });
+  list.addEventListener('click', async e => {
+    const b = e.target.closest('button[data-act]'); if(!b) return;
+    const r = qOf(e); if(!r) return;
+    const qs = cfg().quiz.questions, act = b.dataset.act;
+    if(act === 'ask') return FBCabin.quizNow(r.q.id);
+    if(act === 'del'){ if(!confirm('Supprimer cette question ?')) return; qs.splice(r.i, 1); }
+    if(act === 'up' && r.i > 0) [qs[r.i - 1], qs[r.i]] = [qs[r.i], qs[r.i - 1]];
+    if(act === 'down' && r.i < qs.length - 1) [qs[r.i + 1], qs[r.i]] = [qs[r.i], qs[r.i + 1]];
+    push(); renderQuizEditor();
+  });
+}
+FBCabin.quizAdd = () => {
+  const qs = cfg().quiz.questions;
+  qs.push({ id: 'q' + Date.now().toString(36), text: '', answer: '', type: 'text', unit: '', atMin: null, answerSec: null, bonus: null });
+  push(); renderQuizEditor();
+  const last = $('cbQuizList').querySelector('.quiz-q:last-child input[data-k="text"]'); if(last) last.focus();
+};
+FBCabin.quizNow = async (id) => {
+  const c = cfg(), m = $('cbTurbMsg');
+  if(window.cabin.setConfig) await window.cabin.setConfig(c); // questions tout juste tapées incluses
+  const r = await window.cabin.quizNow(id);
+  st = r.state; renderState(); renderQuizEditor();
+  m.className = 'status-msg ' + (r.ok ? 'ok' : 'err');
+  m.textContent = r.ok ? 'Quiz posé dans le chat ✓'
+    : !c.enabled ? "Active d'abord « À bord »."
+    : !(st && st.flight) ? 'Il faut un vol en cours (tracker lancé ou embarquement ouvert).'
+    : st.quiz ? 'Un quiz est déjà en cours.'
+    : id ? 'Question incomplète : il faut un texte et une réponse (un nombre pour le type « Nombre »).'
+    : c.quiz.mode === 'manual' && !c.quiz.fillAuto ? 'Toutes tes questions ont déjà été posées pendant ce vol.'
+    : "Impossible maintenant : position de l'avion pas encore connue.";
 };
 
 /* ---------- état en direct ---------- */
@@ -456,7 +537,7 @@ async function init(){
   if(!window.cabin || !$('view-cabin')) return;
   try{ bindSettings(); }catch(e){ console.warn('[À bord] réglages', e); }
   window.cabin.setConfig(cfg());
-  window.cabin.onState(s => { st = s; renderState(); if($('view-cabin').classList.contains('active')) window.cabin.ranking().then(r => { ranking = r; renderRanking(); }); });
+  window.cabin.onState(s => { const askedSig = String((st && st.quizAsked) || ''); st = s; renderState(); if(String(s.quizAsked || '') !== askedSig) renderQuizEditor(); if($('view-cabin').classList.contains('active')) window.cabin.ranking().then(r => { ranking = r; renderRanking(); }); });
   window.cabin.onLanded(rec => onLanded(rec));
   window.cabin.onProposeTitle(s => { if(streamFeaturesOn()) FBCabin.openTitle(s); });
   window.cabin.onChannelLogin(r => { $('cbChanDevice').classList.add('hidden'); const m = $('cbChanMsg'); m.className = 'status-msg ' + (r.ok ? 'ok' : 'err'); m.textContent = r.ok ? `Compte ${r.login} connecté ✓` : `Connexion annulée ou refusée (${r.error}).`; renderChan(); });

@@ -106,6 +106,7 @@ contextBridge.exposeInMainWorld('cabin', {
   setPlan: (p) => ipcRenderer.send('cabin:setPlan', p),
   boarding: (action) => ipcRenderer.invoke('cabin:boarding', action),
   turbulence: () => ipcRenderer.invoke('cabin:turbulence'),
+  quizNow: (id) => ipcRenderer.invoke('cabin:quizNow', id || null), // v2.5
   shop: () => ipcRenderer.invoke('cabin:shop'),
   // v1.9 — publication GitHub Pages du carnet public (le jeton ne revient jamais vers l'interface)
   publishInfo: () => ipcRenderer.invoke('publish:info'),
@@ -163,6 +164,7 @@ contextBridge.exposeInMainWorld('winCtl', {
 
 contextBridge.exposeInMainWorld('tracker', {
   connect: () => ipcRenderer.invoke('tracker:connect'),
+  setSimConfig: (c) => ipcRenderer.invoke('tracker:setSimConfig', c), // v2.5 — MSFS / X-Plane
   disconnect: () => ipcRenderer.invoke('tracker:disconnect'),
   isConnected: () => ipcRenderer.invoke('tracker:isConnected'),
   stopTracking: () => ipcRenderer.invoke('tracker:stopTracking'),

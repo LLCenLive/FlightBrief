@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FlightBrief — the copilot for every simmer</title>
-<meta name="description" content="FlightBrief prepares your flights, tracks them live in Microsoft Flight Simulator, makes your callouts out loud like a real copilot, turns your tablet into an EFB with online ATC and keeps everything in your logbook. For streamers: OBS overlays, Twitch bot, chat passengers and Stream Deck. Free, open source, 100% local, in English, French and Spanish.">
+<meta name="description" content="FlightBrief prepares your flights, tracks them live in Microsoft Flight Simulator and X-Plane, reads your callouts out loud like a real copilot, turns your tablet into an EFB with online ATC and keeps everything in your logbook. For streamers: OBS overlays, Twitch bot, chat passengers and Stream Deck. Free, open source, 100% local, in French, English and Spanish.">
 <meta name="theme-color" content="#0c1226">
 <meta property="og:title" content="FlightBrief — the copilot for every simmer">
 <meta property="og:description" content="Voice copilot, tablet EFB with online ATC, flight ideas with VATSIM events, logbook, scratch map and Flight Wrapped — plus OBS overlays, Twitch bot and Stream Deck for streamers. Free and open source.">
@@ -49,7 +49,7 @@
     <div>
       <a class="pill-new" id="pillNew" href="#nouveautes"><b>New</b> v2.1.0 · VATSIM and IVAO events, redesigned career, tours →</a>
       <h1>Your flying copilot, <span class="grad">whether you stream or not.</span></h1>
-      <p class="lead">FlightBrief prepares your flight, tracks it live in Microsoft Flight Simulator, makes your callouts like a real copilot, turns your tablet into an EFB — and keeps everything in your logbook. And if you stream, your chat comes aboard.</p>
+      <p class="lead">FlightBrief prepares your flight, tracks it live in Microsoft Flight Simulator or X-Plane, reads your callouts out like a real copilot, turns your tablet into an EFB — and keeps everything in your logbook. And if you stream, your chat comes on board.</p>
       <div class="hero-cta">
         <a class="btn btn-main" id="heroDl" href="#telecharger">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
@@ -139,7 +139,7 @@
   <div class="wrap values-grid">
     <div class="value"><div class="vi" style="background:rgba(255,179,107,.14); color:var(--sun);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.35-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.65-9.5 9-9.5 9z"/></svg></div><div><b>Free, forever</b><span>No subscription, no ads, nothing locked.</span></div></div>
     <div class="value"><div class="vi" style="background:rgba(79,227,166,.13); color:var(--mint);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div><div><b>100% on your PC</b><span>No account, no cloud: everything stays on your PC.</span></div></div>
-    <div class="value"><div class="vi" style="background:rgba(124,196,255,.14); color:var(--sky);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg></div><div><b>Plugged into MSFS</b><span>Automatic tracking from taxi to parking.</span></div></div>
+    <div class="value"><div class="vi" style="background:rgba(124,196,255,.14); color:var(--sky);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg></div><div><b>Plugged into MSFS and X-Plane</b><span>Automatic tracking from taxi to parking.</span></div></div>
     <div class="value"><div class="vi" style="background:rgba(145,70,255,.18); color:#b995ff;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg></div><div><b>Built for Twitch</b><span>Three OBS sources and a bot that gets your chat playing.</span></div></div>
   </div>
 </div>
@@ -493,10 +493,10 @@
       <details><summary>Does the Twitch bot need my password?</summary><p>No. For it to read your chat, just enter your channel name. For it to reply, you register your own Twitch application once (a wizard guides you, 2 minutes), then connect an account (yours or one created for the bot) on Twitch's official page, with a simple code. FlightBrief never sees your password, and access is stored encrypted on your PC.</p></details>
       <details><summary>How do landing bets work?</summary><p>At top of descent, the bot announces the bets. Your viewers type <b>!bet</b> followed by a rate in ft/min (for example !bet 180). Bets close on short final, and at touchdown the closest guess to the real rate wins: their name shows on screen and they climb the leaderboard. Everything is set in the Twitch tab.</p></details>
       <details><summary>Windows shows a warning — is that normal?</summary><p>Yes. The installer isn't signed (a signing certificate costs several hundred euros a year), so Windows SmartScreen asks for confirmation the first time. Click “More info”, then “Run anyway”. The code is public on GitHub if you want to check what it does.</p></details>
-      <details><summary>Which simulators are supported?</summary><p>Live tracking works with Microsoft Flight Simulator (2020 and 2024) via SimConnect. The briefing, logbook, career, VATSIM / IVAO ATC and overlays work without a simulator. X-Plane support is being looked into.</p></details>
+      <details><summary>Which simulators are supported?</summary><p>Live tracking works with Microsoft Flight Simulator (2020 and 2024) through SimConnect, and with X-Plane 11 and 12, with no plugin to install. Briefing, logbook, career, VATSIM / IVAO ATC and overlays work without a simulator.</p></details>
       <details><summary>How do I install the app on my phone?</summary><p>In FlightBrief, Admin tab → Mobile app: enable access and scan the QR code. A page guides you step by step (only once), then you add the app to your home screen. It works on iPhone and Android.</p></details>
       <details><summary>Does the mobile app work without my PC?</summary><p>Yes, for viewing: your logbook, careers, tours and hangar stay available anywhere, even in airplane mode. To update them, or to follow a flight live, your phone must be on the same Wi-Fi as your PC, with FlightBrief open.</p></details>
-      <details><summary>What about Mac or Linux?</summary><p>FlightBrief is distributed for Windows, because Microsoft Flight Simulator runs on Windows. On Mac or Linux, you can run it from the <a id="srcLink" href="#" target="_blank" rel="noopener" style="color:var(--sun);">source code</a> (without live flight tracking).</p></details>
+      <details><summary>What about Mac or Linux?</summary><p>FlightBrief is distributed for Windows. On Mac or Linux, you can run it from the <a id="srcLink" href="#" target="_blank" rel="noopener" style="color:var(--sun);">source code</a> : live flight tracking works there with X-Plane (Microsoft Flight Simulator only exists on Windows).</p></details>
     </div>
   </div>
 </section>

@@ -12,7 +12,10 @@ const FILES = [
   'renderer/alerts-overlay.html', 'renderer/cabin-overlay.html', 'renderer/live-overlay.html', 'renderer/obs.html',
   'renderer/mobile/index.html', 'renderer/mobile/mobile.js', 'renderer/mobile/setup.html',
   'renderer/public-logbook/index.html', 'renderer/public-logbook/app.js',
-  'main.js', 'twitch.js', 'cabin.js', 'tracker.js', 'atc.js', 'shots.js', 'backups.js', 'public-logbook.js', 'predictions.js', 'checklists.js', 'suggest.js', 'mobile-tls.js', 'commands.js', 'dutyfree.js', 'github-pages.js', 'bugreport.js', 'stands.js', 'discord.js'
+  'main.js', 'twitch.js', 'cabin.js', 'tracker.js', 'atc.js', 'shots.js', 'backups.js', 'public-logbook.js', 'predictions.js', 'checklists.js', 'suggest.js', 'mobile-tls.js', 'commands.js', 'dutyfree.js', 'github-pages.js', 'bugreport.js',
+  // v2.5 — messages visibles de la connexion X-Plane, des events et de l'import VATSIM / IVAO
+  'xplane.js', 'events.js', 'netimport.js',
+  'stands.js', 'discord.js', 'renderer/online.js'
 ];
 const ATTRS = ['title', 'placeholder', 'aria-label', 'alt', 'data-label', 'data-tip', 'label', 'content'];
 const STOP = new Set(('le la les de du des un une et ou pour sur à au aux en pas ne est sont dans par avec ton ta tes ce cette ces '
@@ -20,10 +23,31 @@ const STOP = new Set(('le la les de du des un une et ou pour sur à au aux en pa
 
 // Noms propres, polices, unités, classes CSS : rien à traduire.
 const IGNORE = /^(\d[\d ]*\s?(ft|px|min|km|12px)|[A-Z][\w ]+ (Mono|Sans|Grotesk|Condensed|Petch)|Barlow.*|Rajdhani|Oswald|Poppins|Manrope|Roboto|Sora|Polygon|Stripe|Centurion|Lulu|Kéro|Pézenas|Val|Vario|Alt|Ctrl|Meta|End|Enter|Escape|Scrolllock|Android|Safari|Auto|Twitch( :)?|Bearer|Paris( CDG)?|Navigraph|Controller Examination|Aspen|Barra|Calvi|Courchevel|Gibraltar|Innsbruck|Lukla|Paro|Princess Juliana|Queenstown|Saba|Santos Dumont|Skiathos|Flight Wrapped|Toulouse Blagnac|Top of Descent|Microsoft Flight Simulator 2024|FlightBrief( local| Watch)?|\[FlightBrief\].*|feet per (minute|second)|invalid client|client secret|chat:read chat:edit|use strict|s ont|.*\b(hidden|show|small|hide-m|danger|err|ok|warn)$|[a-z-]+ [a-z0-9]+-|n dist|SIM ON GROUND.*|disabled title=.*|plane-marker v15|[a-z]+-vol[+-]|\d00 \d+px .*)$/;
+// v2.5 — Textes jamais affichés traduits dans l'appli, volontairement exclus du décompte :
+//  • rapport « Signaler un bug » (titres, infos techniques, journaux) : il part tel quel sur
+//    GitHub pour le développeur, et son aperçu est marqué data-no-i18n ;
+//  • messages de console, polices du canvas, en-tête Git, messages de commit du carnet public ;
+//  • exemples dans des <code> (jamais traduits à l'exécution) ;
+//  • morceaux de gabarits dont la phrase complète est déjà traduite (ternaires « Chargement / Retrait de … »,
+//    attribut title d'un gabarit HTML).
+const NOT_UI = new Set([
+  '### Ce qui se passe', '### Ce qui était attendu', '### Dernières erreurs ```', '### Pour le reproduire',
+  '(aucune erreur enregistrée)', "(rien d'autre que ta description)", '_(non précisé)_',
+  "_Journaux trop longs pour l'adresse : colle ici le rapport complet copié par FlightBrief._",
+  '_Rapport préparé par le bouton « Signaler un bug » de FlightBrief._',
+  "_Rapport trop long pour l'adresse : colle ici le rapport complet copié par FlightBrief (Ctrl+V)._",
+  'Windows / système', 'Écran', 'Appli ouverte depuis', 'activé, {0}{1}', 'connecté{0}{1}', ', vol en cours', '(lecture seule)',
+  'Promesse rejetée :', 'FlightBrief: validation auto des tours',
+  'FlightBrief : création du carnet de vol', 'FlightBrief : mise à jour du carnet de vol',
+  '700 {0}px {1}', 'italic 40px {0}', 'blob {0}0',
+  '!ivao 123456', '!vatsim 1234567', 'Lyon',
+  '{0} de {1}…', 'Retrait', 'title="Le premier grade commence à 0 h"',
+  '{0} étape{1} {2}{3}.', '{0} étape{1}{2}'
+]);
 // Un texte vaut traduction s'il ressemble à du français lisible (pas à du code, une classe CSS…).
 function isText(s) {
   const bare = s.replace(/\{\d+\}/g, ' ').trim();
-  if (!/\p{L}{2}/u.test(bare) || IGNORE.test(s)) return false;
+  if (!/\p{L}{2}/u.test(bare) || IGNORE.test(s) || NOT_UI.has(s) || /^sim\//.test(s)) return false;
   if (/^[\w.#:\-[\]=>*~+()"' ]+$/.test(bare) && /[#\[=]|\.[a-z]|^-|--/.test(bare) && !/\s\p{L}+\s/u.test(bare)) return false; // sélecteurs CSS
   if (/^(https?:|\/|\.\/|\.\.\/|data:|#[0-9a-f]{3,8}$)/i.test(bare)) return false;
   if (/^[a-z0-9_:\-.]+$/.test(bare)) return false;              // identifiants, clés

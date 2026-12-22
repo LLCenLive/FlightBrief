@@ -624,18 +624,71 @@ class FlightTracker extends EventEmitter {
   }
 
   isConnected() { return this._connected; }
+  simSource() { return this._connected ? this._source : null; }
 
-  async connect() {
+  // v2.5 — opts.sim : 'auto' (MSFS ou X-Plane, le premier qui répond), 'msfs' ou 'xplane'.
+  //        opts.xplaneHost / opts.xplanePort : X-Plane sur un autre PC du réseau.
+  async connect(opts) {
     if (this._connected) return { ok: true, already: true };
+    opts = opts || {};
+    const sim = ['msfs', 'xplane'].includes(opts.sim) ? opts.sim : 'auto';
+    if (sim === 'msfs') return this._connectMsfs();
+    if (sim === 'xplane') return this._connectXPlane(opts);
+    // Auto : les deux tentatives en parallèle, la première qui aboutit gagne.
+    const errors = [];
+    const attempt = (fn, label) => fn().then(r => ({ ok: true, r }), e => { errors.push(label + ' : ' + e.message); return { ok: false }; });
+    const msfs = this._probeMsfs();
+    const xp = this._probeXPlane(opts);
+    const first = await new Promise(resolve => {
+      let pending = 2;
+      const settle = res => { if (res.ok) resolve(res.r); else if (--pending === 0) resolve(null); };
+      attempt(() => msfs, 'MSFS').then(settle);
+      attempt(() => xp, 'X-Plane').then(settle);
+    });
+    if (!first) throw new Error('Aucun simulateur détecté : lance MSFS 2020/2024 ou X-Plane 11/12 avec un vol chargé, puis réessaie.');
+    // L'autre tentative, si elle aboutit aussi, est refermée aussitôt.
+    const other = first.kind === 'msfs' ? xp : msfs;
+    other.then(o => { try { o.kind === 'msfs' ? o.handle.close() : o.conn.close(); } catch (e) { /* ignoré */ } }, () => {});
+    return first.kind === 'msfs' ? this._attachMsfs(first) : this._attachXPlane(first.conn);
+  }
+
+  // Toujours une promesse (même si node-simconnect est introuvable, ex. hors Windows).
+  _probeMsfs() { return Promise.resolve().then(() => this._probeMsfsInner()); }
+  _probeMsfsInner() {
     const sc = loadSimconnect();
     const TIMEOUT_MS = 8000;
     const timeoutPromise = new Promise((_, reject) =>
       setTimeout(() => reject(new Error('Simulateur non détecté (MSFS doit être lancé et un vol chargé).')), TIMEOUT_MS));
-    const { recvOpen, handle } = await Promise.race([
-      sc.open('FlightBrief', sc.Protocol.KittyHawk),
-      timeoutPromise
-    ]);
+    return Promise.race([sc.open('FlightBrief', sc.Protocol.KittyHawk), timeoutPromise]).then(r => ({ kind: 'msfs', ...r }));
+  }
+  _probeXPlane(opts) { return Promise.resolve().then(() => this._probeXPlaneInner(opts)); }
+  _probeXPlaneInner(opts) {
+    const { XPlaneConnection } = require('./xplane');
+    const conn = new XPlaneConnection({ host: opts.xplaneHost, port: opts.xplanePort });
+    return conn.open(6000).then(() => ({ kind: 'xplane', conn }));
+  }
+  async _connectMsfs() { return this._attachMsfs(await this._probeMsfs()); }
+  async _connectXPlane(opts) { return this._attachXPlane((await this._probeXPlane(opts)).conn); }
+
+  // X-Plane : mêmes traitements que SimConnect, alimentés par xplane.js (voir ce fichier).
+  _attachXPlane(conn) {
+    this._handle = conn;
+    this._source = 'xplane';
+    this._connected = true;
+    this._fast = []; this._fastLast = null; this._fastFailed = false; this._fastSendIds = new Set();
+    this._sys = null; this._sysMissing = new Set();
+    conn.on('main', data => { if (Number.isFinite(data.lat) && Number.isFinite(data.lon)) this._processTelemetry(data); });
+    conn.on('fast', s => this._onFastSample(s));
+    conn.on('sys', s => { this._sys = s; });
+    conn.on('close', () => this._handleDisconnect());
+    this.emit('status', { connected: true, sim: conn.simName });
+    return { ok: true, sim: conn.simName };
+  }
+
+  _attachMsfs({ recvOpen, handle }) {
+    const sc = loadSimconnect();
     this._handle = handle;
+    this._source = 'msfs';
     this._connected = true;
 
     VARS.forEach((v, i) => {
@@ -752,6 +805,9 @@ class FlightTracker extends EventEmitter {
     try { FAST_VARS.forEach(v => { s[v.key] = d.readFloat64(); }); }
     catch (e) { return; }
     s.onGround = s.onGround > 0.5;
+    this._onFastSample(s);
+  }
+  _onFastSample(s) {
     this._fastLast = s;
     this._fast.push(s);
     const cutoff = s.ts - FAST_BUFFER_MS;

@@ -2010,7 +2010,23 @@ FBv15.watchStartTracker = async (btn) => {
   if(!(await window.tracker.isConnected())) toggleTrackerConnection();
 };
 FBv15.watchMute = (btn) => { watchMuteUntil = Date.now() + 30 * 60000; const card = btn.closest('.fx-card'); if(card) card.remove(); };
+// v2.5 — choix du simulateur (MSFS / X-Plane 11-12), poussé au processus principal.
+function simCfgR(){ return cfgIn(db, 'simCfg', { sim: 'auto', xplaneHost: '127.0.0.1', xplanePort: 49000 }); }
+function bindSimSettings(){
+  const c = simCfgR();
+  const send = () => window.tracker && window.tracker.setSimConfig && window.tracker.setSimConfig({ ...c });
+  send();
+  if(!$('simPanel')) return;
+  const src = $('simSource'), host = $('simXpHost'), port = $('simXpPort');
+  const showXp = () => $('simXpOpts').classList.toggle('hidden', c.sim === 'msfs');
+  src.value = c.sim; host.value = c.xplaneHost; port.value = c.xplanePort; showXp();
+  const push = () => { queueSaveDb(); send(); };
+  src.addEventListener('change', () => { c.sim = src.value; showXp(); push(); });
+  host.addEventListener('change', () => { c.xplaneHost = host.value.trim() || '127.0.0.1'; host.value = c.xplaneHost; push(); });
+  port.addEventListener('change', () => { const p = parseInt(port.value, 10); c.xplanePort = p > 0 && p < 65536 ? p : 49000; port.value = c.xplanePort; push(); });
+}
 function bindWatchSettings(){
+  try{ bindSimSettings(); }catch(e){ console.warn('[v2.5] simulateur', e); }
   const c = watchCfgR();
   if(window.watch) window.watch.setConfig({ enabled: c.enabled, autoStart: c.autoStart });
   if(!$('watchPanel')) return;
