@@ -4950,6 +4950,8 @@ async function endTour(){
    INIT
    ========================================================= */
 (async function init(){
+  // En ligne, les scripts suivants (v15.js … v23.js) peuvent arriver après la lecture des données.
+  if(document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r, { once: true }));
   await loadDb();
   await initTitlebar();
   attachLiveInputs();
