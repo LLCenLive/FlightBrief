@@ -15,7 +15,10 @@ const CACHE_MS = 15 * 60000;
 
 const up = s => String(s || '').trim().toUpperCase();
 const isIcao = s => /^[A-Z][A-Z0-9]{3}$/.test(s);
-const https = u => /^https:\/\//i.test(String(u || '')) ? String(u) : null;
+// Adresse https normalisée. L'apostrophe reste permise dans une URL : on l'encode, comme le reste, pour
+// qu'un lien venu du réseau ne puisse jamais sortir de l'attribut où il est affiché.
+const https = u => { try { const x = new URL(String(u || '')); return x.protocol === 'https:' ? x.href.replace(/'/g, '%27') : null; } catch (e) { return null; } };
+const safeId = s => String(s).replace(/[^\w-]/g, '');
 const time = s => { const t = Date.parse(s || ''); return Number.isFinite(t) ? t : null; };
 
 // Description lisible : sans HTML ni markdown lourd, espaces normalisés, longueur bornée.
@@ -50,7 +53,7 @@ function normVatsim(raw, lookupAirport) {
         .filter(r => isIcao(r.dep) && isIcao(r.arr));
       const icaos = (e.airports || []).map(a => a && a.icao).concat(routes.flatMap(r => [r.dep, r.arr]));
       return {
-        id: 'vatsim-' + e.id, network: 'vatsim', type: String(e.type || 'Event'),
+        id: 'vatsim-' + safeId(e.id), network: 'vatsim', type: String(e.type || 'Event'),
         name: String(e.name || 'Event').slice(0, 120), start: time(e.start_time), end: time(e.end_time),
         link: https(e.link), banner: https(e.banner),
         description: plainText(e.description || e.short_description, 3000),
@@ -67,7 +70,7 @@ function normIvao(raw, lookupAirport) {
         .filter(r => isIcao(r.dep) && isIcao(r.arr));
       const icaos = (Array.isArray(e.airports) ? e.airports : []).map(a => typeof a === 'string' ? a : a && (a.icao || a.id)).concat(routes.flatMap(r => [r.dep, r.arr]));
       return {
-        id: 'ivao-' + e.id, network: 'ivao', type: String(e.eventType || 'event').replace(/_/g, ' '),
+        id: 'ivao-' + safeId(e.id), network: 'ivao', type: String(e.eventType || 'event').replace(/_/g, ' '),
         name: String(e.title || e.name || 'Event').slice(0, 120), start: time(e.startDate), end: time(e.endDate),
         link: https(e.infoUrl), banner: https(e.imageUrl),
         description: plainText(e.description, 3000),
@@ -105,4 +108,4 @@ async function fetchEvents(fetchFn, opts) {
   try { return await inflight; } finally { inflight = null; }
 }
 
-module.exports = { fetchEvents, normVatsim, normIvao, plainText, _reset: () => { cache = null; } };
+module.exports = { https, fetchEvents, normVatsim, normIvao, plainText, _reset: () => { cache = null; } };

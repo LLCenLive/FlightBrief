@@ -189,7 +189,7 @@ window.FBOnline = {
     const [f] = await pick('.json,application/json', false);
     if (!f) return;
     let d = null;
-    try { d = JSON.parse(await f.text()); } catch (e) { /* message ci-dessous */ }
+    try { d = require('./clean').clean(JSON.parse(await f.text())); } catch (e) { /* message ci-dessous */ }
     if (!d || !Array.isArray(d.logbook)) return FBNotice.show({ kind: 'err', title: 'Import impossible', text: "Ce fichier n'est pas une sauvegarde FlightBrief (flightbrief-data-….json).", ms: 9000 });
     if (db.logbook.length && !confirm(`Remplacer les ${db.logbook.length} vols de ce navigateur par les ${d.logbook.length} vols du fichier ?`)) return;
     try { await saveDb(d); } catch (e) { return; } // déjà signalé

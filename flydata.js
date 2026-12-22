@@ -6,6 +6,7 @@
    ========================================================= */
 const { suggest, pickDiverse, bestRunwayFt } = require('./suggest');
 const cabinGeo = require('./cabin-geo');
+const { https } = require('./events');
 
 // Accepte plusieurs formats d'airports.json (tableau de tableaux [icao, nom, lat, lon, alt],
 // tableau d'objets, ou objet indexé par OACI) : un format inattendu ne doit plus vider
@@ -69,7 +70,7 @@ function createFlyData(d) {
       const j = res.ok ? await res.json() : { data: [] }, map = new Map();
       (j.data || []).filter(e => e.type !== 'Controller Examination').forEach(e => (e.airports || []).forEach(a => {
         const ic = String(a.icao || '').toUpperCase();
-        if (/^[A-Z]{4}$/.test(ic) && !map.has(ic)) map.set(ic, { name: String(e.name || '').slice(0, 80), start: Date.parse(e.start_time), end: Date.parse(e.end_time), link: /^https:\/\//.test(e.link || '') ? e.link : null });
+        if (/^[A-Z]{4}$/.test(ic) && !map.has(ic)) map.set(ic, { name: String(e.name || '').slice(0, 80), start: Date.parse(e.start_time), end: Date.parse(e.end_time), link: https(e.link) });
       }));
       _vatsimEvents = { at: Date.now(), map };
       return map;

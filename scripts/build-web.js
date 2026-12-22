@@ -15,7 +15,7 @@ function walk(rel) {
 }
 // Modules de l'appli réutilisés tels quels, avec des équivalents navigateur de fs, path et Buffer.
 function bundle(version) {
-  const mods = { './wx': 'web/wx.js', './online': 'web/online.js' };
+  const mods = { './wx': 'web/wx.js', './clean': 'web/clean.js', './online': 'web/online.js' };
   ['flydata', 'suggest', 'cabin-geo', 'atc', 'events', 'discord', 'bugreport'].forEach(m => { mods['./' + m] = m + '.js'; });
   return `/* Généré par scripts/build-web.js : ne pas modifier. */
 (function(){

@@ -516,7 +516,7 @@ FBv21.eventOpen = function(id){
     ${e.description ? `<h4 class="modal-subhead">Description</h4><div class="ev-desc">${esc(e.description)}</div>` : ''}
     <div class="btn-row" style="margin-top:14px;">
       ${known.length ? `<button class="btn primary" onclick="FBv21.eventShowMap('${esc(e.id)}')">🗺️ Voir sur la carte du Briefing</button>` : ''}
-      ${e.link ? `<button class="btn" onclick="window.api.openExternal('${esc(e.link)}')">Page de l'event ↗</button>` : ''}
+      ${e.link ? `<button class="btn" data-url="${esc(e.link)}" onclick="window.api.openExternal(this.dataset.url)">Page de l'event ↗</button>` : ''}
     </div>`;
   ov.classList.remove('hidden');
   box.scrollTop = 0;
