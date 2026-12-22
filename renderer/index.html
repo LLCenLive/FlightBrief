@@ -48,6 +48,7 @@
     </div>
     <div class="tab-group tab-group-end">
       <button data-view="profil" class="" title="Profil — Ctrl+8"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg><span class="tab-label">Profil</span></button>
+      <button class="icon-only donate-btn" type="button" onclick="window.api.openExternal('https://www.paypal.com/donate?business=lucas.le.coadou%40gmail.com')" title="Soutenir FlightBrief (don PayPal)"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 7.5 2.8c0 5.5-7.5 10.1-7.5 10.1z"/></svg><span class="tab-label">Don</span></button>
       <button class="icon-only bug-btn" type="button" onclick="FBBug.open()" title="Signaler un bug"><svg viewBox="0 0 24 24"><rect x="8" y="6" width="8" height="14" rx="4"/><path d="M12 10v10M8 13H4M20 13h-4M8 17l-3 2M16 17l3 2M8 9 5 7M16 9l3-2M10 6a2 2 0 0 1 4 0"/></svg><span class="tab-label">Bug</span></button>
       <button data-view="admin" class="icon-only" title="Admin — Ctrl+9"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="tab-label">Admin</span></button>
     </div>
@@ -114,7 +115,7 @@
         </div>
         <div class="hint" id="briefingSaveHint" style="display:none;">Vol en cours de suivi via le simulateur : une fois atterri, envoie le PIREP directement depuis le rapport de vol tracké ci-dessous (un seul envoi, trajet inclus).</div>
 
-        <h2>Suivi du vol (SimConnect)</h2>
+        <h2>Suivi du vol (MSFS / X-Plane)</h2>
         <div class="field">
           <div class="tracking-connect-row">
             <div class="tracking-status">
@@ -823,7 +824,22 @@
         <div class="switch-row"><span>🗺️ Annoncer les survols prévus au décollage</span><label class="switch"><input type="checkbox" id="cbRouteAnnounce" checked><span class="slider"></span></label></div>
         <div class="switch-row"><span>🏳️ Annoncer chaque nouveau pays</span><label class="switch"><input type="checkbox" id="cbCountries" checked><span class="slider"></span></label></div>
         <div class="switch-row"><span>🧭 Quiz du hublot (<code>!rep</code>)</span><label class="switch"><input type="checkbox" id="cbQuiz" checked><span class="slider"></span></label></div>
-        <div class="field"><label>Un quiz toutes les</label><div class="range-row"><input type="range" id="cbQuizEvery" min="6" max="40" step="1"><span class="val-label" id="cbQuizEveryVal">15 min</span></div></div>
+        <div class="quiz-opts" id="cbQuizOpts">
+          <div class="field"><label>Mode <i class="info-tip" tabindex="0" data-tip="Automatique : FlightBrief invente les questions (ville sous les ailes, pays, altitude, distance restante). Manuel : tu écris tes propres questions, avec leurs réponses, leur moment d'apparition et leur temps de réponse."></i></label>
+            <select id="cbQuizMode"><option value="auto">Automatique (questions générées)</option><option value="manual">Manuel (mes questions)</option></select></div>
+          <div class="field"><label>Un quiz toutes les</label><div class="range-row"><input type="range" id="cbQuizEvery" min="6" max="40" step="1"><span class="val-label" id="cbQuizEveryVal">15 min</span></div></div>
+          <div class="field"><label>Premier quiz après <i class="info-tip" tabindex="0" data-tip="Délai compté à partir du début de la croisière."></i></label><div class="range-row"><input type="range" id="cbQuizFirst" min="0" max="40" step="1"><span class="val-label" id="cbQuizFirstVal">8 min</span></div></div>
+          <div class="field"><label>Temps pour répondre</label><div class="range-row"><input type="range" id="cbQuizSec" min="30" max="300" step="15"><span class="val-label" id="cbQuizSecVal">75 s</span></div></div>
+          <div class="field"><label>Miles pour le gagnant</label><div class="range-row"><input type="range" id="cbQuizBonus" min="0" max="500" step="10"><span class="val-label" id="cbQuizBonusVal">50 miles</span></div></div>
+          <div class="quiz-manual hidden" id="cbQuizManual">
+            <div class="cb-sub">Mes questions</div>
+            <div class="hint" style="margin:0 0 8px;">Plusieurs bonnes réponses : sépare-les par <code>|</code> (ex. <code>Paris|Lutèce</code>). Les majuscules, accents et une petite faute de frappe sont tolérés. Type « Nombre » : le plus proche gagne. Les champs laissés vides prennent les réglages ci-dessus.</div>
+            <div class="field"><label>Ordre des questions sans horaire</label><select id="cbQuizOrder"><option value="list">Dans l'ordre de la liste</option><option value="random">Au hasard</option></select></div>
+            <div class="switch-row"><span>Liste épuisée : continuer avec des questions automatiques</span><label class="switch"><input type="checkbox" id="cbQuizFillAuto" checked><span class="slider"></span></label></div>
+            <div class="quiz-list" id="cbQuizList"></div>
+            <div class="btn-row"><button class="btn small primary" type="button" onclick="FBCabin.quizAdd()">+ Ajouter une question</button></div>
+          </div>
+        </div>
         <div class="switch-row"><span>⏱️ Deviner l'heure d'arrivée (<code>!arrivee</code>)</span><label class="switch"><input type="checkbox" id="cbArrival" checked><span class="slider"></span></label></div>
 
         <h2>Turbulences <i class="info-tip" tabindex="0" data-tip="Au plus une alerte automatique toutes les 10 min. Un viewer ne perd jamais les miles déjà dépensés au duty free."></i></h2>
@@ -890,6 +906,7 @@
             <button class="btn small" onclick="FBCabin.boarding('close')">Fermer les portes</button>
             <button class="btn small" onclick="FBCabin.boarding('end')">Annuler le vol</button>
             <button class="btn small" onclick="FBCabin.turbulence()" title="Allume le signal ceinture maintenant (alerte turbulences activée, passagers à bord)">⚠️ Turbulences !</button>
+            <button class="btn small" onclick="FBCabin.quizNow()" title="Pose un quiz du hublot maintenant (en mode manuel : la prochaine question de ta liste)">🧭 Quiz !</button>
           </div>
           <div class="status-msg" id="cbTurbMsg"></div>
           <div class="cb-pax" id="cbPax"></div>
@@ -1250,6 +1267,16 @@
         <div class="switch-row"><span>Son des pop-ups</span><label class="switch"><input type="checkbox" id="noticeSound"><span class="slider"></span></label></div>
         <div class="field"><label>Volume <i class="info-tip" tabindex="0" data-tip="Joue un exemple quand tu relâches le curseur."></i></label><div class="range-row"><input type="range" id="noticeVolume" min="0" max="100" step="5"><span class="val-label" id="noticeVolumeVal">45%</span></div></div>
         <div class="btn-row"><button class="btn small" onclick="FBv18.testNotice()">▶ Voir un exemple</button></div>
+      </div>
+
+      <div class="card-panel" id="simPanel">
+        <h3>🛩️ Simulateur <i class="info-tip" tabindex="0" data-tip="Automatique : FlightBrief se connecte au simulateur qui répond (MSFS 2020/2024 via SimConnect, ou X-Plane 11/12). Rien à installer dans X-Plane : FlightBrief lit ses données en réseau (UDP, port 49000 par défaut)."></i></h3>
+        <div class="field"><label>Simulateur utilisé</label>
+          <select id="simSource"><option value="auto">Automatique (MSFS ou X-Plane)</option><option value="msfs">Microsoft Flight Simulator 2020 / 2024</option><option value="xplane">X-Plane 11 / 12</option></select></div>
+        <div id="simXpOpts">
+          <div class="field"><label>Adresse de X-Plane <i class="info-tip" tabindex="0" data-tip="127.0.0.1 si X-Plane tourne sur ce PC. Sinon, l'adresse IP du PC de X-Plane sur ton réseau local."></i></label><input type="text" id="simXpHost" placeholder="127.0.0.1" maxlength="100"></div>
+          <div class="field"><label>Port UDP de X-Plane <i class="info-tip" tabindex="0" data-tip="49000 par défaut (X-Plane → Réglages → Réseau → « Port UDP »)."></i></label><input type="number" id="simXpPort" min="1" max="65535" placeholder="49000"></div>
+        </div>
       </div>
 
       <div class="card-panel" id="watchPanel">
@@ -1950,6 +1977,7 @@
   <div class="tour-step-label" id="tourStepLabel">Étape 1/7</div>
   <h4 id="tourTitle">Bienvenue</h4>
   <p id="tourText"></p>
+  <div class="tour-choice hidden" id="tourChoice" onclick="const b = event.target.closest('button[data-sim]'); if(b) tourChooseSim(b.dataset.sim);"></div>
   <div class="tour-actions">
     <button class="btn small" onclick="tourSkip()">Passer</button>
     <div class="tour-actions-right">

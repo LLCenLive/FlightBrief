@@ -55,6 +55,7 @@ body.platform-darwin .titlebar-drag{padding-left:76px;}
 .tabs button:hover{color:var(--text-primary);}
 .tabs button.icon-only{padding:7px 9px;}
 .tabs button.icon-only .tab-label{display:none;}
+.tabs button.donate-btn:hover svg{stroke:#ff6b8a;}
 /* v1.7 — fonctions streaming désactivées (Profil → « Je fais des lives ») */
 body.no-stream .stream-only{display:none !important;}
 /* v1.7 — copilote vocal */
@@ -603,6 +604,7 @@ input.tool-output{color:var(--phosphor); border-color:color-mix(in srgb, var(--p
 .tour-tooltip h4{font-family:var(--font-display); font-size:14px; margin:4px 0 8px;}
 .tour-tooltip p{font-size:12.5px; color:var(--text-secondary); line-height:1.5; margin:0 0 14px;}
 .tour-step-label{font-family:var(--font-display); font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--phosphor);}
+.tour-choice{display:flex; flex-wrap:wrap; gap:6px; margin:-4px 0 14px;}
 .tour-actions{display:flex; align-items:center; justify-content:space-between; gap:8px;}
 .tour-actions-right{display:flex; gap:8px;}
 
@@ -1597,3 +1599,15 @@ input[type=color].fr-color::-webkit-color-swatch{border:none; border-radius:4px;
 .ev-pop-row small{display:block; font-size:10.5px; color:var(--text-secondary);}
 /* v2.1 — la barre ATC / Amis / Events passe à la ligne au lieu de passer sous les outils de la carte */
 .atc-map-chips{flex-wrap:wrap; max-width:calc(100% - 270px);}
+
+/* v2.5 — quiz du hublot : options et éditeur de questions (mode manuel) */
+.quiz-opts.dimmed{opacity:.5;}
+.quiz-list{display:flex; flex-direction:column; gap:10px; margin:8px 0;}
+.quiz-q{border:1px solid var(--hairline); border-radius:10px; padding:10px 12px; background:rgba(255,255,255,.02);}
+.quiz-q.asked{opacity:.7;}
+.quiz-q-head{display:flex; align-items:center; gap:8px; margin-bottom:6px; font-size:12.5px;}
+.quiz-q-actions{margin-left:auto; display:flex; gap:4px;}
+.quiz-q > input{width:100%;}
+.quiz-q-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:8px; margin-top:8px;}
+.quiz-q-grid label{display:flex; flex-direction:column; gap:3px; font-size:11px; color:var(--text-secondary);}
+.quiz-q-grid input, .quiz-q-grid select{width:100%;}

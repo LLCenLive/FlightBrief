@@ -39,7 +39,10 @@ const DEFAULT_CFG = {
   flyover: { enabled: true, radiusKm: 20, warnMin: 5 },
   routeAnnounce: true,
   countries: true,
-  quiz: { enabled: true, everyMin: 25, answerSec: 75 },
+  // v2.5 — mode 'auto' (questions générées : ville, pays, altitude, distance) ou 'manual' : questions
+  // écrites par le streamer, chacune avec son délai d'apparition (min après le décollage, facultatif),
+  // son temps de réponse et ses miles. firstMin : 1er quiz après X min de croisière.
+  quiz: { enabled: true, mode: 'auto', everyMin: 25, answerSec: 75, firstMin: 8, bonus: 50, order: 'list', fillAuto: true, questions: [] },
   chatGapMin: 6,   // v1.9 — pause minimale entre deux messages d'ambiance dans le chat (0 = pas de limite)
   arrivalGuess: true,
   // v1.9 — turbulences : secousses réelles (accélération verticale), aléatoires en croisière ou bouton.
@@ -51,8 +54,26 @@ const DEFAULT_CFG = {
 function mergeCfg(c) {
   c = c || {};
   return { ...DEFAULT_CFG, ...c, window: { ...DEFAULT_CFG.window, ...(c.window || {}) }, flyover: { ...DEFAULT_CFG.flyover, ...(c.flyover || {}) },
-    quiz: { ...DEFAULT_CFG.quiz, ...(c.quiz || {}) }, title: { ...DEFAULT_CFG.title, ...(c.title || {}) },
+    quiz: (() => { const q = { ...DEFAULT_CFG.quiz, ...(c.quiz || {}) }; q.mode = q.mode === 'manual' ? 'manual' : 'auto'; q.questions = (Array.isArray(q.questions) ? q.questions : []).slice(0, 200).map(normQuizQuestion); return q; })(), title: { ...DEFAULT_CFG.title, ...(c.title || {}) },
     turbulence: { ...DEFAULT_CFG.turbulence, ...(c.turbulence || {}) }, dutyFree: { ...DEFAULT_CFG.dutyFree, ...(c.dutyFree || {}) } };
+}
+// v2.5 — questions manuelles du quiz : { id, text, answer ('Paris|Lutèce' ou '35000'), type 'text'|'number',
+// unit, atMin (min après le décollage, vide = au fil de l'intervalle), answerSec, bonus }.
+function normQuizQuestion(q, i) {
+  q = q || {};
+  const num = v => (v === '' || v == null || !Number.isFinite(+v)) ? null : +v;
+  return {
+    id: String(q.id || 'q' + i), text: String(q.text || '').trim().slice(0, 300), answer: String(q.answer || '').trim().slice(0, 200),
+    type: q.type === 'number' ? 'number' : 'text', unit: String(q.unit || '').trim().slice(0, 12),
+    atMin: num(q.atMin) != null && num(q.atMin) >= 0 ? num(q.atMin) : null,
+    answerSec: num(q.answerSec) != null ? Math.min(900, Math.max(15, num(q.answerSec))) : null,
+    bonus: num(q.bonus) != null ? Math.min(10000, Math.max(0, Math.round(num(q.bonus)))) : null
+  };
+}
+const quizNumber = a => parseFloat(String(a).replace(',', '.').replace(/\s/g, ''));
+function quizQuestionValid(q) {
+  if (!q.text || !q.answer) return false;
+  return q.type !== 'number' || Number.isFinite(quizNumber(q.answer));
 }
 // Écart d'accélération verticale (G autour de 1) qui signale des turbulences, selon la sensibilité.
 const TURB_G = { low: 0.5, medium: 0.35, high: 0.25 };
@@ -131,7 +152,7 @@ class Cabin extends EventEmitter {
     this.flight = {
       key: Date.now(), opened: new Date().toISOString(), reason, dep: up(b.dep), arr: up(b.arr), callsign: clean(b.callsign), aircraft: clean(b.aircraft),
       boarding: true, airborne: false, startedAt: null, landedAt: null, pax: new Map(), lastPos: null, distanceNm: 0,
-      lastWindow: 0, lastQuiz: 0, country: null, countryCand: null, countryN: 0, countries: [],
+      lastWindow: 0, lastQuiz: 0, quizAsked: new Set(), country: null, countryCand: null, countryN: 0, countries: [],
       flyoverDone: new Set(), warnDone: new Set(), routeAnnounced: false,
       arrival: { state: 'closed', guesses: new Map() }, stamps: null, postcard: null
     };
@@ -433,6 +454,7 @@ class Cabin extends EventEmitter {
       }
     }
     f.lastPos = { lat: d.lat, lon: d.lon };
+    this._lastAlt = d.altFt;
     if (d.phase === 'airborne' && !f.airborne) { f.airborne = true; f.startedAt = new Date().toISOString(); }
     if (!f.airborne || d.onGround) return;
     if (!this._tickN) this._tickN = 0;
@@ -454,13 +476,21 @@ class Cabin extends EventEmitter {
     if (this.cfg.flyover.enabled && this._tickN % 5 === 0) this._checkFlyovers(d);
     // Pays (toutes les 20 s, confirmé sur 2 relevés)
     if (this.cfg.countries && (d.altFt || 0) > 4000 && this._tickN % 20 === 0) this._checkCountry(d);
+    // v2.5 — quiz manuels programmés (« X min après le décollage ») : à l'heure dite, quelle que
+    // soit la phase de vol (le streamer a choisi le moment).
+    const qc = this.cfg.quiz;
+    if (qc.enabled && qc.mode === 'manual' && !this.quiz && f.startedAt) {
+      const sinceTo = (now - new Date(f.startedAt)) / 60000;
+      const due = qc.questions.find(q => q.atMin != null && !f.quizAsked.has(q.id) && quizQuestionValid(q) && sinceTo >= q.atMin);
+      if (due) { f.lastQuiz = now; this._startQuiz(d, phase, due); }
+    }
     // Vue du hublot / quiz, seulement en croisière et sans se marcher dessus
     if (cruising && !this.quiz) {
-      const winEvery = Math.max(4, this.cfg.window.everyMin) * 60000, quizEvery = Math.max(6, this.cfg.quiz.everyMin) * 60000;
+      const winEvery = Math.max(4, this.cfg.window.everyMin) * 60000, quizEvery = Math.max(6, qc.everyMin) * 60000;
       if (!f.lastWindow) f.lastWindow = now - winEvery + 3 * 60000;   // premier hublot ~3 min après le début de croisière
-      if (!f.lastQuiz) f.lastQuiz = now - quizEvery + 8 * 60000;      // premier quiz ~8 min après
+      if (!f.lastQuiz) f.lastQuiz = now - quizEvery + Math.max(0, +qc.firstMin || 0) * 60000; // premier quiz firstMin après (8 min par défaut)
       if (this.cfg.window.enabled && now - f.lastWindow > winEvery && now - (f.lastQuizAt || 0) > 90000) { f.lastWindow = now; this._window(d); }
-      else if (this.cfg.quiz.enabled && now - f.lastQuiz > quizEvery && now - f.lastWindow > 120000 && this._ambientOk()) { f.lastQuiz = now; this._startQuiz(d, phase); }
+      else if (qc.enabled && now - f.lastQuiz > quizEvery && now - f.lastWindow > 120000 && this._ambientOk()) { f.lastQuiz = now; this._startQuiz(d, phase); }
     }
     if (this.quiz && now > this.quiz.endsAt) this._closeQuiz(true);
   }
@@ -544,8 +574,47 @@ class Cabin extends EventEmitter {
   }
 
   /* ---------- quiz du hublot ---------- */
-  _startQuiz(d, phase) {
-    const f = this.flight, kinds = [];
+  // v2.5 — prochaine question manuelle (sans horaire imposé) pas encore posée pendant ce vol.
+  _nextManualQuestion() {
+    const f = this.flight, qc = this.cfg.quiz;
+    const pool = qc.questions.filter(q => q.atMin == null && quizQuestionValid(q) && !(f && f.quizAsked.has(q.id)));
+    if (!pool.length) return null;
+    return qc.order === 'random' ? pool[Math.floor(Math.random() * pool.length)] : pool[0];
+  }
+  _manualQuiz(mq) {
+    const sec = Math.max(15, mq.answerSec || this.cfg.quiz.answerSec);
+    const bonus = mq.bonus != null ? mq.bonus : this._quizBonus();
+    if (mq.type === 'number') {
+      return { kind: 'manual', id: mq.id, numeric: true, text: mq.text + ' Le plus proche gagne.', target: quizNumber(mq.answer), unit: mq.unit || '', sec, bonus };
+    }
+    const answers = mq.answer.split('|').map(a => a.trim()).filter(Boolean);
+    const accept = answers.map(a => geo.norm(a)).flatMap(n => [n, n.replace(/^(la|le|les|l|the|el|los|las) /, '')]);
+    return { kind: 'manual', id: mq.id, text: mq.text, answer: answers[0], accept, sec, bonus };
+  }
+  _quizBonus() { const b = +this.cfg.quiz.bonus; return Number.isFinite(b) && b >= 0 ? Math.round(b) : BONUS.quiz; }
+  // Lancement immédiat depuis l'interface (bouton « Poser » d'une question, ou quiz automatique).
+  quizNow(id) {
+    if (!this.cfg.enabled || !this.flight || this.quiz) return false;
+    const d = this.flight.lastPos ? { ...this.flight.lastPos, altFt: this._lastAlt } : null;
+    if (id) {
+      const mq = this.cfg.quiz.questions.find(q => q.id === id);
+      if (!mq || !quizQuestionValid(mq)) return false;
+      this._startQuiz(d, null, mq);
+    } else this._startQuiz(d, null);
+    return !!this.quiz;
+  }
+  _startQuiz(d, phase, manualQ) {
+    const f = this.flight, qc = this.cfg.quiz;
+    // Mode manuel : question choisie (programmée / bouton) ou la suivante de la liste ;
+    // liste épuisée → questions automatiques si l'option est cochée, sinon plus de quiz.
+    const mq = manualQ || (qc.mode === 'manual' ? this._nextManualQuestion() : null);
+    if (mq) {
+      f.quizAsked.add(mq.id);
+      return this._launchQuiz(this._manualQuiz(mq));
+    }
+    if (qc.mode === 'manual' && !qc.fillAuto) return;
+    if (!d || d.lat == null) return;
+    const kinds = [];
     const city = geo.around(d.lat, d.lon, 60, 30000)[0];
     if (city) kinds.push('city');
     const cc = geo.countryAt(d.lat, d.lon);
@@ -557,6 +626,7 @@ class Cabin extends EventEmitter {
     this._lastQuizKind = kind;
     const sec = Math.max(30, this.cfg.quiz.answerSec);
     let q;
+    if (kind === 'alt' && !Number.isFinite(d.altFt)) return;
     if (kind === 'city') {
       const n = city.name;
       q = { kind, text: `Quelle ville se trouve sous nos ailes ? Indice : ${n.length} lettres, commence par « ${n[0]} »`, answer: n, accept: [geo.norm(n)] };
@@ -569,9 +639,13 @@ class Cabin extends EventEmitter {
       const nm = Math.round(geo.distKm(d.lat, d.lon, arrAp.lat, arrAp.lon) * NM_PER_KM);
       q = { kind, numeric: true, text: `À combien de milles nautiques (NM) sommes-nous de ${f.arr} ? Le plus proche gagne.`, target: nm, unit: 'NM' };
     }
+    this._launchQuiz({ ...q, sec, bonus: this._quizBonus() });
+  }
+  _launchQuiz(q) {
+    const sec = q.sec;
     this.quiz = { ...q, endsAt: Date.now() + sec * 1000, guesses: new Map(), winner: null };
     this._lastAmbient = Date.now();
-    this.ctx.say(`🧭 Quiz du hublot (+${BONUS.quiz} miles) : ${q.text} — réponds avec !rep … (${sec} s)`);
+    this.ctx.say(`🧭 Quiz du hublot (+${q.bonus} miles) : ${q.text} — réponds avec !rep … (${sec} s)`);
     this.ctx.alert({ type: 'cabin-quiz', title: 'Quiz du hublot', data: { text: q.text, sec } });
     this.emit('state');
   }
@@ -581,7 +655,9 @@ class Cabin extends EventEmitter {
     q.tries = (q.tries || 0) + 1;
     if (!this.flight.pax.has(m.user)) this.board(m, true); // jouer fait monter à bord
     if (q.numeric) {
-      const v = parseInt(String(rest).replace(/[^\d]/g, ''), 10);
+      // Réponse entière attendue : « 35.000 » / « 35 000 » = 35000 (comme avant) ; décimale (mode manuel) : « 3,5 » = 3.5.
+      const v = Number.isInteger(q.target) ? parseInt(String(rest).replace(/[^\d]/g, ''), 10)
+        : parseFloat(String(rest).replace(/\s/g, '').replace(',', '.').replace(/[^\d.-]/g, ''));
       if (Number.isFinite(v)) q.guesses.set(m.user, { user: m.user, name: m.displayName, v, at: Date.now() });
       return;
     }
@@ -596,14 +672,17 @@ class Cabin extends EventEmitter {
     if (this.flight) this.flight.lastQuizAt = Date.now();
     if (!announce) return this.emit('state');
     let w = q.winner, txt;
+    const bonus = q.bonus != null ? q.bonus : BONUS.quiz;
+    // Nombre à virgule possible en mode manuel (ex. 3,5) ; entiers comme avant sinon.
+    const fmtQ = n => Number.isInteger(n) ? fmtNum(n) : (+n).toLocaleString(I18N.locale(), { maximumFractionDigits: 2 });
     if (q.numeric) {
       const best = [...q.guesses.values()].map(g => ({ ...g, diff: Math.abs(g.v - q.target) })).sort((a, b) => a.diff - b.diff || a.at - b.at)[0];
       w = best ? { user: best.user, name: best.name, v: best.v } : null;
-      txt = `Réponse : ${fmtNum(q.target)} ${q.unit}.` + (w ? ` Bravo ${w.name} (${fmtNum(w.v)}) ! +${BONUS.quiz} miles` : ' Personne n\'a tenté sa chance.');
-    } else txt = `Réponse : ${q.answer}.` + (w ? ` Bravo ${w.name}, le plus rapide ! +${BONUS.quiz} miles` : ' Personne n\'a trouvé cette fois.');
-    if (w) { this.viewer(w.user, w.name); this.addMiles(w.user, BONUS.quiz, 'quiz'); }
+      txt = `Réponse : ${`${fmtQ(q.target)} ${q.unit}`.trim()}.` + (w ? ` Bravo ${w.name} (${fmtQ(w.v)}) ! +${bonus} miles` : ' Personne n\'a tenté sa chance.');
+    } else txt = `Réponse : ${q.answer}.` + (w ? ` Bravo ${w.name}, le plus rapide ! +${bonus} miles` : ' Personne n\'a trouvé cette fois.');
+    if (w) { this.viewer(w.user, w.name); if (bonus) this.addMiles(w.user, bonus, 'quiz'); }
     if (q.tries) this.ctx.say('🧭 ' + txt); // personne n'a joué : pas de message de réponse dans le chat
-    this.ctx.alert({ type: 'cabin-quiz-result', title: 'Quiz du hublot', data: { answer: q.numeric ? `${fmtNum(q.target)} ${q.unit}` : q.answer, winner: w ? w.name : null } });
+    this.ctx.alert({ type: 'cabin-quiz-result', title: 'Quiz du hublot', data: { answer: q.numeric ? `${fmtQ(q.target)} ${q.unit}`.trim() : q.answer, winner: w ? w.name : null } });
     this.emit('state');
   }
 
@@ -729,6 +808,7 @@ class Cabin extends EventEmitter {
       turbulence: this.turb ? { endsAt: this.turb.endsAt, reason: this.turb.reason, atRisk: this.turb.atRisk.size, safe: this.turb.safe.size, penalty: this.turb.penalty } : null,
       nextFlyover: next,
       quiz: this.quiz ? { text: this.quiz.text, endsAt: this.quiz.endsAt, count: this.quiz.guesses.size } : null,
+      quizAsked: f ? [...f.quizAsked] : [],
       planned: this.plannedFlyovers().slice(0, 12).map(x => ({ name: x.name, city: x.city, flag: geo.flag(x.cc) })),
       viewersCount: Object.keys(this.data.viewers).length,
       citiesCount: this._viewersWithCity().length,

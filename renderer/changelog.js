@@ -9,6 +9,22 @@
    ========================================================= */
 window.FB_CHANGELOG = [
   {
+    version: '2.5.0',
+    date: '2026-11-20',
+    title: "X-Plane 11 et 12, quiz du hublot à ta main, logbook rangé par avion du Hangar",
+    items: [
+      ['new', "FlightBrief fonctionne avec X-Plane 11 et 12 : tracker, rapport de vol, atterrissage mesuré, copilote vocal et rappel « tracker non lancé ». Rien à installer dans X-Plane. Choix du simulateur dans Admin → Simulateur (automatique par défaut)."],
+      ['new', "Quiz du hublot : mode Automatique ou Manuel. En manuel, tu écris tes questions (plusieurs bonnes réponses possibles, texte ou nombre), leur moment d'apparition après le décollage, leur temps de réponse et leurs miles. Bouton « Quiz ! » pour en lancer un tout de suite."],
+      ['new', "Bouton ❤ « Don » à côté de « Bug » pour soutenir FlightBrief sur PayPal."],
+      ['improved', "Logbook : l'appareil enregistré est le nom de ton avion du Hangar (ex. A320-200) et plus son code OACI (A320). Les heures de vol par avion se rangent enfin au bon endroit, y compris pour tes anciens vols."],
+      ['improved', "Quiz automatique : délai du premier quiz, temps de réponse et miles du gagnant réglables."],
+      ['improved', "Visite guidée : nouvelle étape pour choisir ton simulateur."],
+      ['fix', "Aéroports d'Ouzbékistan sous leurs nouveaux codes OACI (UZTT Tachkent, UZSS Samarcande, UZSB Boukhara…), anciens codes UT toujours reconnus."],
+      ['fix', "Carrière : la fenêtre « Détails » d'un tour s'ouvre en haut, et plus au milieu du défilement."],
+      ['fix', "Anglais et espagnol : tous les textes restés en français sont traduits."]
+    ]
+  },
+  {
     version: '2.2.0',
     date: '2026-11-18',
     title: "Décollage en 3D, PFD plus réaliste, Admin et logbook mieux rangés",

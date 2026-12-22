@@ -701,10 +701,22 @@ ipcMain.handle('win:close', () => mainWindow && mainWindow.close());
 ipcMain.handle('win:isMaximized', () => mainWindow ? mainWindow.isMaximized() : false);
 ipcMain.handle('win:platform', () => process.platform);
 
-/* ---------------- Suivi de vol (SimConnect) ---------------- */
+/* ---------------- Suivi de vol (SimConnect / X-Plane) ---------------- */
+// v2.5 — simulateur choisi dans Admin → Simulateur : 'auto' (MSFS ou X-Plane), 'msfs', 'xplane'.
+let simCfg = { sim: 'auto', xplaneHost: '127.0.0.1', xplanePort: 49000 };
+function trackerOpts() { return { ...simCfg }; }
+ipcMain.handle('tracker:setSimConfig', (evt, c) => {
+  c = c || {};
+  simCfg = {
+    sim: ['auto', 'msfs', 'xplane'].includes(c.sim) ? c.sim : 'auto',
+    xplaneHost: String(c.xplaneHost || '127.0.0.1').trim().slice(0, 100) || '127.0.0.1',
+    xplanePort: Math.min(65535, Math.max(1, parseInt(c.xplanePort, 10) || 49000))
+  };
+  return simCfg;
+});
 ipcMain.handle('tracker:connect', async () => {
   try {
-    const res = await tracker.connect();
+    const res = await tracker.connect(trackerOpts());
     return res;
   } catch (e) {
     return { ok: false, error: e.message };
@@ -1365,6 +1377,7 @@ ipcMain.handle('cabin:setConfig', (evt, c) => { cabin.setConfig(c); return cabin
 ipcMain.on('cabin:setPlan', (evt, p) => cabin.setPlan(p));
 ipcMain.handle('cabin:shop', () => require('./dutyfree').ITEMS.map(it => ({ code: it.code, cat: it.cat, name: it.name, icon: it.icon, color: it.color || null, price: require('./dutyfree').priceOf(it, cabin.cfg.dutyFree.priceMult) })));
 ipcMain.handle('cabin:turbulence', () => ({ ok: cabin.startTurbulence('manual'), state: cabin.publicState() })); // v1.9 — bouton « Turbulences ! »
+ipcMain.handle('cabin:quizNow', (evt, id) => ({ ok: cabin.quizNow(id ? String(id) : null), state: cabin.publicState() })); // v2.5 — quiz à la demande
 ipcMain.handle('cabin:boarding', (evt, action) => {
   if (action === 'open') cabin.openBoarding(true);
   else if (action === 'close') cabin.closeBoarding();
@@ -1582,10 +1595,29 @@ let watchHandle = null, watchTimer = null, watchConnecting = false, watchState =
 // v1.8 : le 1er rappel n'arrive qu'après 5 min de mouvement continu (l'avion a eu le temps de
 // rouler un peu : on ne bipe plus au lancement du simu, sur un repositionnement ou un pushback).
 const WATCH_GRACE_MS = 5 * 60000;
+// v2.5 — X-Plane : même surveillance, via les datarefs UDP (voir xplane.js).
+async function watchTryXPlane() {
+  const { XPlaneConnection } = require('./xplane');
+  const conn = new XPlaneConnection({ host: simCfg.xplaneHost, port: simCfg.xplanePort });
+  await conn.open(4000);
+  watchHandle = conn;
+  conn.on('main', d => { if (Number.isFinite(d.gsKt)) watchOnSample({ gs: d.gsKt, onGround: d.onGround > 0.5, agl: null }); });
+  conn.on('close', () => { if (watchHandle === conn) watchHandle = null; watchState.moving = false; watchState.movingSince = 0; });
+}
 async function watchTryConnect() {
   if (!watchCfg.enabled || watchHandle || watchConnecting || tracker.isConnected()) return;
   watchConnecting = true;
   try {
+    if (simCfg.sim !== 'xplane') {
+      try { await watchTryMsfs(); } catch (e) { watchHandle = null; }
+    }
+    if (!watchHandle && simCfg.sim !== 'msfs') {
+      try { await watchTryXPlane(); } catch (e) { watchHandle = null; }
+    }
+  } finally { watchConnecting = false; }
+}
+async function watchTryMsfs() {
+  { // (bloc conservé tel quel depuis la v1.x)
     const sc = require('node-simconnect');
     const res = await Promise.race([sc.open('FlightBrief Watch', sc.Protocol.KittyHawk), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 5000))]);
     const h = res.handle;
@@ -1599,8 +1631,7 @@ async function watchTryConnect() {
     });
     const drop = () => { if (watchHandle === h) watchHandle = null; watchState.moving = false; watchState.movingSince = 0; };
     h.on('quit', drop); h.on('close', drop); h.on('error', () => {}); h.on('exception', () => {});
-  } catch (e) { watchHandle = null; }
-  finally { watchConnecting = false; }
+  }
 }
 function watchStop() {
   if (watchHandle) { try { watchHandle.close(); } catch (e) { /* ignoré */ } }
@@ -1614,7 +1645,7 @@ function watchOnSample(s) {
   if (moving && !watchState.moving) {
     watchState.moving = true;
     watchState.movingSince = Date.now();
-    if (watchCfg.autoStart) { watchStop(); tracker.connect().catch(() => {}); if (mainWindow) mainWindow.webContents.send('watch:autostarted'); return; }
+    if (watchCfg.autoStart) { watchStop(); tracker.connect(trackerOpts()).catch(() => {}); if (mainWindow) mainWindow.webContents.send('watch:autostarted'); return; }
   }
   // Un arrêt court (point d'attente, feu rouge du roulage…) ne remet pas le délai à zéro : il
   // faut 2 min immobile pour considérer que l'avion est vraiment arrêté.

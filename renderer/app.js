@@ -128,6 +128,12 @@ async function loadDb(){
       // v1.5 : on conserve aussi les sections ajoutées par les nouveautés (bot Twitch, alertes,
       // succès…) et toute clé inconnue, pour ne jamais en perdre une à la sauvegarde suivante.
       Object.keys(stored).forEach(k => { if(!(k in db)) db[k] = stored[k]; });
+      // v2.5 : vols déjà rattachés à un avion du hangar mais enregistrés sous son code OACI
+      // (« A320 ») → renommés avec le nom du hangar (« A320-200 »), une fois pour toutes.
+      db.logbook.forEach(f => {
+        const a = f.aircraftId && db.hangar.find(x => x.id === f.aircraftId);
+        if(a && a.icaoType && String(f.aircraft || '').trim().toUpperCase() === a.icaoType.toUpperCase() && a.name.trim().toUpperCase() !== a.icaoType.toUpperCase()) f.aircraft = a.name;
+      });
     }
     FBShared.setLandingThresholds(db.userProfile.landingThresholds);
   }catch(e){
@@ -1113,6 +1119,10 @@ async function saveLogbookEntryInner(){
     pirep: el('lbPirep').value,
     remarks: el('lbRemarks').value.trim()
   };
+  // v2.5 : vol rattaché à un avion du hangar mais « Appareil » vide ou réduit au code OACI
+  // (A320) → on enregistre le nom du hangar (A320-200) pour que les stats restent groupées.
+  const hgLinked = entry.aircraftId && db.hangar.find(a => a.id === entry.aircraftId);
+  if(hgLinked && hangarAircraftLabelIsGeneric(hgLinked, entry.aircraft)) entry.aircraft = hgLinked.name;
   const distVal = parseFloat(el('lbDistance').value);
   if(!el('lbDistance').disabled && isFinite(distVal) && distVal > 0) entry.distanceNm = Math.round(distVal);
   if(_pendingTrackData && !editingId){
@@ -1296,6 +1306,7 @@ function sendBriefingToLogbook(){
   populateHangarSelect();
   const hgSuggest = FBShared.suggestHangarAircraft(db.hangar, el('aircraft').value);
   el('lbHangar').value = hgSuggest ? hgSuggest.id : '';
+  if(hgSuggest) el('lbAircraft').value = hgSuggest.name;
   el('lbPirep').value = 'none';
   setLbRules(state.rules);
   switchView('logbook');
@@ -1727,8 +1738,12 @@ function applyTourQuick(mode){
   const cur = _tourLegsDraft.filter(l => l.dep || l.arr);
   _tourLegsDraft = mode === 'append' ? cur.concat(legs) : legs;
   el('tourQuick').value = '';
-  msg.className = 'status-msg ok'; msg.textContent = `${legs.length} étape${legs.length > 1 ? 's' : ''} ${mode === 'append' ? 'ajoutée' : 'créée'}${legs.length > 1 ? 's' : ''}.`;
-  setTimeout(() => { if(msg.textContent.includes('étape')) msg.textContent = ''; }, 3000);
+  // Phrases complètes (et non assemblées par morceaux) pour qu'elles se traduisent en EN / ES.
+  const n = legs.length, added = mode === 'append';
+  const legsMsg = n > 1 ? (added ? `${n} étapes ajoutées.` : `${n} étapes créées.`) : (added ? `${n} étape ajoutée.` : `${n} étape créée.`);
+  msg.className = 'status-msg ok'; msg.textContent = legsMsg;
+  const shown = msg.textContent;
+  setTimeout(() => { if(msg.textContent === shown) msg.textContent = ''; }, 3000);
   renderTourLegsEditor();
 }
 
@@ -1751,7 +1766,8 @@ const refreshTourLegsMeta = debounce(async () => {
     row.classList.toggle('leg-break', !!brk);
   });
   const valid = _tourLegsDraft.filter(l => /^[A-Z0-9]{4}$/.test(l.dep || '') && /^[A-Z0-9]{4}$/.test(l.arr || '')).length;
-  el('tourLegsSummary').textContent = `${valid} étape${valid > 1 ? 's' : ''}${count ? ' · ' + FBShared.fmtNm(total) : ''}`;
+  const legsLabel = valid > 1 ? `${valid} étapes` : `${valid} étape`;
+  el('tourLegsSummary').textContent = count ? `${legsLabel} · ${FBShared.fmtNm(total)}` : legsLabel;
 }, 180);
 
 function renderTourLegsEditor(focus){
@@ -1938,9 +1954,18 @@ async function deleteTour(careerId, tourId){
 let _tourModalRef = null; // { careerId, tourId }
 let tourModalMap = null, tourModalLayers = [];
 
+// v2.5 : la modale s'ouvre toujours en haut (avant, elle gardait le défilement de la
+// précédente ouverture, ou la carte la faisait défiler en se dessinant).
+let _tourModalScrollTop = false;
+function scrollModalTop(overlayId){
+  const m = el(overlayId) && el(overlayId).querySelector('.modal');
+  if(m) m.scrollTop = 0;
+}
 function openTourModal(careerId, tourId){
   _tourModalRef = { careerId, tourId };
   el('tourModalOverlay').classList.remove('hidden');
+  scrollModalTop('tourModalOverlay');
+  _tourModalScrollTop = true; // remis en haut une fois la carte dessinée (voir renderTourModal)
   renderTourModal();
 }
 function closeTourModal(){
@@ -2048,6 +2073,7 @@ async function renderTourModal(){
     if(bounds.length > 1) tourModalMap.fitBounds(L.latLngBounds(bounds), { padding: [28, 28] });
     else if(bounds.length === 1) tourModalMap.setView(bounds[0], 8);
     else tourModalMap.setView([46.6, 2.4], 4);
+    if(_tourModalScrollTop){ _tourModalScrollTop = false; requestAnimationFrame(() => scrollModalTop('tourModalOverlay')); }
   }, 40);
 }
 
@@ -2075,12 +2101,17 @@ function populateHangarSelect(){
   if(list) list.innerHTML = db.hangar.map(a => `<option value="${escapeHtml(a.name)}">`).join('');
 }
 
-// Choisir un avion du hangar dans le formulaire du logbook remplit le champ "Appareil" s'il
-// est vide (et inversement, taper le nom exact d'un avion du hangar le sélectionne).
+// Choisir un avion du hangar dans le formulaire du logbook remplit le champ "Appareil" avec
+// son nom (s'il est vide ou ne contient qu'un code OACI / un mot-clé de cet avion) ; et
+// inversement, taper le nom exact d'un avion du hangar le sélectionne.
+function hangarAircraftLabelIsGeneric(a, text){
+  const v = String(text || '').trim().toLowerCase();
+  return !v || FBShared.hangarMatchKeys(a).includes(v);
+}
 function bindHangarLogbookControls(){
   el('lbHangar').addEventListener('change', () => {
     const a = db.hangar.find(x => x.id === el('lbHangar').value);
-    if(a && !el('lbAircraft').value.trim()) el('lbAircraft').value = a.name;
+    if(a && hangarAircraftLabelIsGeneric(a, el('lbAircraft').value)) el('lbAircraft').value = a.name;
   });
   el('lbAircraft').addEventListener('change', () => {
     if(el('lbHangar').value) return;
@@ -2796,8 +2827,10 @@ function populateLogbookFieldsFromTrackedFlight(data){
   const arr = el('arrIcao').value.trim().toUpperCase() || (data.arrGuess ? data.arrGuess.icao : '');
   el('lbDep').value = dep;
   el('lbArr').value = arr;
-  // Appareil : on vise le CODE OACI (comme pour les vols saisis à la main), dans cet ordre :
-  //  1. l'avion du hangar reconnu (Briefing ou nom détecté dans le simulateur) → son code OACI ;
+  // Appareil, dans cet ordre :
+  //  1. l'avion du hangar reconnu (Briefing ou nom détecté dans le simulateur) → son NOM dans
+  //     le Hangar (v2.5 : « A320-200 » plutôt que le code OACI « A320 », sinon les heures de vol
+  //     par appareil se rangeaient sous le code OACI et il fallait corriger à la main) ;
   //  2. le code OACI du plan SimBrief importé (si le champ Appareil n'a pas été modifié depuis) ;
   //  3. le champ Appareil du Briefing tel quel ;
   //  4. le nom brut envoyé par le simulateur (variable TITLE = nom de la livrée, ex :
@@ -2805,7 +2838,7 @@ function populateLogbookFieldsFromTrackedFlight(data){
   const briefAc = el('aircraft').value.trim();
   const hgMatch = FBShared.suggestHangarAircraft(db.hangar, briefAc, data.simAircraft);
   const sbIcao = state.simbriefAcIcao && briefAc === (state.simbriefAcName || '').trim() ? state.simbriefAcIcao : '';
-  el('lbAircraft').value = (hgMatch && hgMatch.icaoType) || sbIcao || briefAc || (hgMatch ? hgMatch.name : (data.simAircraft || ''));
+  el('lbAircraft').value = (hgMatch && hgMatch.name) || sbIcao || briefAc || data.simAircraft || '';
   populateHangarSelect();
   el('lbHangar').value = hgMatch ? hgMatch.id : '';
   setLbRules(state.rules === 'IFR' ? 'IFR' : 'VFR');
@@ -4803,6 +4836,8 @@ async function initMobilePanel(){
 const TOUR_STEPS = [
   { target: null, title: 'Bienvenue dans FlightBrief 👋', text: "Un tour rapide de l'application pour te repérer. Tu peux passer à tout moment, et la relancer plus tard depuis l'onglet Profil." },
   { target: '[data-view="briefing"]', title: 'Briefing', text: 'Prépare ton vol ici : import SimBrief, réglages du plan de vol, connexion à ton simulateur, carte et télémétrie en direct.' },
+  // v2.5 — étape interactive : le choix est enregistré tout de suite (modifiable dans Admin → Simulateur).
+  { target: null, choice: 'sim', title: 'Ton simulateur', text: "FlightBrief suit tes vols sur Microsoft Flight Simulator 2020 / 2024 et sur X-Plane 11 / 12. Choisis le tien (Automatique : FlightBrief se connecte à celui qui est lancé). Tu pourras changer ça dans Admin → Simulateur." },
   { target: '[data-view="logbook"]', title: 'Logbook', text: "L'historique de tous tes vols, avec les statistiques et le détail de chaque trajet tracké." },
   { target: '[data-view="career"]', title: 'Carrière', text: 'Suis ta progression de grade au sein de tes compagnies virtuelles, et gère tes tours.' },
   { target: '[data-view="hangar"]', title: 'Hangar', text: "Tes avions, avec pour chacun ses heures de vol, sa distance parcourue et la qualité de tes atterrissages." },
@@ -4834,6 +4869,7 @@ function renderTourStep(){
   el('tourText').textContent = step.text;
   el('tourPrevBtn').style.visibility = _tourIndex === 0 ? 'hidden' : 'visible';
   el('tourNextBtn').textContent = _tourIndex === steps.length - 1 ? 'Terminer' : 'Suivant';
+  renderTourChoice(step);
 
   const spotlight = el('tourSpotlight');
   const tooltip = el('tourTooltip');
@@ -4861,6 +4897,31 @@ function renderTourStep(){
     tooltip.style.left = '50%';
     tooltip.style.transform = 'translate(-50%, -50%)';
   }
+}
+
+// v2.5 — choix du simulateur directement dans la visite guidée.
+const TOUR_SIM_CHOICES = [
+  ['auto', 'Automatique'],
+  ['msfs', 'MSFS 2020 / 2024'],
+  ['xplane', 'X-Plane 11 / 12']
+];
+function renderTourChoice(step){
+  const box = el('tourChoice');
+  if(!box) return;
+  if(step.choice !== 'sim'){ box.classList.add('hidden'); box.innerHTML = ''; return; }
+  const cur = (typeof simCfgR === 'function' ? simCfgR().sim : (db.simCfg && db.simCfg.sim)) || 'auto';
+  box.innerHTML = TOUR_SIM_CHOICES.map(([v, label]) => `<button type="button" class="btn small${v === cur ? ' primary' : ''}" data-sim="${v}">${escapeHtml(label)}</button>`).join('');
+  box.classList.remove('hidden');
+}
+function tourChooseSim(v){
+  if(typeof simCfgR !== 'function') return;
+  const c = simCfgR();
+  c.sim = v;
+  if(window.tracker && window.tracker.setSimConfig) window.tracker.setSimConfig({ ...c });
+  const sel = el('simSource');
+  if(sel){ sel.value = v; sel.dispatchEvent(new Event('change')); } // met aussi à jour le panneau Admin
+  else queueSaveDb();
+  renderTourChoice({ choice: 'sim' });
 }
 
 function tourNext(){

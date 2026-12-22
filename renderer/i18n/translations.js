@@ -2760,4 +2760,93 @@ PFD : le vario fonctionne comme sur un vrai PFD (aiguille partant de la droite, 
 Logbook : récap décollage / atterrissage rangé en cartes lisibles (Atterrissage, Vent, Décollage, Virages).	Logbook: takeoff / landing summary laid out in clear cards (Landing, Wind, Takeoff, Turns).	Logbook: resumen de despegue / aterrizaje ordenado en tarjetas legibles (Aterrizaje, Viento, Despegue, Virajes).
 Admin rangé en 4 onglets : Carte de briefing, Application, Mobile, Données.	Admin organised into 4 tabs: Briefing card, App, Mobile, Data.	Admin ordenado en 4 pestañas: Tarjeta de briefing, Aplicación, Móvil, Datos.
 Twitch, À bord et Outils : textes explicatifs remplacés par de petits (i) qui s'affichent au survol.	Twitch, On board and Tools: explanatory texts replaced by small (i) tooltips shown on hover.	Twitch, A bordo y Herramientas: los textos explicativos se sustituyen por pequeños (i) que aparecen al pasar el ratón.
+# v2.5 — quiz manuel, X-Plane, dons
+). Les majuscules, accents et une petite faute de frappe sont tolérés. Type « Nombre » : le plus proche gagne. Les champs laissés vides prennent les réglages ci-dessus.	). Capitals, accents and a small typo are tolerated. "Number" type: the closest answer wins. Empty fields use the settings above.	). Se toleran mayúsculas, acentos y una pequeña errata. Tipo «Número»: gana el más cercano. Los campos vacíos usan los ajustes de arriba.
++ Ajouter une question	+ Add a question	+ Añadir una pregunta
+127.0.0.1 si X-Plane tourne sur ce PC. Sinon, l'adresse IP du PC de X-Plane sur ton réseau local.	127.0.0.1 if X-Plane runs on this PC. Otherwise, the IP address of the X-Plane PC on your local network.	127.0.0.1 si X-Plane se ejecuta en este PC. Si no, la dirección IP del PC de X-Plane en tu red local.
+49000 par défaut (X-Plane → Réglages → Réseau → « Port UDP »).	49000 by default (X-Plane → Settings → Network → "UDP port").	49000 por defecto (X-Plane → Ajustes → Red → «Puerto UDP»).
+Active d'abord « À bord ».	Enable "On board" first.	Activa primero «A bordo».
+Adresse de X-Plane	X-Plane address	Dirección de X-Plane
+Apparition (min après décollage)	Appears at (min after takeoff)	Aparición (min tras el despegue)
+Au hasard	Random	Al azar
+Aucun simulateur détecté : lance MSFS 2020/2024 ou X-Plane 11/12 avec un vol chargé, puis réessaie.	No simulator detected: start MSFS 2020/2024 or X-Plane 11/12 with a flight loaded, then try again.	Ningún simulador detectado: inicia MSFS 2020/2024 o X-Plane 11/12 con un vuelo cargado y vuelve a intentarlo.
+Aucune question pour l'instant : ajoute la première ci-dessous.	No questions yet: add the first one below.	Aún no hay preguntas: añade la primera abajo.
+Automatique (MSFS ou X-Plane)	Automatic (MSFS or X-Plane)	Automático (MSFS o X-Plane)
+Automatique (questions générées)	Automatic (generated questions)	Automático (preguntas generadas)
+Automatique : FlightBrief invente les questions (ville sous les ailes, pays, altitude, distance restante). Manuel : tu écris tes propres questions, avec leurs réponses, leur moment d'apparition et leur temps de réponse.	Automatic: FlightBrief makes up the questions (city below the wings, country, altitude, remaining distance). Manual: you write your own questions, with their answers, when they appear and how long viewers have to answer.	Automático: FlightBrief inventa las preguntas (ciudad bajo las alas, país, altitud, distancia restante). Manual: escribes tus propias preguntas, con sus respuestas, su momento de aparición y su tiempo de respuesta.
+Automatique : FlightBrief se connecte au simulateur qui répond (MSFS 2020/2024 via SimConnect, ou X-Plane 11/12). Rien à installer dans X-Plane : FlightBrief lit ses données en réseau (UDP, port 49000 par défaut).	Automatic: FlightBrief connects to whichever simulator answers (MSFS 2020/2024 via SimConnect, or X-Plane 11/12). Nothing to install in X-Plane: FlightBrief reads its data over the network (UDP, port 49000 by default).	Automático: FlightBrief se conecta al simulador que responda (MSFS 2020/2024 vía SimConnect, o X-Plane 11/12). Nada que instalar en X-Plane: FlightBrief lee sus datos por red (UDP, puerto 49000 por defecto).
+Dans l'ordre de la liste	In list order	En el orden de la lista
+Don	Donate	Donar
+Délai compté à partir du début de la croisière.	Delay counted from the start of the cruise.	Retardo contado desde el inicio del crucero.
+Ex. : 853	E.g.: 853	Ej.: 853
+Ex. : Quel est le surnom de l'A380 ?	E.g.: What is the A380's nickname?	Ej.: ¿Cuál es el apodo del A380?
+Il faut un vol en cours (tracker lancé ou embarquement ouvert).	A flight must be in progress (tracker started or boarding open).	Hace falta un vuelo en curso (tracker iniciado o embarque abierto).
+Impossible maintenant : position de l'avion pas encore connue.	Not possible right now: aircraft position not known yet.	Imposible ahora: posición del avión aún desconocida.
+Le plus proche gagne.	Closest answer wins.	Gana el más cercano.
+Liste épuisée : continuer avec des questions automatiques	List used up: continue with automatic questions	Lista agotada: seguir con preguntas automáticas
+Manuel (mes questions)	Manual (my questions)	Manual (mis preguntas)
+Mes questions	My questions	Mis preguntas
+Miles pour le gagnant	Miles for the winner	Millas para el ganador
+Nombre (le plus proche)	Number (closest wins)	Número (gana el más cercano)
+Ordre des questions sans horaire	Order of unscheduled questions	Orden de las preguntas sin horario
+Plusieurs bonnes réponses : sépare-les par	Several correct answers: separate them with	Varias respuestas correctas: sepáralas con
+Port UDP de X-Plane	X-Plane UDP port	Puerto UDP de X-Plane
+Pose un quiz du hublot maintenant (en mode manuel : la prochaine question de ta liste)	Ask a window quiz now (manual mode: the next question in your list)	Lanza un quiz de la ventanilla ahora (modo manual: la siguiente pregunta de tu lista)
+Poser cette question maintenant (vol en cours)	Ask this question now (flight in progress)	Hacer esta pregunta ahora (vuelo en curso)
+Premier quiz après	First quiz after	Primer quiz tras
+Question incomplète : il faut un texte et une réponse (un nombre pour le type « Nombre »).	Incomplete question: it needs a text and an answer (a number for the "Number" type).	Pregunta incompleta: necesita un texto y una respuesta (un número para el tipo «Número»).
+Question {0}	Question {0}	Pregunta {0}
+Quiz posé dans le chat ✓	Quiz posted in the chat ✓	Quiz publicado en el chat ✓
+Réponse	Answer	Respuesta
+Simulateur	Simulator	Simulador
+Simulateur utilisé	Simulator used	Simulador utilizado
+Soutenir FlightBrief (don PayPal)	Support FlightBrief (PayPal donation)	Apoyar FlightBrief (donación PayPal)
+Suivi du vol (MSFS / X-Plane)	Flight tracking (MSFS / X-Plane)	Seguimiento del vuelo (MSFS / X-Plane)
+Supprimer cette question ?	Delete this question?	¿Eliminar esta pregunta?
+Temps de réponse (s)	Answer time (s)	Tiempo de respuesta (s)
+Temps pour répondre	Time to answer	Tiempo para responder
+Toutes tes questions ont déjà été posées pendant ce vol.	All your questions have already been asked during this flight.	Todas tus preguntas ya se han hecho durante este vuelo.
+Un quiz est déjà en cours.	A quiz is already running.	Ya hay un quiz en curso.
+Vide : la question arrive au fil de l'intervalle, pendant la croisière	Empty: the question comes up at the regular interval, during cruise	Vacío: la pregunta llega según el intervalo, durante el crucero
+au fil du vol	during the flight	durante el vuelo
+déjà posée ce vol	already asked this flight	ya hecha en este vuelo
+ft, NM, kg…	ft, NM, kg…	ft, NM, kg…
+# v2.5 — nouveautés, visite guidée, derniers textes
+X-Plane 11 et 12, quiz du hublot à ta main, logbook rangé par avion du Hangar	X-Plane 11 and 12, window quiz your way, logbook sorted by Hangar aircraft	X-Plane 11 y 12, quiz de la ventanilla a tu manera, logbook ordenado por avión del Hangar
+FlightBrief fonctionne avec X-Plane 11 et 12 : tracker, rapport de vol, atterrissage mesuré, copilote vocal et rappel « tracker non lancé ». Rien à installer dans X-Plane. Choix du simulateur dans Admin → Simulateur (automatique par défaut).	FlightBrief works with X-Plane 11 and 12: tracker, flight report, measured landing, voice copilot and the "tracker not started" reminder. Nothing to install in X-Plane. Pick your simulator in Admin → Simulator (automatic by default).	FlightBrief funciona con X-Plane 11 y 12: tracker, informe de vuelo, aterrizaje medido, copiloto de voz y aviso «tracker no iniciado». Nada que instalar en X-Plane. Elige el simulador en Admin → Simulador (automático por defecto).
+Quiz du hublot : mode Automatique ou Manuel. En manuel, tu écris tes questions (plusieurs bonnes réponses possibles, texte ou nombre), leur moment d'apparition après le décollage, leur temps de réponse et leurs miles. Bouton « Quiz ! » pour en lancer un tout de suite.	Window quiz: Automatic or Manual mode. In manual mode you write your own questions (several correct answers allowed, text or number), when they appear after takeoff, their answer time and their miles. "Quiz!" button to start one right away.	Quiz de la ventanilla: modo Automático o Manual. En manual escribes tus preguntas (varias respuestas correctas posibles, texto o número), su momento de aparición tras el despegue, su tiempo de respuesta y sus millas. Botón «¡Quiz!» para lanzar uno al instante.
+Bouton ❤ « Don » à côté de « Bug » pour soutenir FlightBrief sur PayPal.	❤ "Donate" button next to "Bug" to support FlightBrief on PayPal.	Botón ❤ «Donar» junto a «Bug» para apoyar FlightBrief en PayPal.
+Logbook : l'appareil enregistré est le nom de ton avion du Hangar (ex. A320-200) et plus son code OACI (A320). Les heures de vol par avion se rangent enfin au bon endroit, y compris pour tes anciens vols.	Logbook: the saved aircraft is now the name of your Hangar aircraft (e.g. A320-200) instead of its ICAO code (A320). Flight hours per aircraft finally land in the right place, including for your older flights.	Logbook: el avión guardado es ahora el nombre de tu avión del Hangar (p. ej. A320-200) y ya no su código OACI (A320). Las horas de vuelo por avión por fin se guardan en el sitio correcto, también para tus vuelos anteriores.
+Quiz automatique : délai du premier quiz, temps de réponse et miles du gagnant réglables.	Automatic quiz: first-quiz delay, answer time and winner's miles are now adjustable.	Quiz automático: retardo del primer quiz, tiempo de respuesta y millas del ganador ajustables.
+Visite guidée : nouvelle étape pour choisir ton simulateur.	Guided tour: new step to choose your simulator.	Visita guiada: nuevo paso para elegir tu simulador.
+Aéroports d'Ouzbékistan sous leurs nouveaux codes OACI (UZTT Tachkent, UZSS Samarcande, UZSB Boukhara…), anciens codes UT toujours reconnus.	Uzbekistan airports under their new ICAO codes (UZTT Tashkent, UZSS Samarkand, UZSB Bukhara…); the old UT codes still work.	Aeropuertos de Uzbekistán con sus nuevos códigos OACI (UZTT Taskent, UZSS Samarcanda, UZSB Bujará…); los antiguos códigos UT siguen reconocidos.
+Carrière : la fenêtre « Détails » d'un tour s'ouvre en haut, et plus au milieu du défilement.	Career: a tour's "Details" window now opens at the top instead of halfway down.	Carrera: la ventana «Detalles» de un tour se abre arriba, y ya no a mitad del desplazamiento.
+Anglais et espagnol : tous les textes restés en français sont traduits.	English and Spanish: every text still left in French is now translated.	Inglés y español: todos los textos que quedaban en francés están traducidos.
+Ton simulateur	Your simulator	Tu simulador
+FlightBrief suit tes vols sur Microsoft Flight Simulator 2020 / 2024 et sur X-Plane 11 / 12. Choisis le tien (Automatique : FlightBrief se connecte à celui qui est lancé). Tu pourras changer ça dans Admin → Simulateur.	FlightBrief tracks your flights in Microsoft Flight Simulator 2020 / 2024 and in X-Plane 11 / 12. Choose yours (Automatic: FlightBrief connects to whichever one is running). You can change this later in Admin → Simulator.	FlightBrief sigue tus vuelos en Microsoft Flight Simulator 2020 / 2024 y en X-Plane 11 / 12. Elige el tuyo (Automático: FlightBrief se conecta al que esté abierto). Podrás cambiarlo en Admin → Simulador.
+{0} étape	{0} leg	{0} etapa
+{0} étape · {1}	{0} leg · {1}	{0} etapa · {1}
+{0} étapes · {1}	{0} legs · {1}	{0} etapas · {1}
+{0} étape ajoutée.	{0} leg added.	{0} etapa añadida.
+{0} étape créée.	{0} leg created.	{0} etapa creada.
+Paris|Lutèce	Paris|Lutetia	París|Paris
+Fine-grained tokens	Fine-grained tokens	Fine-grained tokens
+Only select repositories	Only select repositories	Only select repositories
+Contents : Read and write	Contents: Read and write	Contents: Read and write
+Pages : Read and write	Pages: Read and write	Pages: Read and write
+À bord : le chat voyage avec toi	On board: the chat travels with you	A bordo: el chat viaja contigo
+Atterrissage : assiette (pitch) et angle de crabe mesurés au moment du toucher, dans le rapport de vol et la carte d'atterrissage.	Landing: pitch attitude and crab angle measured at touchdown, in the flight report and the landing card.	Aterrizaje: actitud de cabeceo (pitch) y ángulo de deriva medidos en el momento de la toma, en el informe de vuelo y la tarjeta de aterrizaje.
+Atterrissage mesuré précisément : vitesse verticale exacte à l'impact (lue dans le simulateur), facteur G, vent et vent traversier sur la piste, et une note de A+ à F.	Precisely measured landing: exact vertical speed at impact (read from the simulator), G-force, wind and crosswind on the runway, and a grade from A+ to F.	Aterrizaje medido con precisión: velocidad vertical exacta en el impacto (leída del simulador), factor G, viento y viento cruzado en la pista, y una nota de A+ a F.
+# v2.5 — import VATSIM / IVAO, events, connexion X-Plane
+Accès refusé (clé API invalide ou manquante).	Access denied (invalid or missing API key).	Acceso denegado (clave API no válida o ausente).
+CID VATSIM invalide (3 à 9 chiffres).	Invalid VATSIM CID (3 to 9 digits).	CID de VATSIM no válido (de 3 a 9 cifras).
+VID IVAO invalide (3 à 9 chiffres).	Invalid IVAO VID (3 to 9 digits).	VID de IVAO no válido (de 3 a 9 cifras).
+L'API IVAO demande une clé personnelle (developers.ivao.aero).	The IVAO API requires a personal key (developers.ivao.aero).	La API de IVAO requiere una clave personal (developers.ivao.aero).
+Membre introuvable.	Member not found.	Miembro no encontrado.
+Trop de requêtes : réessaie dans une minute.	Too many requests: try again in a minute.	Demasiadas solicitudes: vuelve a intentarlo en un minuto.
+Route : {0}	Route: {0}	Ruta: {0}
+Event	Event	Evento
+X-Plane 11	X-Plane 11	X-Plane 11
+X-Plane 12	X-Plane 12	X-Plane 12
+X-Plane non détecté sur {0}:{1} (X-Plane 11 ou 12 doit être lancé, avec un vol chargé).	X-Plane not detected on {0}:{1} (X-Plane 11 or 12 must be running, with a flight loaded).	X-Plane no detectado en {0}:{1} (X-Plane 11 o 12 debe estar abierto, con un vuelo cargado).
 `);

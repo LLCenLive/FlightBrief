@@ -49,3 +49,38 @@ test('writeJsonSafe / readJsonSafe : aller-retour', () => {
   writeJsonSafe(file, { a: 1 });
   assert.deepStrictEqual(readJsonSafe(file), { a: 1 });
 });
+
+// v2.5 — quiz du hublot en mode manuel
+function cabinFor(said, quiz) {
+  const c = new Cabin({
+    file: path.join(tmp(), 'cabin.json'), rendererDir: path.join(__dirname, '..', 'renderer'), say: t => said.push(t), reply: () => {}, alert: () => {},
+    lookupAirport: i => APS[i], getBriefing: () => ({ dep: 'LFPG', arr: 'LFBO', callsign: 'AFR23', aircraft: 'A320' }), getPhase: () => 'cruise'
+  });
+  c.setConfig({ quiz });
+  c.openBoarding(false);
+  c.onTick({ lat: 48, lon: 2, phase: 'airborne', altFt: 30000, gsKt: 450, headingDeg: 190, onGround: false }, 'cruise');
+  return c;
+}
+
+test('quiz manuel : question texte posée à la demande, réponses alternatives acceptées, miles de la question', () => {
+  const said = [];
+  const c = cabinFor(said, { mode: 'manual', questions: [{ id: 'a', text: 'Capitale de la France ?', answer: 'Paris|Lutèce', bonus: 120 }] });
+  assert.ok(c.quizNow('a'));
+  assert.match(said.at(-1), /\+120 miles\) : Capitale de la France \?/);
+  c.onMessage({ user: 'kero', displayName: 'Kero', text: '!rep lutece' });
+  assert.strictEqual(c.quiz, null, 'bonne réponse : quiz clos');
+  assert.match(said.at(-1), /Bravo Kero.*\+120 miles/);
+  assert.deepStrictEqual(c.publicState().quizAsked, ['a']);
+});
+
+test('quiz manuel : question programmée X min après le décollage, réponse numérique la plus proche', () => {
+  const said = [];
+  const c = cabinFor(said, { mode: 'manual', fillAuto: false, questions: [{ id: 'n', text: 'Combien de passagers ?', answer: '174', type: 'number', atMin: 10 }] });
+  c.flight.startedAt = new Date(Date.now() - 11 * 60000).toISOString();
+  c.onTick({ lat: 48, lon: 2, phase: 'airborne', altFt: 30000, gsKt: 450, headingDeg: 190, onGround: false }, 'cruise');
+  assert.ok(c.quiz && c.quiz.numeric && c.quiz.target === 174);
+  c.onMessage({ user: 'kero', displayName: 'Kero', text: '!rep 170' });
+  c.onMessage({ user: 'zed', displayName: 'Zed', text: '!rep 200' });
+  c._closeQuiz(true);
+  assert.match(said.at(-1), /Réponse : 174\. Bravo Kero/);
+});
