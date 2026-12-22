@@ -3448,7 +3448,7 @@ async function fetchWx(){
       statusEl.textContent = "Aucune donnée pour ce code — vérifie qu'il s'agit bien d'un aéroport avec station météo publiée.";
       statusEl.classList.add('err');
     } else {
-      statusEl.textContent = 'Données à jour (aviationweather.gov / NOAA).';
+      statusEl.textContent = window.FB_ONLINE ? 'Données à jour (VATSIM / MET Norway).' : 'Données à jour (aviationweather.gov / NOAA).';
       statusEl.classList.add('ok');
     }
   }catch(err){
@@ -3724,7 +3724,7 @@ function fillUserProfileForm(prefix, p){
 }
 
 /* v1.7 — fonctions streaming (Outil Live, Twitch, À bord) : masquées et coupées pour qui ne fait pas de live. */
-function streamFeaturesOn(){ return !db.userProfile || db.userProfile.twitchFeatures !== false; }
+function streamFeaturesOn(){ return !window.FB_ONLINE && (!db.userProfile || db.userProfile.twitchFeatures !== false); }
 function applyStreamFeatures(on){
   if(on == null) on = streamFeaturesOn();
   document.body.classList.toggle('no-stream', !on);
@@ -4849,7 +4849,7 @@ const TOUR_STEPS = [
 ];
 let _tourIndex = 0;
 // Étapes de la visite, sans les onglets masqués (fonctions streaming désactivées).
-const tourSteps = () => TOUR_STEPS.filter(s => { const t = document.querySelector(s.target); return !t || !t.closest('.stream-only') || streamFeaturesOn(); });
+const tourSteps = () => TOUR_STEPS.filter(s => { const t = document.querySelector(s.target); return !t || !(t.closest('.stream-only') && !streamFeaturesOn() || window.FB_ONLINE && t.closest('.desktop-only')); });
 
 function startTour(){
   _tourIndex = 0;

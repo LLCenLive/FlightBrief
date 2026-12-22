@@ -1,0 +1,2105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="icon.png">
+<script src="online.js?v=2.5.0"></script>
+<script src="i18n.js?v=2.5.0"></script>
+<script src="i18n/translations.js?v=2.5.0"></script>
+<script>FBI18N.use(window.fbLang || navigator.language); FBI18N.start(document);</script>
+<title>FlightBrief</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Sora:wght@400;600;700&family=Rajdhani:wght@500;600;700&family=Oswald:wght@400;500;600&family=Chakra+Petch:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Work+Sans:wght@400;500;600;700&family=Nunito+Sans:wght@400;600;700;800&family=Roboto:wght@300;400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=2.5.0">
+<link rel="stylesheet" href="styles.css?v=2.5.0">
+</head>
+<body>
+
+<!-- ================= TITLEBAR CUSTOM ================= -->
+<div class="titlebar desktop-only" id="titlebar">
+  <div class="titlebar-drag">
+    <img src="icon.png" alt="" class="titlebar-icon">
+    <span class="titlebar-title">FlightBrief</span>
+  </div>
+  <div class="titlebar-controls" id="titlebarControls">
+    <button class="tbtn" id="tbMin" title="Réduire"><svg viewBox="0 0 10 10"><path d="M1 5h8" stroke="currentColor" stroke-width="1"/></svg></button>
+    <button class="tbtn" id="tbMax" title="Agrandir / Restaurer">
+      <svg viewBox="0 0 10 10" id="tbMaxIconRestore" class="hidden"><path d="M2.5 1.5h5v5h-5z" fill="none" stroke="currentColor" stroke-width="1"/><path d="M1.5 3.5v5h5" fill="none" stroke="currentColor" stroke-width="1"/></svg>
+      <svg viewBox="0 0 10 10" id="tbMaxIconExpand"><rect x="1.5" y="1.5" width="7" height="7" fill="none" stroke="currentColor" stroke-width="1"/></svg>
+    </button>
+    <button class="tbtn close" id="tbClose" title="Fermer"><svg viewBox="0 0 10 10"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" stroke-width="1"/></svg></button>
+  </div>
+</div>
+
+<nav class="topnav">
+  <div class="tabs" id="tabs">
+    <div class="tab-group" data-label="Vol">
+      <button data-view="briefing" class="active" title="Briefing — Ctrl+1"><svg viewBox="0 0 24 24"><path d="M9 4h6v3H9z"/><path d="M15 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h4"/></svg><span class="tab-label">Briefing</span></button>
+      <button data-view="tools" class="" title="Outils — Ctrl+2"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h2M12 18h4"/></svg><span class="tab-label">Outils</span></button>
+    </div>
+    <div class="tab-group" data-label="Carnet">
+      <button data-view="logbook" class="" title="Logbook — Ctrl+3"><svg viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 7h6"/></svg><span class="tab-label">Logbook</span></button>
+      <button data-view="career" class="" title="Carrière — Ctrl+4"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="m9 13.5-1.5 7.5 4.5-2.5 4.5 2.5-1.5-7.5"/></svg><span class="tab-label">Carrière</span></button>
+      <button data-view="hangar" class="" title="Hangar — Ctrl+5"><svg viewBox="0 0 24 24"><path d="M3 20V9l9-5 9 5v11"/><path d="M7 20v-7h10v7"/><path d="M10 16.5h4"/></svg><span class="tab-label">Hangar</span></button>
+      <button data-view="screens" class="" title="Screens"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4 17 5-4 3.5 3 3-2.5L20 17"/></svg><span class="tab-label">Screens</span></button>
+    </div>
+    <div class="tab-group stream-only" data-label="Stream">
+      <button data-view="livetool" class="" title="Outil Live — Ctrl+6"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/><circle cx="8" cy="11" r="1.6"/><path d="M12 11h5"/></svg><span class="tab-label">Outil Live</span></button>
+      <button data-view="twitch" class="" title="Twitch — Ctrl+7"><svg viewBox="0 0 24 24"><path d="M5 4h15v10l-4 4h-4l-3 3v-3H5z"/><path d="M11 8v4M15 8v4"/></svg><span class="tab-label">Twitch</span></button>
+      <button data-view="cabin" class="" title="À bord — Ctrl+0"><svg viewBox="0 0 24 24"><path d="M4 9h16v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/><path d="M9 14h6"/></svg><span class="tab-label">À bord</span></button>
+    </div>
+    <div class="tab-group tab-group-end">
+      <button data-view="profil" class="" title="Profil — Ctrl+8"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg><span class="tab-label">Profil</span></button>
+      <button class="icon-only donate-btn" type="button" onclick="window.api.openExternal('https://www.paypal.com/donate?business=lucas.le.coadou%40gmail.com')" title="Soutenir FlightBrief (don PayPal)"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 7.5 2.8c0 5.5-7.5 10.1-7.5 10.1z"/></svg><span class="tab-label">Don</span></button>
+      <button class="icon-only bug-btn" type="button" onclick="FBBug.open()" title="Signaler un bug"><svg viewBox="0 0 24 24"><rect x="8" y="6" width="8" height="14" rx="4"/><path d="M12 10v10M8 13H4M20 13h-4M8 17l-3 2M16 17l3 2M8 9 5 7M16 9l3-2M10 6a2 2 0 0 1 4 0"/></svg><span class="tab-label">Bug</span></button>
+      <button data-view="admin" class="icon-only" title="Admin — Ctrl+9"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="tab-label">Admin</span></button>
+    </div>
+  </div>
+</nav>
+
+<main>
+
+  <!-- ================= BRIEFING VIEW ================= -->
+  <div class="view active" id="view-briefing">
+    <div class="workspace">
+
+      <div class="panel" id="panel">
+        <div class="panel-title"><span class="dot"></span> Réglages du vol</div>
+
+        <h2>Import SimBrief</h2>
+        <div class="field">
+          <label>Pseudo SimBrief</label>
+          <div class="simbrief-row">
+            <input type="text" id="sbUsername" placeholder="ex : jdupont">
+            <button class="btn primary small" onclick="importFromSimbrief()">Importer le dernier plan de vol</button>
+          </div>
+          <button class="btn small fly-idea-btn" onclick="FBv17.flyOpen()">🧭 Pas d'idée ? Où voler aujourd'hui</button>
+          <div class="btn-row" style="margin-top:8px;">
+            <button class="btn small block" id="ofpBtn" onclick="openOfp(true)">📄 Récupérer l'OFP du plan de vol actif</button>
+          </div>
+          <div class="status-msg" id="sbStatus"></div>
+        </div>
+
+        <h2>Vol</h2>
+        <div class="field">
+          <label>Type de vol</label>
+          <div class="toggle-group" id="vfrIfrToggle">
+            <button onclick="setFlightRules('VFR')">VFR</button>
+            <button onclick="setFlightRules('IFR')">IFR</button>
+          </div>
+        </div>
+        <div class="field"><label>Indicatif / N° de vol</label><input type="text" id="callsign" placeholder="ex : AFR23F ou F-HBAA"></div>
+        <div class="row2">
+          <div class="field"><label>Départ (OACI)</label><input type="text" id="depIcao" placeholder="LFPG" maxlength="4"></div>
+          <div class="field"><label>Arrivée (OACI)</label><input type="text" id="arrIcao" placeholder="LFBO" maxlength="4"></div>
+        </div>
+        <div class="chart-links" id="chartLinks"></div>
+        <div class="tour-match hidden" id="briefingTourMatch"></div>
+        <div class="tour-match hidden" id="briefingEventMatch"></div>
+        <div class="row2">
+          <div class="field"><label>Nom aéroport départ</label><input type="text" id="depName" placeholder="Paris CDG"></div>
+          <div class="field"><label>Nom aéroport arrivée</label><input type="text" id="arrName" placeholder="Toulouse Blagnac"></div>
+        </div>
+        <div class="field"><label>Route / points de passage</label><input type="text" id="routeText" placeholder="ex : LFPG BANOX UZ29 TOU LFBO"></div>
+
+        <h2>Appareil &amp; conditions</h2>
+        <div class="field"><label>Appareil</label><input type="text" id="aircraft" list="hangarAircraftList" placeholder="ex : A320neo — Air France"><datalist id="hangarAircraftList"></datalist></div>
+        <div class="row2">
+          <div class="field"><label>Niveau / Altitude</label><input type="text" id="altitude" placeholder="ex : FL350"></div>
+          <div class="field"><label>Durée estimée</label><input type="text" id="duration" placeholder="ex : 1h05"></div>
+        </div>
+        <div class="field"><label id="approachLabel">Type d'approche</label><input type="text" id="approach" placeholder="ex : ILS RWY 32L"></div>
+        <div class="field"><label>Météo (résumé ou METAR)</label><textarea id="weather" placeholder="ex : Vent 250/12kt, CAVOK, QNH 1013"></textarea></div>
+        <div class="field"><label>Notes opérationnelles</label><textarea id="notes" placeholder="ex : SID BANOX 4A, piste 27R, transpondeur assigné"></textarea></div>
+
+        <div class="btn-row" id="briefingSaveRow">
+          <button class="btn primary block" onclick="sendBriefingToLogbook()">Enregistrer ce vol dans le logbook</button>
+        </div>
+        <div class="hint" id="briefingSaveHint" style="display:none;">Vol en cours de suivi via le simulateur : une fois atterri, envoie le PIREP directement depuis le rapport de vol tracké ci-dessous (un seul envoi, trajet inclus).</div>
+
+        <h2 class="desktop-only">Suivi du vol (MSFS / X-Plane)</h2>
+        <div class="field desktop-only">
+          <div class="tracking-connect-row">
+            <div class="tracking-status">
+              <span class="status-dot" id="trkStatusDot"></span>
+              <span id="trkStatusText">Non connecté</span>
+            </div>
+            <button class="btn primary small" id="trkConnectBtn" onclick="toggleTrackerConnection()">Lancer le vol &amp; le tracker</button>
+          </div>
+          <div class="status-msg" id="trkStatusMsg"></div>
+          <div class="btn-row hidden" id="trkStopRow" style="margin-top:10px;">
+            <button class="btn danger block" id="trkStopBtn" onclick="stopTrackingAndSendPirep()">Arrêter le vol &amp; envoyer le PIREP</button>
+          </div>
+          <div class="shot-row">
+            <button class="btn small" id="shotBtn" onclick="FBv15.takeShot()" title="Capture la fenêtre du simulateur (ou l'écran)">📷 Capture d'écran <kbd id="shotKeyHint"></kbd></button>
+            <button class="btn small shot-auto" id="shotAutoChip" onclick="FBv15.toggleAutoShots()" title="Captures automatiques au décollage, en croisière et à l'atterrissage"><i></i>Auto</button>
+            <button class="btn small shot-gear" onclick="FBv15.openShotsSettings()" title="Réglages des captures (raccourci, captures auto, son)" aria-label="Réglages des captures">⚙</button>
+          </div>
+          <div class="hint hidden" id="trkEndHint" style="color:var(--phosphor);"></div>
+          <div class="hint hidden" id="trkStopHint">Clôture le vol maintenant (sans attendre la détection automatique du parking) et enregistre directement le PIREP complet dans le logbook, avec tous les champs du briefing.</div>
+        </div>
+      </div>
+
+      <div class="card-col">
+        <div class="eyebrow desktop-only" style="margin-bottom:8px;" id="liveTrackHint">Connecte-toi au simulateur ci-contre pour afficher la carte et la télémétrie en direct.</div>
+        <div class="card-panel" style="padding:0;">
+          <div class="map-shell">
+            <div id="trackMap"></div>
+            <div class="atc-map-chips" id="atcMapChips"></div>
+            <div class="map-tools" id="mapTools">
+              <button class="map-tool on" id="trackFollowBtn" onclick="toggleTrackFollow()" title="Centrer la carte sur l'avion (touche F)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>Suivre</span></button>
+              <button class="map-tool" onclick="FBv15.mapFitRoute()" title="Voir tout le vol : départ, arrivée et avion (touche V)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path d="M8 15c2-5 6-6 8-6"/></svg><span>Vol entier</span></button>
+              <button class="map-tool" id="mapFullBtn" onclick="FBv15.mapFullscreen()" title="Plein écran (touche P, Échap pour sortir)"><svg viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button>
+            </div>
+            <div class="map-hud hidden" id="mapHud"></div>
+            <div class="map-keys" id="mapKeys"><kbd>F</kbd> suivre · <kbd>V</kbd> vol entier · <kbd>P</kbd> plein écran · <kbd>+</kbd><kbd>−</kbd> zoom</div>
+            <span class="hud-corner tl"></span><span class="hud-corner tr"></span>
+            <span class="hud-corner bl"></span><span class="hud-corner br"></span>
+          </div>
+        </div>
+        <div class="card-panel desktop-only">
+          <h3>Télémétrie</h3>
+          <div class="telemetry-grid">
+            <div class="tstat"><div class="cap">Phase</div><div class="val" id="trkPhase">—</div></div>
+            <div class="tstat"><div class="cap">Altitude</div><div class="val" id="trkAlt">—</div></div>
+            <div class="tstat"><div class="cap">Vitesse (IAS)</div><div class="val" id="trkIas">—</div></div>
+            <div class="tstat"><div class="cap">Vitesse sol</div><div class="val" id="trkGs">—</div></div>
+            <div class="tstat"><div class="cap">Vario</div><div class="val" id="trkVs">—</div></div>
+            <div class="tstat"><div class="cap">Cap</div><div class="val" id="trkHdg">—</div></div>
+            <div class="tstat"><div class="cap">Fréquence radio</div><div class="val" id="trkRadio">—</div></div>
+            <div class="tstat"><div class="cap">Début de descente</div><div class="val val-sm" id="trkTod">—</div></div>
+            <div class="tstat"><div class="cap">Arrivée estimée</div><div class="val val-sm" id="trkEta">—</div></div>
+          </div>
+          <div class="hint" id="trkEtaSource" style="margin-top:8px;"></div>
+          <div class="hint" style="margin-top:12px;" id="trkAircraftName"></div>
+        </div>
+
+
+        <div class="card-panel desktop-only" id="copilotPanel">
+          <div class="cp-head"><h3>🎙️ Copilote vocal</h3><label class="switch"><input type="checkbox" id="cpEnabled"><span class="slider"></span></label></div>
+          <p class="hint">Un copilote qui parle : il annonce les étapes du vol, surveille ce que tu pourrais oublier et lance les annonces radiosonde en finale. Voix de Windows, rien ne passe par Internet.</p>
+          <div class="cp-groups" id="cpGroups"></div>
+          <div class="row2">
+            <div class="field"><label>Voix</label><select id="cpVoice"></select></div>
+            <div class="field"><label>Débit</label><div class="range-row"><input type="range" id="cpRate" min="80" max="130" step="5"><span class="val-label" id="cpRateVal">100 %</span></div></div>
+          </div>
+          <div class="field" id="cpOutputField" hidden><label>Sortie audio</label><select id="cpOutput" data-no-i18n></select><small class="hint">Casque, enceintes ou entrée VoiceMeeter : choisis où le copilote parle, sans changer la sortie par défaut de Windows.</small></div>
+          <div class="row3">
+            <div class="field"><label>Volume</label><div class="range-row"><input type="range" id="cpVolume" min="0" max="100" step="5"><span class="val-label" id="cpVolumeVal">80 %</span></div></div>
+            <div class="field"><label>Altitude de transition (ft)</label><input type="number" id="cpTa" min="1000" max="18000" step="500"></div>
+            <div class="field"><label>Minimums (ft sol)</label><input type="number" id="cpMins" min="0" max="1500" step="10"></div>
+          </div>
+          <div class="btn-row"><button class="btn small" onclick="FBv17.copilotTest()">▶ Tester la voix</button><button class="btn small" onclick="FBv17.copilotBrief()">🗣️ Point de situation</button></div>
+        </div>
+
+        <div class="card-panel atc-panel" id="atcPanel">
+          <div class="atc-head">
+            <h3>ATC en ligne · VATSIM &amp; IVAO</h3>
+            <div class="atc-head-right">
+              <span class="atc-updated" id="atcUpdated"></span>
+              <button class="btn small" onclick="FBv15.refreshAtc(true)" title="Actualiser">↻</button>
+            </div>
+          </div>
+          <div class="atc-airports" id="atcAirports"></div>
+          <details class="atc-all fr-panel" id="frDetails">
+            <summary>👥 Amis sur la carte <span id="frCount"></span></summary>
+            <div class="hint" style="margin:6px 0;">Tes amis apparaissent sur la carte quand ils volent ou contrôlent sur VATSIM ou IVAO. Choisis la couleur de chacun avec la pastille. Les viewers peuvent s'ajouter eux-mêmes depuis le chat avec <code>!vatsim 1234567</code> ou <code>!ivao 123456</code>.</div>
+            <div class="fr-add">
+              <input type="color" id="frColor" class="fr-color" value="#ffb020" title="Couleur de l'ami sur la carte (par défaut : couleur du réseau)" oninput="this.dataset.touched='1'">
+              <select id="frNet"><option value="vatsim">VATSIM</option><option value="ivao">IVAO</option></select>
+              <input type="text" id="frId" placeholder="CID / VID" maxlength="9" inputmode="numeric">
+              <input type="text" id="frLabel" placeholder="Nom (facultatif)" maxlength="40">
+              <button class="btn small" onclick="FBv15.addFriend()">Ajouter</button>
+            </div>
+            <div class="status-msg" id="frMsg"></div>
+            <div class="fr-list" id="frList"></div>
+            <div class="switch-row"><span>Afficher les viewers inscrits depuis le chat</span><label class="switch"><input type="checkbox" id="frViewers" checked onchange="FBv15.friendsToggle('viewers', this.checked)"><span class="slider"></span></label></div>
+            <div class="switch-row"><span>Afficher les amis connectés en tant qu'ATC</span><label class="switch"><input type="checkbox" id="frAtcOn" checked onchange="FBv15.friendsToggle('friendsAtcOn', this.checked)"><span class="slider"></span></label></div>
+          </details>
+          <details class="atc-all" id="atcAllDetails">
+            <summary>Tous les contrôleurs en ligne <span id="atcAllCount"></span></summary>
+            <input type="text" id="atcSearch" placeholder="Filtrer : LFFF, EGLL, CTR, APP, IVAO…">
+            <div class="atc-list" id="atcAllList"></div>
+          </details>
+          <div class="hint">Données publiques de VATSIM et d'IVAO, actualisées toutes les 45 s quand cet onglet est ouvert. Choisis les réseaux avec les boutons en haut à gauche de la carte : secteurs des centres, cercles d'approche et badges d'aéroport (i ATIS · D sol-prévol · G sol · T tour · A approche). Clique sur un secteur ou un aéroport pour le détail.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phases + rapport détaillé qui se complètent au fil du vol (et pas seulement
+         dans la vue synthétique de l'onglet Carte du Logbook une fois le vol terminé) -->
+    <div class="live-tracking-section" id="liveTrackingSection">
+      <div class="card-panel hidden" id="liveReportPanel">
+        <h3>Rapport détaillé du vol — en direct</h3>
+        <div class="phase-legend" id="liveReportLegend"></div>
+        <h4 class="modal-subhead">Profil du vol</h4>
+        <div id="liveReportProfile"></div>
+        <h4 class="modal-subhead">Phases détaillées</h4>
+        <div style="overflow-x:auto;">
+          <table class="phase-table">
+            <thead><tr><th></th><th>Phase</th><th>Durée</th><th>Distance</th><th>Altitude</th><th>Vitesse (moy / max)</th></tr></thead>
+            <tbody id="liveReportPhaseRows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card-panel tracking-result hidden" id="trkResultPanel">
+        <h3>Vol tracké terminé</h3>
+        <div class="telemetry-grid">
+          <div class="tstat"><div class="cap">Trajet estimé</div><div class="val" id="trkResRoute">—</div></div>
+          <div class="tstat"><div class="cap">Durée</div><div class="val" id="trkResDuration">—</div></div>
+          <div class="tstat"><div class="cap">Distance</div><div class="val" id="trkResDistance">—</div></div>
+          <div class="tstat"><div class="cap">Altitude max</div><div class="val" id="trkResMaxAlt">—</div></div>
+          <div class="tstat"><div class="cap">Vitesse max</div><div class="val" id="trkResMaxIas">—</div></div>
+          <div class="tstat"><div class="cap">Taux d'atterrissage</div><div class="val" id="trkResLanding">—</div></div>
+          <div class="tstat"><div class="cap">Rebonds</div><div class="val" id="trkResBounce">—</div></div>
+          <div class="tstat"><div class="cap">Virage max</div><div class="val" id="trkResMaxBank">—</div></div>
+          <div class="tstat"><div class="cap">Facteur de charge</div><div class="val" id="trkResG">—</div></div>
+          <div class="tstat"><div class="cap">Vent au toucher</div><div class="val val-sm" id="trkResWind">—</div></div>
+          <div class="tstat"><div class="cap">Assiette au toucher</div><div class="val" id="trkResPitch">—</div></div>
+          <div class="tstat"><div class="cap">Angle de crabe</div><div class="val val-sm" id="trkResCrab">—</div></div>
+          <div class="tstat"><div class="cap">Note d'atterrissage</div><div class="val" id="trkResScore">—</div></div>
+        </div>
+        <div class="hint" style="margin-bottom:10px;">Trajet complet (tracé sur la carte), phases et statistiques du vol inclus automatiquement dans le PIREP.</div>
+        <div class="btn-row" style="margin-top:2px;">
+          <button class="btn primary" onclick="applyTrackedFlightToLogbook()">Envoyer le PIREP dans le logbook</button>
+          <button class="btn" onclick="dismissTrackedFlight()">Ignorer ce vol</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= LOGBOOK VIEW ================= -->
+  <div class="view" id="view-logbook">
+    <div class="page-head with-action">
+      <div>
+        <h1>Logbook</h1>
+        <p>Historique de tous tes vols, réseau par réseau, avec le lien vers ta progression de carrière.</p>
+      </div>
+      <div class="head-actions lb-head-actions">
+        <button class="btn small desktop-only" onclick="FBv21.netImportOpen()" title="Récupérer tes vols VATSIM (CID) ou IVAO (VID)">🌐 Importer VATSIM / IVAO</button>
+        <button class="btn small" onclick="FBv17.importOpen()" title="Importer un fichier CSV (Little Navmap, Volanta, tableur, export FlightBrief…)">📥 Importer un CSV</button>
+        <button class="btn small" id="lbExportBtn" onclick="FBv21.exportLogbook()" title="Enregistre tout le logbook en CSV dans le dossier « exports » de FlightBrief (ré-importable)">📤 Exporter en CSV</button>
+      </div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-card"><div class="cap">Vols enregistrés</div><div class="val" id="statFlights">0</div></div>
+      <div class="stat-card"><div class="cap">Heures totales</div><div class="val" id="statHours">0h00</div></div>
+      <div class="stat-card"><div class="cap">Dernier vol</div><div class="val" id="statLast" style="font-size:16px;">—</div></div>
+    </div>
+
+    <div class="card-panel">
+      <h3 id="logbookFormTitle">Ajouter un vol</h3>
+      <div class="row3">
+        <div class="field"><label>Date</label><input type="date" id="lbDate"></div>
+        <div class="field"><label>Indicatif</label><input type="text" id="lbCallsign" placeholder="AFR23F"></div>
+        <div class="field">
+          <label>Règles</label>
+          <div class="toggle-group" id="lbRulesToggle">
+            <button onclick="setLbRules('VFR')">VFR</button>
+            <button onclick="setLbRules('IFR')">IFR</button>
+          </div>
+        </div>
+      </div>
+      <div class="row3">
+        <div class="field"><label>Départ (OACI)</label><input type="text" id="lbDep" placeholder="LFPG" maxlength="4"></div>
+        <div class="field"><label>Arrivée (OACI)</label><input type="text" id="lbArr" placeholder="LFBO" maxlength="4"></div>
+        <div class="field"><label>Durée (hh:mm)</label><input type="text" id="lbDuration" placeholder="01:05"></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label>Appareil</label><input type="text" id="lbAircraft" list="hangarAircraftList" placeholder="A320neo"></div>
+        <div class="field">
+          <label>Réseau</label>
+          <input type="text" id="lbNetwork" list="networkList" placeholder="VATSIM, IVAO, Solo…">
+          <datalist id="networkList"><option value="VATSIM"><option value="IVAO"><option value="PilotEdge"><option value="POSCON"><option value="Solo / hors-ligne"></datalist>
+        </div>
+        <div class="field">
+          <label>Carrière liée</label>
+          <select id="lbCareer"><option value="">Aucune</option></select>
+        </div>
+      </div>
+      <div class="row3">
+        <div class="field">
+          <label>Avion du hangar</label>
+          <select id="lbHangar"><option value="">Auto (d'après le nom)</option></select>
+        </div>
+        <div class="field">
+          <label>Statut PIREP</label>
+          <select id="lbPirep">
+            <option value="none">Aucun</option>
+            <option value="pending">En attente</option>
+            <option value="ok">Validé</option>
+            <option value="rejected">Refusé</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Distance (NM)</label>
+          <div class="input-with-btn">
+            <input type="number" id="lbDistance" min="0" step="1" placeholder="auto">
+            <button class="btn small" type="button" id="lbDistanceEstimate" onclick="estimateLogbookDistance()" title="Distance directe (orthodromie) entre départ et arrivée, majorée de 5 % en IFR pour tenir compte des routes aériennes">Estimer</button>
+          </div>
+          <div class="hint" id="lbDistanceHint">Pour un vol fait sans le tracker. Vide = distance directe départ → arrivée.</div>
+        </div>
+      </div>
+      <div class="field"><label>Remarques</label><input type="text" id="lbRemarks" placeholder="ex : turbulences en approche"></div>
+      <div class="btn-row">
+        <button class="btn primary" id="lbSaveBtn" onclick="saveLogbookEntry()">Enregistrer le vol</button>
+        <button class="btn" onclick="resetLogbookForm()">Annuler</button>
+      </div>
+    </div>
+
+    <div class="card-panel">
+      <h3>Historique</h3>
+      <div class="lb-filters" id="lbFilters">
+        <input type="search" id="lbfQuery" placeholder="Rechercher : indicatif, OACI, appareil, remarque…" oninput="setLogbookFilter('q', this.value)">
+        <select id="lbfYear" onchange="setLogbookFilter('year', this.value)"><option value="">Toutes les années</option></select>
+        <select id="lbfNetwork" onchange="setLogbookFilter('network', this.value)"><option value="">Tous les réseaux</option></select>
+        <select id="lbfAircraft" onchange="setLogbookFilter('aircraft', this.value)"><option value="">Tous les appareils</option></select>
+        <select id="lbfRules" onchange="setLogbookFilter('rules', this.value)"><option value="">VFR et IFR</option><option value="VFR">VFR</option><option value="IFR">IFR</option></select>
+        <select id="lbfPirep" onchange="setLogbookFilter('pirep', this.value)"><option value="">Tous les PIREP</option><option value="none">Aucun</option><option value="pending">En attente</option><option value="ok">Validé</option><option value="rejected">Refusé</option></select>
+        <select id="lbfCareer" onchange="setLogbookFilter('career', this.value)"><option value="">Toutes les carrières</option></select>
+        <label class="lb-check"><input type="checkbox" id="lbfTracked" onchange="setLogbookFilter('tracked', this.checked)"> Avec tracé</label>
+        <button class="btn small" id="lbfReset" onclick="resetLogbookFilters()">Réinitialiser</button>
+      </div>
+      <div class="lb-filter-sum" id="lbfSummary"></div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Date</th><th>Indicatif</th><th>Trajet</th><th>Appareil</th><th>Règles</th><th>Durée</th><th title="Note d'atterrissage">Atterro</th><th>Distance</th><th>Réseau</th><th>Carrière</th><th>PIREP</th><th></th></tr></thead>
+          <tbody id="logbookRows"></tbody>
+        </table>
+        <div class="empty-state" id="logbookEmpty">Aucun vol enregistré pour le moment.</div>
+        <div class="empty-state hidden" id="logbookNoMatch">Aucun vol ne correspond à ces filtres.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= CAREER VIEW ================= -->
+  <div class="view" id="view-career">
+    <div class="page-head with-action">
+      <div>
+        <h1>Carrière</h1>
+        <p>Suis ta progression au sein d'une compagnie virtuelle, d'un réseau IVAO/VATSIM, ou de tout autre parcours basé sur les heures de vol, et l'avancement de tes tours.</p>
+      </div>
+      <div class="head-actions">
+        <div class="add-menu" id="careerAddMenu">
+          <button class="btn primary add-btn" onclick="toggleCareerAddMenu(event)" title="Ajouter une carrière ou un tour" aria-haspopup="menu" aria-label="Ajouter">＋</button>
+          <div class="add-menu-pop hidden" id="careerAddPop" role="menu">
+            <button role="menuitem" onclick="openCareerEditor()"><span class="am-ico">🎖️</span><span><b>Nouvelle carrière</b><small>Compagnie virtuelle, IVAO, VATSIM…</small></span></button>
+            <button role="menuitem" onclick="openTourEditor()"><span class="am-ico">🧭</span><span><b>Nouveau tour</b><small>Une suite d'étapes à valider</small></span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="career-grid" id="careerGrid"></div>
+
+    <div class="tours-section" id="toursSection">
+      <h3 class="tours-heading">Tours en cours <span class="tours-head-count" id="toursHeadCount"></span></h3>
+      <div id="toursList"></div>
+    </div>
+  </div>
+
+  <!-- ================= HANGAR VIEW ================= -->
+  <div class="view" id="view-hangar">
+    <div class="page-head with-action">
+      <div>
+        <h1>Hangar</h1>
+        <p>Tes avions et leurs statistiques, calculées à partir du logbook : heures de vol, distance, qualité des atterrissages… Les vols sont associés via le champ « Avion du hangar » du logbook, ou automatiquement grâce aux mots-clés de chaque avion.</p>
+      </div>
+      <div class="head-actions">
+        <button class="btn" onclick="openLandingThresholds()" title="Beurre, doux, ferme, dur : seuils réglables pour chaque catégorie d'avion">⚙ Seuils de toucher</button>
+        <button class="btn primary" onclick="openHangarForm()">＋ Ajouter un avion</button>
+      </div>
+    </div>
+
+    <div class="stat-row" id="hgStatRow">
+      <div class="stat-card" style="--stat-accent:var(--accent-ifr);"><span class="stat-icon">🛩️</span><div class="cap">Avions au hangar</div><div class="val" id="hgStatCount">0</div></div>
+      <div class="stat-card" style="--stat-accent:var(--phosphor);"><span class="stat-icon">⏱️</span><div class="cap">Heures sur ces avions</div><div class="val" id="hgStatHours">0h00</div></div>
+      <div class="stat-card" style="--stat-accent:var(--accent-vfr);"><span class="stat-icon">❔</span><div class="cap">Vols sans avion associé</div><div class="val" id="hgStatUnassigned">0</div></div>
+    </div>
+
+    <div class="chips hangar-filter" id="hangarCatFilter"></div>
+    <div id="hangarGrid"></div>
+  </div>
+
+  <!-- ================= SCREENS VIEW (v2.5) ================= -->
+  <div class="view" id="view-screens">
+    <div class="page-head with-action">
+      <div>
+        <h1>Screens</h1>
+        <p>Toutes tes images : captures prises dans FlightBrief et images ajoutées. Clique sur une image pour la retoucher ou la publier.</p>
+      </div>
+      <div class="head-actions">
+        <button class="btn desktop-only" id="screensFolder" onclick="window.shots.openFolder()">Ouvrir le dossier</button>
+        <button class="btn primary" onclick="FBv15.galleryImport()">＋ Ajouter des images</button>
+      </div>
+    </div>
+    <div class="card-panel">
+      <div class="field screens-filter"><label for="screensFlight">Vol</label><select id="screensFlight" onchange="FBv15.renderScreens()" data-no-i18n></select></div>
+      <div class="hint hidden" id="screensHint" style="margin-bottom:10px;">Les images que tu ajoutes maintenant seront rattachées à ce vol.</div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </div>
+  </div>
+
+  <!-- ================= OUTIL LIVE VIEW ================= -->
+  <div class="view" id="view-livetool">
+    <div class="page-head">
+      <h1>Outil Live</h1>
+      <p>Le rendu OBS du briefing de vol, et un overlay Twitch personnalisable qui affiche ta télémétrie en direct pendant le suivi du vol (onglet Briefing).</p>
+    </div>
+
+    <div class="workspace">
+      <div class="card-col">
+        <div class="eyebrow" style="margin-bottom:8px;">Aperçu — le rendu réel est servi en direct sur l'adresse OBS ci-contre</div>
+        <div class="card" id="card">
+          <div class="card-header" id="cardHeader">
+            <div><div class="eyebrow">Briefing de vol</div><div class="callsign" id="outCallsign">—</div></div>
+            <div class="badge vfr" id="outRules">VFR</div>
+          </div>
+          <div class="route-strip">
+            <div class="airport dep"><div class="icao" id="outDep">----</div><div class="name" id="outDepName">Aéroport de départ</div></div>
+            <div class="route-line-wrap">
+              <svg viewBox="0 0 100 30" preserveAspectRatio="none" id="routeSvg"></svg>
+              <div class="route-caption" id="outRouteCaption">—</div>
+            </div>
+            <div class="airport arr"><div class="icao" id="outArr">----</div><div class="name" id="outArrName">Aéroport d'arrivée</div></div>
+          </div>
+          <div class="tiles" id="tilesGrid">
+            <div class="tile" id="tileAircraft"><div class="cap">Appareil</div><div class="val" id="outAircraft">—</div></div>
+            <div class="tile" id="tileAltitude"><div class="cap">Niveau</div><div class="val accent" id="outAltitude">—</div></div>
+            <div class="tile" id="tileDuration"><div class="cap">Durée est.</div><div class="val accent" id="outDuration">—</div></div>
+          </div>
+          <div class="tile wide" id="tileApproach"><div class="cap" id="outApproachCap">Approche</div><div class="val" id="outApproach">—</div></div>
+          <div class="tile wide" id="tileWeather" style="margin-bottom:14px;"><div class="cap">Météo</div><div class="val" id="outWeather">—</div></div>
+          <div class="notes-bar" id="notesBar"><div class="tag">NOTES</div><div class="txt" id="outNotes">Renseigne les réglages de l'onglet Briefing pour commencer.</div></div>
+          <div class="brand-tag hidden" id="brandTag"></div>
+        </div>
+      </div>
+
+      <div class="panel" id="obsLinkPanel">
+        <div class="panel-title"><span class="dot"></span> Briefing de vol — OBS</div>
+        <h2>Lien pour OBS</h2>
+        <div class="field">
+          <label>Adresse de la source navigateur</label>
+          <div class="simbrief-row">
+            <input type="text" id="obsLink" readonly>
+            <button class="btn small" onclick="copyObsLink()">Copier</button>
+          </div>
+          <div class="status-msg" id="obsLinkStatus"></div>
+          <div class="btn-row"><button class="btn small" onclick="openObsPreview()">Aperçu dans le navigateur</button></div>
+          <div class="hint">Cette adresse est fixe tant que l'application tourne sur cette machine. Colle-la dans OBS → Source → Navigateur → URL. Elle se met à jour en direct dès que tu modifies un champ de l'onglet Briefing.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="live-tracking-section">
+      <div class="section-head-row">
+        <h2 class="section-title">Overlay Live personnalisable</h2>
+        <p class="hint">Choisis toi-même les informations affichées sur ton overlay Twitch — elles se mettent à jour en direct pendant le suivi du vol.</p>
+      </div>
+
+      <div class="workspace">
+        <div class="panel" id="liveOverlayPanel">
+          <div class="panel-title"><span class="dot"></span> Configuration de l'overlay</div>
+
+          <h2>Champs affichés</h2>
+          <div class="hint" style="margin-top:-4px; margin-bottom:8px;">Glisse les lignes par la poignée ⠿ pour changer l'ordre des blocs sur l'overlay.</div>
+          <div id="loFieldList" class="lo-sortable">
+            <div class="switch-row lo-sort" data-key="callsign" draggable="true"><span class="lo-grip" title="Glisser pour déplacer">⠿</span><span class="lo-sort-label">Indicatif</span><label class="switch"><input type="checkbox" id="loFieldCallsign" checked><span class="slider"></span></label></div>
+            <div class="switch-row lo-sort" data-key="route" draggable="true"><span class="lo-grip" title="Glisser pour déplacer">⠿</span><span class="lo-sort-label">OACI départ / arrivée</span><label class="switch"><input type="checkbox" id="loFieldRoute" checked><span class="slider"></span></label></div>
+            <div class="switch-row lo-sort" data-key="progress" draggable="true"><span class="lo-grip" title="Glisser pour déplacer">⠿</span><span class="lo-sort-label">Progression</span><label class="switch"><input type="checkbox" id="loFieldProgress" checked><span class="slider"></span></label></div>
+            <div class="switch-row lo-sort" data-key="distance" draggable="true"><span class="lo-grip" title="Glisser pour déplacer">⠿</span><span class="lo-sort-label">Distance parcourue</span><label class="switch"><input type="checkbox" id="loFieldDistance" checked><span class="slider"></span></label></div>
+            <div class="switch-row lo-sort" data-key="radio" draggable="true"><span class="lo-grip" title="Glisser pour déplacer">⠿</span><span class="lo-sort-label">Fréquence radio</span><label class="switch"><input type="checkbox" id="loFieldRadio" checked><span class="slider"></span></label></div>
+            <div class="switch-row lo-sort" data-key="heading" draggable="true"><span class="lo-grip" title="Glisser pour déplacer">⠿</span><span class="lo-sort-label">Cap</span><label class="switch"><input type="checkbox" id="loFieldHeading" checked><span class="slider"></span></label></div>
+            <div class="switch-row lo-sort" data-key="altitude" draggable="true"><span class="lo-grip" title="Glisser pour déplacer">⠿</span><span class="lo-sort-label">Altitude</span><label class="switch"><input type="checkbox" id="loFieldAltitude" checked><span class="slider"></span></label></div>
+            <div class="switch-row lo-sort" data-key="phase" draggable="true"><span class="lo-grip" title="Glisser pour déplacer">⠿</span><span class="lo-sort-label">Phase de vol</span><label class="switch"><input type="checkbox" id="loFieldPhase" checked><span class="slider"></span></label></div>
+            <div class="switch-row lo-sort" data-key="tod" draggable="true"><span class="lo-grip" title="Glisser pour déplacer">⠿</span><span class="lo-sort-label">Début de descente (TOD)</span><label class="switch"><input type="checkbox" id="loFieldTod"><span class="slider"></span></label></div>
+            <div class="switch-row lo-sort" data-key="eta" draggable="true"><span class="lo-grip" title="Glisser pour déplacer">⠿</span><span class="lo-sort-label">Heure d'arrivée (ETA)</span><label class="switch"><input type="checkbox" id="loFieldEta"><span class="slider"></span></label></div>
+            <div class="switch-row lo-sort lo-sort-custom" data-key="custom1" draggable="true"><span class="lo-grip" title="Glisser pour déplacer">⠿</span><span class="lo-sort-label">Texte libre 1 <small id="loSortCustom1"></small></span></div>
+            <div class="switch-row lo-sort lo-sort-custom" data-key="custom2" draggable="true"><span class="lo-grip" title="Glisser pour déplacer">⠿</span><span class="lo-sort-label">Texte libre 2 <small id="loSortCustom2"></small></span></div>
+          </div>
+          <div class="hint" style="margin-top:6px;">TOD et ETA sont calculés en direct à partir de l'OFP SimBrief (points TOD et route), sinon à partir de la distance restante jusqu'à l'aéroport d'arrivée du Briefing.</div>
+
+          <h2>Style</h2>
+          <div class="field">
+            <label>Disposition</label>
+            <div class="toggle-group" id="loLayoutToggle" data-layout="bar">
+              <button onclick="setLiveOverlayLayout('bar')">Barre</button>
+              <button onclick="setLiveOverlayLayout('stack')">Bloc</button>
+              <button onclick="setLiveOverlayLayout('cards')">Cartes</button>
+              <button onclick="setLiveOverlayLayout('free')">Libre</button>
+            </div>
+            <div class="hint" id="loFreeHint" style="display:none;">Mode libre : déplace chaque bloc sur l'écran à droite, comme dans ta scène OBS (1920 × 1080).</div>
+          </div>
+          <div class="field" id="loAnchorField">
+            <label>Position à l'écran</label>
+            <div class="lo-anchor" id="loAnchor">
+              <button data-a="top-left" title="En haut à gauche">↖</button><button data-a="top-center" title="En haut au centre">↑</button><button data-a="top-right" title="En haut à droite">↗</button>
+              <button data-a="bottom-left" title="En bas à gauche">↙</button><button data-a="bottom-center" title="En bas au centre">↓</button><button data-a="bottom-right" title="En bas à droite">↘</button>
+            </div>
+            <div class="range-row" style="margin-top:8px;"><input type="range" id="loMargin" min="0" max="120" step="2"><span class="val-label" id="loMarginVal">18 px</span></div>
+            <div class="hint">Coin de l'écran où se place l'overlay, et marge par rapport au bord. Pratique si ta source OBS couvre tout l'écran.</div>
+          </div>
+          <div class="swatches">
+            <div class="field"><label>Fond</label><input type="color" id="loBg"></div>
+            <div class="field"><label>Texte</label><input type="color" id="loText"></div>
+            <div class="field"><label>Accent</label><input type="color" id="loAccent"></div>
+            <div class="field"><label>Bordure</label><input type="color" id="loBorderColor"></div>
+          </div>
+          <div class="field">
+            <label>Opacité du fond</label>
+            <div class="range-row"><input type="range" id="loBgOpacity" min="0" max="100" step="5"><span class="val-label" id="loBgOpacityVal">78%</span></div>
+          </div>
+          <div class="field">
+            <label>Police</label>
+            <select id="loFont">
+              <option value="'Space Grotesk',sans-serif">Space Grotesk</option>
+              <option value="'Sora',sans-serif">Sora</option>
+              <option value="'Rajdhani',sans-serif">Rajdhani</option>
+              <option value="'Oswald',sans-serif">Oswald</option>
+              <option value="'Chakra Petch',sans-serif">Chakra Petch</option>
+              <option value="'Barlow Condensed',sans-serif">Barlow Condensed</option>
+              <option value="'Evogria','Space Grotesk',sans-serif">Evogria (police perso)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Taille</label>
+            <div class="range-row"><input type="range" id="loScale" min="70" max="160" step="5"><span class="val-label" id="loScaleVal">100%</span></div>
+          </div>
+          <div class="field">
+            <label>Rayon des angles</label>
+            <div class="range-row"><input type="range" id="loRadius" min="0" max="28" step="1"><span class="val-label" id="loRadiusVal">12px</span></div>
+          </div>
+          <div class="field">
+            <label>Espacement entre les champs</label>
+            <div class="range-row"><input type="range" id="loGap" min="0" max="24" step="1"><span class="val-label" id="loGapVal">1px</span></div>
+          </div>
+          <div class="switch-row"><span>Bordure</span><label class="switch"><input type="checkbox" id="loBorder" checked><span class="slider"></span></label></div>
+          <div class="switch-row"><span>Ombre portée</span><label class="switch"><input type="checkbox" id="loShadow" checked><span class="slider"></span></label></div>
+          <div class="switch-row"><span>Flou d'arrière-plan (verre dépoli)</span><label class="switch"><input type="checkbox" id="loBlur" checked><span class="slider"></span></label></div>
+          <div class="switch-row"><span>Séparateurs entre les champs (mode barre)</span><label class="switch"><input type="checkbox" id="loDivider" checked><span class="slider"></span></label></div>
+          <div class="switch-row"><span>Icônes</span><label class="switch"><input type="checkbox" id="loIcons"><span class="slider"></span></label></div>
+          <div class="switch-row"><span>Valeurs en majuscules</span><label class="switch"><input type="checkbox" id="loUppercase"><span class="slider"></span></label></div>
+
+          <h2>Libellés personnalisés</h2>
+          <div class="hint" style="margin-top:-4px; margin-bottom:10px;">Renomme chaque champ comme tu veux (ex : "Cap" → "HDG").</div>
+          <div class="field"><label>Indicatif</label><input type="text" id="loLabel_callsign" placeholder="Indicatif"></div>
+          <div class="field"><label>Trajet</label><input type="text" id="loLabel_route" placeholder="Trajet"></div>
+          <div class="field"><label>Phase</label><input type="text" id="loLabel_phase" placeholder="Phase"></div>
+          <div class="field"><label>Altitude</label><input type="text" id="loLabel_altitude" placeholder="Altitude"></div>
+          <div class="field"><label>Cap</label><input type="text" id="loLabel_heading" placeholder="Cap"></div>
+          <div class="field"><label>Fréquence radio</label><input type="text" id="loLabel_radio" placeholder="Fréquence radio"></div>
+          <div class="field"><label>Distance</label><input type="text" id="loLabel_distance" placeholder="Distance"></div>
+          <div class="field"><label>Progression</label><input type="text" id="loLabel_progress" placeholder="Progression"></div>
+          <div class="field"><label>Début de descente</label><input type="text" id="loLabel_tod" placeholder="Début de descente"></div>
+          <div class="field"><label>Arrivée</label><input type="text" id="loLabel_eta" placeholder="Arrivée"></div>
+
+          <h2>Textes personnalisés libres</h2>
+          <div class="hint" style="margin-top:-4px; margin-bottom:10px;">Ajoute jusqu'à 2 textes libres à afficher sur l'overlay (ex : ton Discord, un sponsor…). Laisse le champ vide pour qu'il n'apparaisse pas.</div>
+          <div class="field"><label>Texte personnalisé 1</label><input type="text" id="loCustom1" placeholder="Laisser vide pour ne rien afficher"></div>
+          <div class="field"><label>Texte personnalisé 2</label><input type="text" id="loCustom2" placeholder="Laisser vide pour ne rien afficher"></div>
+
+          <h2>Lien pour OBS</h2>
+          <div class="field">
+            <label>Adresse de la source navigateur</label>
+            <div class="simbrief-row">
+              <input type="text" id="liveOverlayLink" readonly>
+              <button class="btn small" onclick="copyLiveOverlayLink()">Copier</button>
+            </div>
+            <div class="status-msg" id="liveOverlayLinkStatus"></div>
+            <div class="btn-row"><button class="btn small" onclick="openLiveOverlayPreview()">Aperçu dans le navigateur</button></div>
+            <div class="hint">Colle cette adresse dans OBS → Source → Navigateur → URL. C'est une adresse différente de celle du briefing ci-dessus. Elle affiche automatiquement la télémétrie du vol suivi dans l'onglet Briefing.</div>
+          </div>
+        </div>
+
+        <div class="card-col">
+          <div class="eyebrow" style="margin-bottom:8px;" id="loPreviewTitle">Aperçu — overlay Twitch (données live si un vol est suivi)</div>
+          <div class="live-overlay-preview-shell" id="loBarShell">
+            <div class="lo-bar" id="loPreviewBar"></div>
+          </div>
+          <div class="lo-free-wrap hidden" id="loFreeWrap">
+            <div class="lo-free-canvas" id="loFreeCanvas"></div>
+            <div class="btn-row" style="margin-top:8px;">
+              <button class="btn small" onclick="FBv15.freeAutoArrange('column')">Ranger en colonne</button>
+              <button class="btn small" onclick="FBv15.freeAutoArrange('row')">Ranger en ligne en bas</button>
+              <label class="ap3d-ex"><input type="checkbox" id="loFreeSnap" checked> Aimanter (grille + centres)</label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TWITCH VIEW (v1.5) ================= -->
+  <div class="view" id="view-twitch">
+    <div class="page-head">
+      <h1>Twitch <i class="info-tip" tabindex="0" data-tip="Bot du chat (!eta, !metar…), paris sur ton taux d'atterrissage et overlay Alertes pour OBS."></i></h1>
+    </div>
+
+    <div class="workspace">
+      <div class="panel" id="twitchPanel">
+        <div class="panel-title"><span class="dot" id="twStatusDot"></span> Bot du chat</div>
+        <div class="tw-status" id="twStatusText">Désactivé</div>
+
+        <h2>Connexion au chat</h2>
+        <div class="switch-row"><span>Activer le bot</span><label class="switch"><input type="checkbox" id="twEnabled"><span class="slider"></span></label></div>
+        <div class="field"><label>Chaîne Twitch à rejoindre</label><input type="text" id="twChannel" placeholder="ex : llcenlive"></div>
+        <div class="field"><label>Nom du bot</label><input type="text" id="twBotName" placeholder="FlightBot" maxlength="25"></div>
+        <div class="switch-row"><span>Préfixer ses messages par [nom du bot]</span><label class="switch"><input type="checkbox" id="twPrefix" checked><span class="slider"></span></label></div>
+
+        <h2>Ton application Twitch</h2>
+        <div id="twAppBox"></div>
+
+        <h2>Compte qui parle dans le chat <i class="info-tip" tabindex="0" data-tip="Sans compte connecté, le bot lit quand même le chat : ses réponses et les paris passent par l'overlay Alertes. Pour qu'il parle sous son propre nom, crée un compte Twitch dédié, connecte-le ici et nomme-le modérateur (/mod NomDuBot)."></i></h2>
+        <div id="twAccountBox" class="tw-account"></div>
+        <div class="tw-device hidden" id="twDeviceBox">
+          <div class="hint">Une page Twitch vient de s'ouvrir. Connecte-toi avec le compte qui doit parler (le tien ou celui du bot), puis saisis ce code :</div>
+          <div class="tw-code" id="twDeviceCode">—</div>
+          <div class="btn-row"><button class="btn small" onclick="FBv15.twitchCopyCode()">Copier le code</button><button class="btn small" onclick="FBv15.twitchCancelLogin()">Annuler</button></div>
+        </div>
+        <div class="status-msg" id="twLoginMsg"></div>
+
+        <h2>Commandes <i class="info-tip" tabindex="0" data-tip="Renomme une commande (ex. !top déjà pris par un autre bot) ou change son délai anti-spam. Une commande renommée ne répond plus à son nom d'origine. Champs vides = réglages d'origine."></i></h2>
+        <div id="twCommands"></div>
+        <div class="status-msg err" id="twCmdConflicts"></div>
+        <div class="field" style="margin-top:8px;">
+          <label>Délai anti-spam par défaut (commandes du vol)</label>
+          <div class="range-row"><input type="range" id="twCooldown" min="0" max="60" step="5"><span class="val-label" id="twCooldownVal">15 s</span></div>
+        </div>
+        <div class="switch-row"><span>Afficher aussi les réponses sur l'overlay</span><label class="switch"><input type="checkbox" id="twReplyOverlay"><span class="slider"></span></label></div>
+
+        <h2>Alertes dans le chat</h2>
+        <div class="switch-row"><span>Nouveau METAR à destination <i class="info-tip" tabindex="0" data-tip="Annoncé dans le chat seulement, pendant le vol."></i></span><label class="switch"><input type="checkbox" id="twAlertMetar"><span class="slider"></span></label></div>
+        <div class="switch-row"><span>Excès de vitesse au roulage <i class="info-tip" tabindex="0" data-tip="Au sol, au-dessus de la limite pendant 10 s."></i></span><label class="switch"><input type="checkbox" id="twAlertTaxi"><span class="slider"></span></label></div>
+        <div class="field">
+          <label>Limite de vitesse au roulage</label>
+          <div class="range-row"><input type="range" id="twAlertTaxiKt" min="15" max="35" step="1"><span class="val-label" id="twAlertTaxiKtVal">30 kt</span></div>
+        </div>
+
+        <h2>Paris d'atterrissage</h2>
+        <div class="switch-row"><span>Ouvrir au début de la descente</span><label class="switch"><input type="checkbox" id="twBetAutoOpen" checked><span class="slider"></span></label></div>
+        <div class="switch-row"><span>Fermer automatiquement en courte finale</span><label class="switch"><input type="checkbox" id="twBetAutoLock" checked><span class="slider"></span></label></div>
+        <div class="field">
+          <label>Fermeture sous (hauteur sol)</label>
+          <div class="range-row"><input type="range" id="twBetLockAgl" min="300" max="3000" step="100"><span class="val-label" id="twBetLockAglVal">1000 ft</span></div>
+        </div>
+        <div class="switch-row"><span>Annoncer l'ouverture et le résultat dans le chat</span><label class="switch"><input type="checkbox" id="twBetAnnounce" checked><span class="slider"></span></label></div>
+        <div class="switch-row"><span>Prédiction Twitch (points de chaîne) <i class="info-tip" tabindex="0" data-tip="Les viewers misent leurs points de chaîne sur une tranche de taux de toucher, dans Twitch : ouverte et fermée avec les paris, remboursée si le vol est interrompu. Chaîne Affiliée ou Partenaire, avec le compte de ta chaîne connecté (onglet À bord)."></i></span><label class="switch"><input type="checkbox" id="twBetPrediction"><span class="slider"></span></label></div>
+        <div class="status-msg" id="twPredStatus"></div>
+
+      </div>
+
+      <div class="card-col">
+        <div class="card-panel">
+          <div class="bet-head">
+            <h3>Pari en cours</h3>
+            <span class="bet-state" id="betState">Fermé</span>
+          </div>
+          <div class="bet-actions btn-row">
+            <button class="btn small primary" onclick="FBv15.twitchBet('open')">Ouvrir les paris</button>
+            <button class="btn small" onclick="FBv15.twitchBet('lock')">Fermer</button>
+            <button class="btn small" onclick="FBv15.twitchBet('cancel')">Annuler</button>
+          </div>
+          <div class="bet-result hidden" id="betResult"></div>
+          <div class="bet-guesses" id="betGuesses"><div class="hint">Les pronostics du chat (<code>!pari 180</code>) s'affichent ici pendant que les paris sont ouverts.</div></div>
+        </div>
+
+        <div class="tw-grid">
+          <div class="card-panel">
+            <div class="bet-head"><h3>Classement des parieurs <i class="info-tip" tabindex="0" data-tip="Victoires / paris joués."></i></h3><button class="btn small" onclick="FBv15.twitchBet('reset-leaderboard')">Remettre à zéro</button></div>
+            <div id="betLeaderboard" class="top-list"></div>
+          </div>
+          <div class="card-panel">
+            <h3>Activité du chat</h3>
+            <div id="twLog" class="tw-log"></div>
+          </div>
+        </div>
+
+        <div class="card-panel">
+          <h3>Overlay « Alertes » pour OBS <i class="info-tip" tabindex="0" data-tip="Source navigateur transparente : carte d'atterrissage, paris, succès et réponses du bot. À placer où tu veux sur ta scène (1920 × 1080 conseillé)."></i></h3>
+          <div class="simbrief-row">
+            <input type="text" id="alertsLink" readonly>
+            <button class="btn small" onclick="FBv15.copyAlertsLink()">Copier</button>
+          </div>
+          <div class="status-msg" id="alertsLinkStatus"></div>
+          <div class="tw-grid tw-grid-tight" style="margin-top:10px;">
+            <div>
+              <div class="field">
+                <label>Position</label>
+                <select id="alPosition">
+                  <option value="top-right">En haut à droite</option>
+                  <option value="top-left">En haut à gauche</option>
+                  <option value="bottom-right">En bas à droite</option>
+                  <option value="bottom-left">En bas à gauche</option>
+                  <option value="center">Au centre</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Durée d'affichage</label>
+                <div class="range-row"><input type="range" id="alDuration" min="4" max="20" step="1"><span class="val-label" id="alDurationVal">9 s</span></div>
+              </div>
+              <div class="field">
+                <label>Taille</label>
+                <div class="range-row"><input type="range" id="alScale" min="70" max="160" step="5"><span class="val-label" id="alScaleVal">100%</span></div>
+              </div>
+            </div>
+            <div>
+              <div class="switch-row"><span>Carte d'atterrissage</span><label class="switch"><input type="checkbox" id="alTypeLanding" checked><span class="slider"></span></label></div>
+              <div class="switch-row"><span>Paris d'atterrissage</span><label class="switch"><input type="checkbox" id="alTypeBet" checked><span class="slider"></span></label></div>
+              <div class="switch-row"><span>Succès débloqués</span><label class="switch"><input type="checkbox" id="alTypeAchievement" checked><span class="slider"></span></label></div>
+              <div class="switch-row"><span>Réponses du bot</span><label class="switch"><input type="checkbox" id="alTypeChat" checked><span class="slider"></span></label></div>
+              <div class="switch-row"><span>À bord (embarquement, survols, hublot, quiz…)</span><label class="switch"><input type="checkbox" id="alTypeCabin" checked><span class="slider"></span></label></div>
+            </div>
+          </div>
+          <details class="al-design" id="alDesign">
+            <summary>🎨 Design des alertes</summary>
+            <div class="al-design-grid">
+              <div>
+                <div class="al-match-box">
+                  <div class="switch-row strong"><span>🔗 Assortir à mon overlay live <i class="info-tip" tabindex="0" data-tip="Reprend les couleurs, la police, les arrondis, la bordure, l'ombre et le flou de ton overlay (Outil Live) et suit leurs changements."></i></span><label class="switch"><input type="checkbox" id="alsMatch"><span class="slider"></span></label></div>
+                </div>
+                <div class="al-lockable" id="alsLockable">
+                  <div class="al-locked-note">Réglé par ton overlay live : désactive « Assortir » pour personnaliser.</div>
+                  <div class="field"><label>Thème de départ</label>
+                    <div class="al-themes" id="alThemes"></div></div>
+                  <div class="swatches six">
+                    <div class="field"><label>Fond</label><input type="color" id="alsBg"></div>
+                    <div class="field"><label>Fond (dégradé)</label><input type="color" id="alsBg2"></div>
+                    <div class="field"><label>Texte</label><input type="color" id="alsText"></div>
+                    <div class="field"><label>Texte secondaire</label><input type="color" id="alsSub"></div>
+                    <div class="field"><label>Accent</label><input type="color" id="alsAccent"></div>
+                    <div class="field"><label>Bordure</label><input type="color" id="alsBorderColor"></div>
+                  </div>
+                  <div class="switch-row"><span>Fond en dégradé</span><label class="switch"><input type="checkbox" id="alsGradient"><span class="slider"></span></label></div>
+                  <div class="field"><label>Opacité du fond</label><div class="range-row"><input type="range" id="alsOpacity" min="0" max="100" step="2"><span class="val-label" id="alsOpacityVal">94%</span></div></div>
+                  <div class="field"><label>Police</label>
+                  <select id="alsFont">
+                    <option value="'Space Grotesk',sans-serif">Space Grotesk</option>
+                    <option value="'Sora',sans-serif">Sora</option>
+                    <option value="'Inter',sans-serif">Inter</option>
+                    <option value="'Poppins',sans-serif">Poppins</option>
+                    <option value="'Rajdhani',sans-serif">Rajdhani</option>
+                    <option value="'Oswald',sans-serif">Oswald</option>
+                    <option value="'Chakra Petch',sans-serif">Chakra Petch</option>
+                    <option value="'Barlow Condensed',sans-serif">Barlow Condensed</option>
+                    <option value="'Evogria','Space Grotesk',sans-serif">Evogria (police perso)</option>
+                  </select></div>
+                  <div class="field"><label>Rayon des angles</label><div class="range-row"><input type="range" id="alsRadius" min="0" max="30" step="1"><span class="val-label" id="alsRadiusVal">18 px</span></div></div>
+                  <div class="switch-row"><span>Bordure</span><label class="switch"><input type="checkbox" id="alsBorder" checked><span class="slider"></span></label></div>
+                  <div class="field"><label>Épaisseur de la bordure</label><div class="range-row"><input type="range" id="alsBorderWidth" min="1" max="4" step="1"><span class="val-label" id="alsBorderWidthVal">1 px</span></div></div>
+                  <div class="switch-row"><span>Ombre portée</span><label class="switch"><input type="checkbox" id="alsShadow" checked><span class="slider"></span></label></div>
+                  <div class="switch-row"><span>Flou d'arrière-plan</span><label class="switch"><input type="checkbox" id="alsBlur"><span class="slider"></span></label></div>
+                </div>
+
+                <div class="al-sub-title">Cartes d'événement</div>
+                <div class="switch-row"><span>Une couleur par type d'événement</span><label class="switch"><input type="checkbox" id="alsAccentByType" checked><span class="slider"></span></label></div>
+                <div class="al-cards" id="alsCards"></div>
+
+                <div class="al-sub-title">Mise en page &amp; animation</div>
+                <div class="field"><label>Largeur</label><div class="range-row"><input type="range" id="alsWidth" min="300" max="600" step="10"><span class="val-label" id="alsWidthVal">420 px</span></div></div>
+                <div class="field"><label>Taille du texte</label><div class="range-row"><input type="range" id="alsTextScale" min="80" max="140" step="5"><span class="val-label" id="alsTextScaleVal">100%</span></div></div>
+                <div class="field"><label>Animation d'entrée</label>
+                  <select id="alsAnim"><option value="drop">Descente</option><option value="slide">Glissement latéral</option><option value="pop">Rebond</option><option value="fade">Fondu</option><option value="none">Aucune</option></select></div>
+                <div class="switch-row"><span>Liseré coloré à gauche</span><label class="switch"><input type="checkbox" id="alsStripe" checked><span class="slider"></span></label></div>
+                <div class="switch-row"><span>Barre de temps restant</span><label class="switch"><input type="checkbox" id="alsTimer" checked><span class="slider"></span></label></div>
+                <div class="switch-row"><span>Son à l'apparition (audio de la source OBS)</span><label class="switch"><input type="checkbox" id="alsSound"><span class="slider"></span></label></div>
+                <div class="field"><label>Volume <i class="info-tip" tabindex="0" data-tip="Joue le son quand tu relâches le curseur."></i></label><div class="range-row"><input type="range" id="alsVolume" min="0" max="100" step="5"><span class="val-label" id="alsVolumeVal">60%</span></div></div>
+                <div class="btn-row"><button class="btn small" onclick="FBv15.alertsChimeTest()">▶ Écouter le son</button><button class="btn small" onclick="FBv15.alertsDesignReset()">Réinitialiser le design</button></div>
+              </div>
+              <div class="al-preview-col">
+                <div class="eyebrow" style="margin-bottom:6px;">Aperçu en direct <i class="info-tip" tabindex="0" data-tip="Rendu réel de la source OBS, mis à jour à chaque réglage. Pour l'audio, coche « Contrôler l'audio via OBS » dans les propriétés de la source."></i></div>
+                <div class="al-preview-shell"><iframe id="alPreviewFrame" title="Aperçu des alertes"></iframe></div>
+              </div>
+            </div>
+          </details>
+          <div class="btn-row" style="flex-wrap:wrap;">
+            <button class="btn small" onclick="FBv15.openAlertsPreview()">Aperçu dans le navigateur</button>
+            <button class="btn small" onclick="FBv15.testAlert('landing')">Tester : atterrissage</button>
+            <button class="btn small" onclick="FBv15.testAlert('bet')">Tester : pari</button>
+            <button class="btn small" onclick="FBv15.testAlert('achievement')">Tester : succès</button>
+            <button class="btn small" onclick="FBv15.testAlert('chat')">Tester : réponse du bot</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TOOLS VIEW ================= -->
+  <div class="view" id="view-cabin">
+    <div class="page-head">
+      <h1>À bord <i class="info-tip" tabindex="0" data-tip="Le chat monte à bord : miles, passeport, correspondances, cartes postales, survols, hublot, quiz. Fonctionne avec le bot de l'onglet Twitch."></i></h1>
+    </div>
+    <div class="workspace">
+      <div class="panel" id="cabinPanel">
+        <div class="panel-title"><span class="dot" id="cbDot"></span> Programme passagers</div>
+        <div class="tw-status" id="cbStatus">—</div>
+        <div class="switch-row"><span>Activer « À bord » <i class="info-tip" tabindex="0" data-tip="L'embarquement s'ouvre quand tu lances le tracker. Les viewers tapent !embarquer et gagnent 1 mile par NM tant qu'ils sont actifs dans le chat (20 min après leur dernier message)."></i></span><label class="switch"><input type="checkbox" id="cbEnabled" checked><span class="slider"></span></label></div>
+
+        <h2>Animations de croisière</h2>
+        <div class="field"><label>Pause minimale entre deux messages automatiques <i class="info-tip" tabindex="0" data-tip="Hublot, nouveaux pays, survols, quiz… : au plus un message toutes les X minutes dans le chat (0 = sans limite). L'overlay Alertes les affiche quand même ; réponses aux commandes et résultats passent toujours."></i></label><div class="range-row"><input type="range" id="cbChatGap" min="0" max="20" step="1"><span class="val-label" id="cbChatGapVal">6 min</span></div></div>
+        <div class="switch-row"><span>🪟 Vue du hublot (ville et pays survolés)</span><label class="switch"><input type="checkbox" id="cbWindow" checked><span class="slider"></span></label></div>
+        <div class="field"><label>Toutes les</label><div class="range-row"><input type="range" id="cbWindowEvery" min="4" max="30" step="1"><span class="val-label" id="cbWindowEveryVal">12 min</span></div></div>
+        <div class="switch-row"><span>🏠 Survol de chez les viewers (<code>!maville</code>)</span><label class="switch"><input type="checkbox" id="cbFlyover" checked><span class="slider"></span></label></div>
+        <div class="field"><label>Distance de survol</label><div class="range-row"><input type="range" id="cbFlyRadius" min="10" max="50" step="5"><span class="val-label" id="cbFlyRadiusVal">20 km</span></div></div>
+        <div class="switch-row"><span>🗺️ Annoncer les survols prévus au décollage</span><label class="switch"><input type="checkbox" id="cbRouteAnnounce" checked><span class="slider"></span></label></div>
+        <div class="switch-row"><span>🏳️ Annoncer chaque nouveau pays</span><label class="switch"><input type="checkbox" id="cbCountries" checked><span class="slider"></span></label></div>
+        <div class="switch-row"><span>🧭 Quiz du hublot (<code>!rep</code>)</span><label class="switch"><input type="checkbox" id="cbQuiz" checked><span class="slider"></span></label></div>
+        <div class="quiz-opts" id="cbQuizOpts">
+          <div class="field"><label>Mode <i class="info-tip" tabindex="0" data-tip="Automatique : FlightBrief invente les questions (ville sous les ailes, pays, altitude, distance restante). Manuel : tu écris tes propres questions, avec leurs réponses, leur moment d'apparition et leur temps de réponse."></i></label>
+            <select id="cbQuizMode"><option value="auto">Automatique (questions générées)</option><option value="manual">Manuel (mes questions)</option></select></div>
+          <div class="field"><label>Un quiz toutes les</label><div class="range-row"><input type="range" id="cbQuizEvery" min="6" max="40" step="1"><span class="val-label" id="cbQuizEveryVal">15 min</span></div></div>
+          <div class="field"><label>Premier quiz après <i class="info-tip" tabindex="0" data-tip="Délai compté à partir du début de la croisière."></i></label><div class="range-row"><input type="range" id="cbQuizFirst" min="0" max="40" step="1"><span class="val-label" id="cbQuizFirstVal">8 min</span></div></div>
+          <div class="field"><label>Temps pour répondre</label><div class="range-row"><input type="range" id="cbQuizSec" min="30" max="300" step="15"><span class="val-label" id="cbQuizSecVal">75 s</span></div></div>
+          <div class="field"><label>Miles pour le gagnant</label><div class="range-row"><input type="range" id="cbQuizBonus" min="0" max="500" step="10"><span class="val-label" id="cbQuizBonusVal">50 miles</span></div></div>
+          <div class="quiz-manual hidden" id="cbQuizManual">
+            <div class="cb-sub">Mes questions</div>
+            <div class="hint" style="margin:0 0 8px;">Plusieurs bonnes réponses : sépare-les par <code>|</code> (ex. <code>Paris|Lutèce</code>). Les majuscules, accents et une petite faute de frappe sont tolérés. Type « Nombre » : le plus proche gagne. Les champs laissés vides prennent les réglages ci-dessus.</div>
+            <div class="field"><label>Ordre des questions sans horaire</label><select id="cbQuizOrder"><option value="list">Dans l'ordre de la liste</option><option value="random">Au hasard</option></select></div>
+            <div class="switch-row"><span>Liste épuisée : continuer avec des questions automatiques</span><label class="switch"><input type="checkbox" id="cbQuizFillAuto" checked><span class="slider"></span></label></div>
+            <div class="quiz-list" id="cbQuizList"></div>
+            <div class="btn-row"><button class="btn small primary" type="button" onclick="FBCabin.quizAdd()">+ Ajouter une question</button></div>
+          </div>
+        </div>
+        <div class="switch-row"><span>⏱️ Deviner l'heure d'arrivée (<code>!arrivee</code>)</span><label class="switch"><input type="checkbox" id="cbArrival" checked><span class="slider"></span></label></div>
+
+        <h2>Turbulences <i class="info-tip" tabindex="0" data-tip="Au plus une alerte automatique toutes les 10 min. Un viewer ne perd jamais les miles déjà dépensés au duty free."></i></h2>
+        <div class="switch-row"><span>⚠️ Alerte turbulences (<code>!ceinture</code>) <i class="info-tip" tabindex="0" data-tip="Les passagers actifs dans le chat bouclent leur ceinture à temps, sinon ils perdent des miles."></i></span><label class="switch"><input type="checkbox" id="cbTurb"><span class="slider"></span></label></div>
+        <div class="switch-row"><span>Secousses réelles du simulateur <i class="info-tip" tabindex="0" data-tip="Accélération verticale, en montée, croisière et descente."></i></span><label class="switch"><input type="checkbox" id="cbTurbAuto" checked><span class="slider"></span></label></div>
+        <div class="field"><label>Sensibilité</label><select id="cbTurbSens"><option value="low">Faible (fortes secousses seulement)</option><option value="medium">Moyenne</option><option value="high">Forte (la moindre secousse)</option></select></div>
+        <div class="switch-row"><span>Turbulences surprises en croisière <i class="info-tip" tabindex="0" data-tip="Même sans secousses, pour animer le chat."></i></span><label class="switch"><input type="checkbox" id="cbTurbRandom"><span class="slider"></span></label></div>
+        <div class="field"><label>En moyenne toutes les</label><div class="range-row"><input type="range" id="cbTurbEvery" min="10" max="120" step="5"><span class="val-label" id="cbTurbEveryVal">45 min</span></div></div>
+        <div class="field"><label>Temps pour boucler sa ceinture</label><div class="range-row"><input type="range" id="cbTurbSec" min="15" max="180" step="5"><span class="val-label" id="cbTurbSecVal">60 s</span></div></div>
+        <div class="field"><label>Miles perdus sans ceinture</label><div class="range-row"><input type="range" id="cbTurbPenalty" min="0" max="500" step="10"><span class="val-label" id="cbTurbPenaltyVal">50 miles</span></div></div>
+
+        <h2>Duty free <i class="info-tip" tabindex="0" data-tip="Achats payés sur le solde (miles gagnés − dépensés) : statut et classement ne baissent pas. Les cosmétiques apparaissent dans le chat, sur les overlays et sur le carnet de vol public."></i></h2>
+        <div class="switch-row"><span>🛍️ Duty free (<code>!dutyfree</code>, <code>!acheter</code>) <i class="info-tip" tabindex="0" data-tip="Les viewers dépensent leurs miles en badges, titres et couleurs de pseudo."></i></span><label class="switch"><input type="checkbox" id="cbDuty" checked><span class="slider"></span></label></div>
+        <div class="field"><label>Prix</label><div class="range-row"><input type="range" id="cbDutyMult" min="0.5" max="3" step="0.25"><span class="val-label" id="cbDutyMultVal">×1</span></div></div>
+        <div class="cb-shop" id="cbShop"></div>
+
+        <h2>Titre du stream</h2>
+        <div class="switch-row"><span>Me proposer un titre au lancement du vol</span><label class="switch"><input type="checkbox" id="cbTitleAuto" checked><span class="slider"></span></label></div>
+        <div class="field"><label>Modèle <i class="info-tip" tabindex="0" data-tip="{depart} / {arrivee} : villes, {dep} / {arr} : codes OACI. Rien n'est envoyé à Twitch sans ta validation."></i></label><textarea id="cbTitleTpl" rows="3" maxlength="200"></textarea>
+          <div class="hint" style="margin-top:4px;"><code>{indicatif}</code> <code>{depart}</code> <code>{arrivee}</code> <code>{dep}</code> <code>{arr}</code> <code>{avion}</code></div></div>
+        <div class="field"><label>Catégorie Twitch</label><input type="text" id="cbTitleCat" placeholder="Microsoft Flight Simulator 2024"></div>
+        <div class="field"><label>Compte de ta chaîne <i class="info-tip" tabindex="0" data-tip="Pour changer le titre, Twitch exige le compte de la chaîne elle-même (pas celui du bot). Utilise ton application Twitch de l'onglet Twitch."></i></label><div id="cbChanBox"></div>
+          <div class="tw-device hidden" id="cbChanDevice"><div class="hint">Une page Twitch s'est ouverte : connecte-toi avec <b>le compte de ta chaîne</b> et saisis ce code :</div><div class="tw-code" id="cbChanCode">—</div>
+          <div class="btn-row"><button class="btn small" onclick="FBCabin.chanCancel()">Annuler</button></div></div>
+          <div class="status-msg" id="cbChanMsg"></div></div>
+        <div class="btn-row"><button class="btn small" onclick="FBCabin.openTitle()">📝 Proposer un titre maintenant</button></div>
+
+        <h2>Carnet de vol public <i class="info-tip" tabindex="0" data-tip="Mini-site statique (vols, carte, passagers, passeports, cartes postales) à publier sur GitHub Pages. Rien ne pointe vers ton PC. Les villes des viewers ne sont jamais publiées ; un viewer peut se retirer avec !passeport cacher."></i></h2>
+        <div class="field"><label>Dossier d'export</label><div class="simbrief-row"><input type="text" id="cbPubDir" readonly placeholder="Choisis un dossier…"><button class="btn small" onclick="FBCabin.chooseDir()">Choisir</button></div></div>
+        <div class="field"><label>Nom affiché</label><input type="text" id="cbPubPilot" maxlength="40" placeholder="ex : LLCenLive"></div>
+        <div class="switch-row"><span>Tracés des vols sur la carte</span><label class="switch"><input type="checkbox" id="cbPubRoutes" checked><span class="slider"></span></label></div>
+        <div class="switch-row"><span>Passagers, passeports et classement</span><label class="switch"><input type="checkbox" id="cbPubPax" checked><span class="slider"></span></label></div>
+        <div class="field"><label>Adresse du site une fois publié <i class="info-tip" tabindex="0" data-tip="Donnée par la commande !passeport."></i></label><input type="text" id="cbPubUrl" placeholder="https://llcenlive.github.io/carnet"></div>
+        <div class="btn-row"><button class="btn small primary" onclick="FBCabin.exportPublic()">Générer le site</button><button class="btn small" onclick="FBCabin.openPubDir()">Ouvrir le dossier</button></div>
+        <div class="status-msg" id="cbPubMsg"></div>
+
+        <div class="cb-sub" style="margin-top:14px;">Publication automatique sur GitHub Pages</div>
+        <div class="field"><label>Dépôt GitHub</label><input type="text" id="cbGhRepo" placeholder="LLCenLive/carnet" maxlength="140" data-no-i18n></div>
+        <div class="field"><label>Branche</label><input type="text" id="cbGhBranch" placeholder="main" maxlength="100" data-no-i18n></div>
+        <div class="field"><label>Jeton GitHub (fine-grained, limité à ce dépôt)</label>
+          <div class="simbrief-row"><input type="password" id="cbGhToken" placeholder="github_pat_…" autocomplete="off" spellcheck="false"><button class="btn small" onclick="FBCabin.ghSaveToken()">Enregistrer</button></div>
+          <div class="hint" id="cbGhTokenState"></div></div>
+        <div class="field"><label>Après chaque vol</label>
+          <select id="cbGhMode"><option value="off">Ne rien publier</option><option value="ask">Me demander avant de publier</option><option value="auto">Publier automatiquement</option></select></div>
+        <div class="btn-row"><button class="btn small" onclick="FBCabin.ghCheck()">Vérifier l'accès</button><button class="btn small primary" onclick="FBCabin.ghPublish()">Publier maintenant</button></div>
+        <div class="status-msg" id="cbGhMsg"></div>
+        <details class="cb-howto"><summary>Créer le jeton GitHub (2 min)</summary>
+          <ol><li>Crée le dépôt public du carnet sur GitHub (par exemple <b>carnet</b>). Il peut être vide.</li>
+          <li>GitHub → Settings → Developer settings → Personal access tokens → <b>Fine-grained tokens</b> → « Generate new token ».</li>
+          <li>Repository access : <b>Only select repositories</b> → choisis <b>uniquement</b> le dépôt du carnet.</li>
+          <li>Permissions → Repository permissions : <b>Contents : Read and write</b>. Ajoute <b>Pages : Read and write</b> si tu veux que FlightBrief active le site tout seul.</li>
+          <li>Copie le jeton (il commence par <code>github_pat_</code>) et colle-le ici. Il est chiffré sur ton PC et ne donne accès à aucun autre dépôt.</li></ol>
+          <div class="btn-row"><button class="btn small" onclick="window.api.openExternal('https://github.com/settings/personal-access-tokens/new')">Ouvrir la page des jetons GitHub</button></div></details>
+        <details class="cb-howto"><summary>Comment le mettre en ligne à la main (GitHub Pages)</summary>
+          <ol><li>Sur GitHub, crée un dépôt public, par exemple <b>carnet</b>.</li><li>« Add file » → « Upload files » : glisse <b>tout le contenu</b> du dossier généré (pas le dossier lui-même), puis « Commit ».</li><li>Settings → Pages → Branch : <b>main</b> / <b>(root)</b> → Save. Le site est en ligne à <i>https://ton-compte.github.io/carnet</i> en une minute.</li><li>Après de nouveaux vols : régénère, puis ré-uploade les fichiers (GitHub remplace les anciens).</li></ol></details>
+      </div>
+
+      <div class="card-col">
+        <div class="card-panel">
+          <div class="bet-head"><h3>Vol en cours</h3><span class="bet-state" id="cbFlightState">Pas de vol</span></div>
+          <div class="cb-flight" id="cbFlight"></div>
+          <div class="btn-row">
+            <button class="btn small primary" onclick="FBCabin.boarding('open')">Ouvrir l'embarquement</button>
+            <button class="btn small" onclick="FBCabin.boarding('close')">Fermer les portes</button>
+            <button class="btn small" onclick="FBCabin.boarding('end')">Annuler le vol</button>
+            <button class="btn small" onclick="FBCabin.turbulence()" title="Allume le signal ceinture maintenant (alerte turbulences activée, passagers à bord)">⚠️ Turbulences !</button>
+            <button class="btn small" onclick="FBCabin.quizNow()" title="Pose un quiz du hublot maintenant (en mode manuel : la prochaine question de ta liste)">🧭 Quiz !</button>
+          </div>
+          <div class="status-msg" id="cbTurbMsg"></div>
+          <div class="cb-pax" id="cbPax"></div>
+          <div class="cb-planned" id="cbPlanned"></div>
+        </div>
+
+        <div class="tw-grid">
+          <div class="card-panel">
+            <div class="bet-head"><h3>Fidèles</h3><input type="text" id="cbSearch" class="cb-search" placeholder="Chercher…"></div>
+            <div id="cbRanking" class="cb-ranking"></div>
+          </div>
+          <div class="card-panel">
+            <h3>Commandes du chat <i class="info-tip" tabindex="0" data-tip="Statuts : 🎫 Membre · 🥈 Argent (1 500) · 🥇 Or (6 000) · 💠 Platine (20 000) · 👑 Légende (60 000 miles). Bonus : atterrissage +100, survol de chez soi +150, quiz +50, heure d'arrivée +100, correspondance +100 par vol enchaîné."></i></h3>
+            <div class="cb-cmds">
+              <div><code>!embarquer</code><span>monter à bord du vol</span></div>
+              <div><code>!maville Lyon</code><span>sa ville, pour être survolé (<code>!maville oublier</code> l'efface)</span></div>
+              <div><code>!miles</code><span>miles, statut, classement</span></div>
+              <div><code>!passeport</code><span>tampons et pays (<code>cacher</code> / <code>montrer</code> sur le site public)</span></div>
+              <div><code>!voyage</code><span>correspondances en cours</span></div>
+              <div><code>!passagers</code><span>qui est à bord</span></div>
+              <div><code>!rep …</code><span>répondre au quiz du hublot</span></div>
+              <div><code>!arrivee 21:47</code><span>deviner l'heure du toucher</span></div>
+              <div><code>!ceinture</code><span>boucler sa ceinture pendant les turbulences</span></div>
+              <div><code>!dutyfree</code><span>catalogue du duty free et solde de miles</span></div>
+              <div><code>!acheter canard</code><span>acheter (ou remettre) un article du duty free</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-panel">
+          <h3>Source OBS « À bord » <i class="info-tip" tabindex="0" data-tip="Manifeste des passagers en direct (transparent sans vol en cours). Les annonces passent par l'overlay Alertes. Options d'URL : ?lignes=8, ?largeur=380."></i></h3>
+          <div class="simbrief-row"><input type="text" id="cbObsLink" readonly><button class="btn small" onclick="FBCabin.copyObs()">Copier</button></div>
+          <div class="status-msg" id="cbObsMsg"></div>
+          <div class="cb-obs-preview"><iframe id="cbObsFrame" title="Aperçu À bord"></iframe></div>
+        </div>
+
+        <div class="card-panel">
+          <div class="bet-head"><h3>Cartes postales <i class="info-tip" tabindex="0" data-tip="Créée à chaque atterrissage avec passagers : capture d'atterrissage, ville d'arrivée et passagers. Affichée aussi sur l'overlay Alertes."></i></h3><button class="btn small" onclick="window.cabin.openPostcards()">Ouvrir le dossier</button></div>
+          <div class="cb-cards" id="cbCards"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="view" id="view-tools">
+    <div class="page-head">
+      <h1>Outils</h1>
+    </div>
+
+    <div class="card-panel fly-card" id="flyCard">
+      <h3>🧭 Où voler aujourd'hui ? <i class="info-tip" tabindex="0" data-tip="3 destinations adaptées à ton temps et à ton avion (distance, longueur de piste), avec la météo réelle, l'ATC en ligne VATSIM / IVAO et les events à ton heure d'arrivée."></i></h3>
+      <div class="row3">
+        <div class="field"><label>Départ (OACI)</label><input type="text" id="flyFrom" maxlength="4" placeholder="LFPG"></div>
+        <div class="field"><label>Temps disponible</label><select id="flyTime"><option value="30">30 min</option><option value="45">45 min</option><option value="60" selected>1 h</option><option value="90">1 h 30</option><option value="120">2 h</option><option value="180">3 h</option><option value="300">5 h</option><option value="480">8 h</option><option value="720">12 h</option></select></div>
+        <div class="field"><label>Avion</label><select id="flyAircraft"></select></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Préférence</label><select id="flyMode"><option value="new">Découvrir des terrains jamais visités</option><option value="fav">Mes terrains préférés</option><option value="any">Peu importe</option></select></div>
+        <div class="field"><label>&nbsp;</label><div class="switch-row" style="padding:6px 0;"><span>Avec ATC en ligne de préférence</span><label class="switch"><input type="checkbox" id="flyAtc"><span class="slider"></span></label></div></div>
+      </div>
+      <button class="btn primary" onclick="FBv17.flySuggest()">Proposer des vols</button>
+      <div class="fly-results" id="flyResults"></div>
+    </div>
+
+    <!-- v2.3 — trouver un parking -->
+    <div class="card-panel desktop-only" id="pkCard">
+      <h3>🅿️ Trouver un parking <i class="info-tip" tabindex="0" data-tip="Un poste à la taille de ton avion, en priorité parmi ceux que la compagnie utilise dans la réalité. Données de la communauté X-Plane : dans MSFS, le nom ou la disposition peut différer selon la scène."></i></h3>
+      <form id="pkForm">
+        <div class="row3">
+          <div class="field"><label for="pkIcao">Aéroport (OACI)</label><input type="text" id="pkIcao" maxlength="7" placeholder="LFPG" style="text-transform:uppercase;"></div>
+          <div class="field"><label for="pkAirline">Compagnie (OACI, facultatif)</label><input type="text" id="pkAirline" maxlength="3" placeholder="AFR" style="text-transform:uppercase;"></div>
+          <div class="field"><label for="pkAircraft">Avion</label><select id="pkAircraft"></select></div>
+        </div>
+        <button class="btn primary" id="pkBtn">Trouver un parking</button>
+      </form>
+      <div class="status-msg" id="pkMsg" role="status"></div>
+      <div class="pk-result hidden" id="pkResult">
+        <div><div id="pkPick"></div><button class="btn small" id="pkNext" onclick="FBv23.parkingNext()">🎲 Un autre</button><div class="pk-list" id="pkList"></div></div>
+        <div id="pkMap"></div>
+      </div>
+      <div class="hint" style="margin-top:8px;">Source : X-Plane Scenery Gateway. La première recherche d'un grand aéroport peut prendre quelques secondes.</div>
+    </div>
+
+    <!-- v2.1 — events VATSIM + IVAO -->
+    <div class="card-panel ev-card" id="evCard">
+      <div class="ev-head">
+        <h3>🎉 Events VATSIM &amp; IVAO</h3>
+        <span class="hint" id="evUpdated" style="margin:0 0 0 auto;"></span>
+        <button class="btn small" id="evRefreshBtn" onclick="FBv21.eventsRefresh(true)" title="Actualiser">↻</button>
+      </div>
+      <div class="ev-filters">
+        <div class="ev-nets">
+          <button class="atc-chip net" data-evnet="vatsim" style="--net:#3ee0a8" onclick="FBv21.eventsSet('vatsim')"><i></i>VATSIM</button>
+          <button class="atc-chip net" data-evnet="ivao" style="--net:#5b93ff" onclick="FBv21.eventsSet('ivao')"><i></i>IVAO</button>
+        </div>
+        <select id="evPeriod" onchange="FBv21.eventsSet('period', this.value)">
+          <option value="live">En cours</option>
+          <option value="today">Aujourd'hui</option>
+          <option value="48h">48 prochaines heures</option>
+          <option value="week">7 prochains jours</option>
+          <option value="all">Tous</option>
+        </select>
+        <input type="search" id="evSearch" placeholder="Rechercher : nom, OACI, division…" oninput="FBv21.eventsSearch(this.value)">
+      </div>
+      <div class="ev-mapopt">
+        <div class="switch-row" style="padding:0; gap:10px;"><span>Terrains en surbrillance sur la carte du Briefing</span><label class="switch"><input type="checkbox" id="evMapOn" onchange="FBv21.eventsSet('map', this.checked)"><span class="slider"></span></label></div>
+        <select id="evMapHours" onchange="FBv21.eventsSet('mapHours', this.value)" title="Events affichés sur la carte">
+          <option value="6">en cours + 6 h</option>
+          <option value="24">en cours + 24 h</option>
+          <option value="72">en cours + 3 jours</option>
+          <option value="168">en cours + 7 jours</option>
+        </select>
+      </div>
+      <div class="ev-list" id="evList"></div>
+      <div class="hint" style="margin-top:8px;">Données publiques de VATSIM (my.vatsim.net) et d'IVAO, actualisées toutes les 15 min. Heures affichées à l'heure locale, puis en UTC (z).</div>
+    </div>
+
+    <div class="tools-grid">
+      <!-- Temps / Distance / Vitesse -->
+      <div class="card-panel">
+        <h3>Temps · Distance · Vitesse</h3>
+        <div class="field">
+          <label>Calculer</label>
+          <select id="tdsSolveFor">
+            <option value="time">La durée</option>
+            <option value="speed">La vitesse sol</option>
+            <option value="distance">La distance</option>
+          </select>
+        </div>
+        <div class="row3">
+          <div class="field"><label>Distance (NM)</label><input type="number" id="tdsDistance" min="0" step="0.1" placeholder="120"></div>
+          <div class="field"><label>Vitesse sol (kt)</label><input type="number" id="tdsSpeed" min="0" step="1" placeholder="140"></div>
+          <div class="field"><label>Durée (hh:mm)</label><input type="text" id="tdsTime" placeholder="0h51"></div>
+        </div>
+        <div class="tool-result" id="tdsResult">Renseigne les deux champs nécessaires.</div>
+      </div>
+
+      <!-- Carburant & autonomie -->
+      <div class="card-panel">
+        <h3>Carburant &amp; autonomie</h3>
+        <div class="field">
+          <label>Mode</label>
+          <div class="toggle-group" id="fuelModeToggle">
+            <button onclick="setFuelMode('endurance')">Autonomie</button>
+            <button onclick="setFuelMode('required')">Carburant nécessaire</button>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Consommation horaire</label><input type="number" id="fuelFlow" min="0" step="0.1" placeholder="ex : 32"></div>
+          <div class="field" id="fuelOnboardField"><label>Carburant à bord</label><input type="number" id="fuelOnboard" min="0" step="0.1" placeholder="ex : 160"></div>
+          <div class="field hidden" id="fuelDurationField"><label>Durée de vol prévue (hh:mm)</label><input type="text" id="fuelDuration" placeholder="2h30"></div>
+        </div>
+        <div class="field"><label>Réserve souhaitée (minutes)</label><input type="number" id="fuelReserve" min="0" step="5" value="45"></div>
+        <div class="hint">Peu importe l'unité (kg, lbs, gallons…) — utilise juste la même partout, le calcul est un simple ratio.</div>
+        <div class="tool-result" id="fuelResult">Renseigne les champs ci-dessus.</div>
+      </div>
+
+      <!-- Top of Descent -->
+      <div class="card-panel">
+        <h3>Top of Descent</h3>
+        <div class="row2">
+          <div class="field"><label>Altitude de croisière (ft)</label><input type="number" id="todCruiseAlt" min="0" step="100" placeholder="35000"></div>
+          <div class="field"><label>Altitude cible (ft)</label><input type="number" id="todTargetAlt" min="0" step="100" placeholder="2000"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Vitesse sol en descente (kt)</label><input type="number" id="todGs" min="0" step="5" placeholder="250"></div>
+          <div class="field"><label>Taux de descente visé (ft/min)</label><input type="number" id="todVs" min="0" step="50" placeholder="1000"></div>
+        </div>
+        <div class="tool-result" id="todResult">Renseigne les champs ci-dessus.</div>
+      </div>
+
+      <!-- IAS -> TAS -->
+      <div class="card-panel">
+        <h3>IAS → TAS (approximation)</h3>
+        <div class="row2">
+          <div class="field"><label>Vitesse indiquée — IAS (kt)</label><input type="number" id="tasIas" min="0" step="1" placeholder="250"></div>
+          <div class="field"><label>Altitude pression (ft)</label><input type="number" id="tasAlt" min="0" step="100" placeholder="35000"></div>
+        </div>
+        <div class="hint">Estimation ISA rapide (≈ +2 % de TAS par 1000 ft) — pratique pour une planification, pas pour la navigation réelle.</div>
+        <div class="tool-result" id="tasResult">Renseigne les champs ci-dessus.</div>
+      </div>
+
+      <!-- Entrée en hold -->
+      <div class="card-panel">
+        <h3>Entrée en hold (attente)</h3>
+        <div class="row2">
+          <div class="field"><label>Cap d'insertion (cap inbound vers le fix)</label><input type="number" id="holdIc" min="0" max="360" step="1" placeholder="309"></div>
+          <div class="field"><label>Cap actuel de l'avion</label><input type="number" id="holdHdg" min="0" max="360" step="1" placeholder="090"></div>
+        </div>
+        <div class="field">
+          <label>Sens des virages du hold</label>
+          <div class="toggle-group" id="holdTurnToggle" data-dir="R">
+            <button onclick="setHoldTurn('R')">Droite (standard)</button>
+            <button onclick="setHoldTurn('L')">Gauche</button>
+          </div>
+        </div>
+        <div class="hold-panel">
+          <div id="holdDiagram"></div>
+          <div class="tool-result" id="holdResult" style="flex:1;">Renseigne les caps ci-dessus.</div>
+        </div>
+        <div class="hint">Secteurs standard : direct 180°, teardrop 70°, parallèle 110° — comme sur l'Easy Entry Tool IVAO FR.</div>
+      </div>
+
+      <!-- Tour de piste -->
+      <div class="card-panel">
+        <h3>Tour de piste</h3>
+        <div class="field"><label>Cap de piste (axe — ex : piste 27 → 270°)</label><input type="number" id="patRwyHdg" min="0" max="360" step="1" placeholder="270"></div>
+        <div class="field">
+          <label>Sens du circuit</label>
+          <div class="toggle-group" id="patTurnToggle" data-dir="L">
+            <button onclick="setPatTurn('L')">Gauche (standard)</button>
+            <button onclick="setPatTurn('R')">Droite</button>
+          </div>
+        </div>
+        <div class="telemetry-grid">
+          <div class="tstat"><div class="cap">Vent traversier</div><div class="val" id="patCrosswind">—</div></div>
+          <div class="tstat"><div class="cap">Vent arrière</div><div class="val" id="patDownwind">—</div></div>
+          <div class="tstat"><div class="cap">Base</div><div class="val" id="patBase">—</div></div>
+          <div class="tstat"><div class="cap">Finale</div><div class="val" id="patFinal">—</div></div>
+        </div>
+      </div>
+
+      <!-- Convertisseur d'unités -->
+      <div class="card-panel">
+        <h3>Convertisseur d'unités</h3>
+        <div class="field">
+          <label>Catégorie</label>
+          <select id="convCategory">
+            <option value="poids">Poids</option>
+            <option value="distance">Distance</option>
+            <option value="vitesse">Vitesse</option>
+            <option value="pression">Pression</option>
+          </select>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Valeur</label><input type="number" id="convValueA" step="any" placeholder="1"></div>
+          <div class="field"><label>Unité</label><select id="convUnitA"></select></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Valeur convertie</label><input type="number" id="convValueB" step="any" placeholder="0"></div>
+          <div class="field"><label>Unité</label><select id="convUnitB"></select></div>
+        </div>
+        <div class="hint">Modifie n'importe quel champ (valeur ou unité) : l'autre se met à jour automatiquement.</div>
+      </div>
+
+      <!-- METAR / TAF -->
+      <div class="card-panel tool-wide">
+        <h3>METAR / TAF</h3>
+        <div class="simbrief-row">
+          <input type="text" id="wxIcao" placeholder="ex : LFPG" maxlength="4" style="text-transform:uppercase;">
+          <button class="btn primary small" onclick="fetchWx()">Récupérer</button>
+        </div>
+        <div class="status-msg" id="wxStatus"></div>
+        <div id="wxResult"></div>
+        <div class="hint" style="margin-top:8px;">Source : aviationweather.gov (NOAA), données publiques en temps réel. Tous les aéroports ne publient pas de TAF.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ADMIN VIEW ================= -->
+  <div class="view" id="view-admin">
+    <div class="page-head">
+      <h1>Admin</h1>
+    </div>
+    <div class="admin-nav" role="tablist">
+      <button data-admin="card" class="active desktop-only" onclick="adminShow('card')">🎨 Carte de briefing</button>
+      <button data-admin="app" onclick="adminShow('app')">⚙️ Application</button>
+      <button data-admin="mobile" class="desktop-only" onclick="adminShow('mobile')">📱 Mobile</button>
+      <button data-admin="data" onclick="adminShow('data')">💾 Données</button>
+    </div>
+
+    <div class="admin-sec" data-admin="card">
+    <div class="admin-grid">
+      <div class="card-panel admin-wide">
+      <div class="bet-head"><h3>Thèmes prédéfinis <i class="info-tip" tabindex="0" data-tip="Appliquer un thème remplace couleurs, polices et disposition : tu peux ensuite les affiner librement."></i></h3><button class="btn small" onclick="resetTheme()">Réinitialiser le thème</button></div>
+      <div class="theme-preset-grid" id="themePresets"></div>
+      </div>
+
+      <div class="card-panel">
+        <h3>Couleurs</h3>
+        <div class="swatches">
+          <div class="field"><label>Fond</label><input type="color" id="thBg"></div>
+          <div class="field"><label>Panneau</label><input type="color" id="thPanel"></div>
+          <div class="field"><label>Texte principal</label><input type="color" id="thText"></div>
+          <div class="field"><label>Texte secondaire</label><input type="color" id="thTextSec"></div>
+          <div class="field"><label>Accent VFR</label><input type="color" id="thVfr"></div>
+          <div class="field"><label>Accent IFR</label><input type="color" id="thIfr"></div>
+        </div>
+      </div>
+
+      <div class="card-panel">
+        <h3>Typographie</h3>
+        <div class="field">
+          <label>Police des titres / labels</label>
+          <select id="thFontDisplay">
+            <option value="'Space Grotesk',sans-serif">Space Grotesk</option>
+            <option value="'Sora',sans-serif">Sora</option>
+            <option value="'Rajdhani',sans-serif">Rajdhani</option>
+            <option value="'Oswald',sans-serif">Oswald</option>
+            <option value="'Chakra Petch',sans-serif">Chakra Petch</option>
+            <option value="'Barlow Condensed',sans-serif">Barlow Condensed</option>
+            <option value="'Evogria','Space Grotesk',sans-serif">Evogria (police perso)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Police des données (indicatif, ICAO, chiffres)</label>
+          <select id="thFontMono">
+            <option value="'IBM Plex Mono',monospace">IBM Plex Mono</option>
+            <option value="'JetBrains Mono',monospace">JetBrains Mono</option>
+            <option value="'Roboto Mono',monospace">Roboto Mono</option>
+            <option value="'Space Mono',monospace">Space Mono</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Police du texte courant</label>
+          <select id="thFontBody">
+            <option value="'Inter',sans-serif">Inter</option>
+            <option value="'Manrope',sans-serif">Manrope</option>
+            <option value="'Work Sans',sans-serif">Work Sans</option>
+            <option value="'Nunito Sans',sans-serif">Nunito Sans</option>
+            <option value="'Roboto',sans-serif">Roboto</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card-panel">
+        <h3>Dimensions &amp; style</h3>
+        <div class="row2">
+          <div class="field"><label>Largeur (px)</label><input type="number" id="thWidth" min="300" max="3000" step="10"></div>
+          <div class="field"><label>Hauteur (px) <i class="info-tip" tabindex="0" data-tip="0 = automatique selon le contenu. Sinon, le contenu qui dépasse est masqué (pour caler exactement la source OBS)."></i></label><input type="number" id="thHeight" min="0" max="2000" step="10"></div>
+        </div>
+        <div class="field">
+          <label>Taille du texte</label>
+          <div class="range-row"><input type="range" id="thFontScale" min="70" max="160" step="5"><span class="val-label" id="thFontScaleVal">100%</span></div>
+        </div>
+        <div class="field">
+          <label>Rayon des angles</label>
+          <div class="range-row"><input type="range" id="thRadius" min="0" max="28" value="10"><span class="val-label" id="thRadiusVal">10px</span></div>
+        </div>
+        <div class="switch-row"><span>Halo lumineux sur les accents</span><label class="switch"><input type="checkbox" id="thGlow" checked><span class="slider"></span></label></div>
+        <div class="switch-row"><span>Bordure de la carte</span><label class="switch"><input type="checkbox" id="thCardBorder" checked><span class="slider"></span></label></div>
+        <div class="switch-row"><span>Ombre portée</span><label class="switch"><input type="checkbox" id="thCardShadow" checked><span class="slider"></span></label></div>
+        <div class="switch-row"><span>Fond transparent (texte flottant)</span><label class="switch"><input type="checkbox" id="thCardTransparentBg"><span class="slider"></span></label></div>
+        <div class="field">
+          <label>Alignement de l'en-tête</label>
+          <div class="toggle-group" id="thHeaderAlignToggle" data-align="left">
+            <button onclick="setHeaderAlign('left')">Gauche</button>
+            <button onclick="setHeaderAlign('center')">Centré</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-panel">
+        <h3>Contenu de la carte</h3>
+        <div class="field"><label>Texte de marque (watermark, ex : @tonpseudo)</label><input type="text" id="thBrandText" placeholder="ex : twitch.tv/tonpseudo"></div>
+        <div class="field">
+          <label>Colonnes des cases (Appareil / Niveau / Durée)</label>
+          <div class="toggle-group" id="thTileColumnsToggle" data-cols="3">
+            <button onclick="setTileColumns(2)">2 colonnes</button>
+            <button onclick="setTileColumns(3)">3 colonnes</button>
+          </div>
+        </div>
+        <div class="switch-row"><span>Case Appareil</span><label class="switch"><input type="checkbox" id="thShowAircraft" checked><span class="slider"></span></label></div>
+        <div class="switch-row"><span>Case Niveau</span><label class="switch"><input type="checkbox" id="thShowAltitude" checked><span class="slider"></span></label></div>
+        <div class="switch-row"><span>Case Durée</span><label class="switch"><input type="checkbox" id="thShowDuration" checked><span class="slider"></span></label></div>
+        <div class="switch-row"><span>Case Approche / Repères</span><label class="switch"><input type="checkbox" id="thShowApproach" checked><span class="slider"></span></label></div>
+        <div class="switch-row"><span>Case Météo</span><label class="switch"><input type="checkbox" id="thShowWeather" checked><span class="slider"></span></label></div>
+        <div class="switch-row"><span>Barre de notes</span><label class="switch"><input type="checkbox" id="thShowNotes" checked><span class="slider"></span></label></div>
+      </div>
+    </div>
+    </div>
+
+    <div class="admin-sec hidden" data-admin="app">
+    <div class="admin-grid">
+      <div class="card-panel" id="noticePanel">
+        <h3>💬 Pop-ups de l'appli <i class="info-tip" tabindex="0" data-tip="Messages importants (vol terminé, PIREP enregistré, vol trop court, erreur du simulateur) en bas de la fenêtre, avec un petit son."></i></h3>
+        <div class="switch-row"><span>Son des pop-ups</span><label class="switch"><input type="checkbox" id="noticeSound"><span class="slider"></span></label></div>
+        <div class="field"><label>Volume <i class="info-tip" tabindex="0" data-tip="Joue un exemple quand tu relâches le curseur."></i></label><div class="range-row"><input type="range" id="noticeVolume" min="0" max="100" step="5"><span class="val-label" id="noticeVolumeVal">45%</span></div></div>
+        <div class="btn-row"><button class="btn small" onclick="FBv18.testNotice()">▶ Voir un exemple</button></div>
+      </div>
+
+      <div class="card-panel desktop-only" id="simPanel">
+        <h3>🛩️ Simulateur <i class="info-tip" tabindex="0" data-tip="Automatique : FlightBrief se connecte au simulateur qui répond (MSFS 2020/2024 via SimConnect, ou X-Plane 11/12). Rien à installer dans X-Plane : FlightBrief lit ses données en réseau (UDP, port 49000 par défaut)."></i></h3>
+        <div class="field"><label>Simulateur utilisé</label>
+          <select id="simSource"><option value="auto">Automatique (MSFS ou X-Plane)</option><option value="msfs">Microsoft Flight Simulator 2020 / 2024</option><option value="xplane">X-Plane 11 / 12</option></select></div>
+        <div id="simXpOpts">
+          <div class="field"><label>Adresse de X-Plane <i class="info-tip" tabindex="0" data-tip="127.0.0.1 si X-Plane tourne sur ce PC. Sinon, l'adresse IP du PC de X-Plane sur ton réseau local."></i></label><input type="text" id="simXpHost" placeholder="127.0.0.1" maxlength="100"></div>
+          <div class="field"><label>Port UDP de X-Plane <i class="info-tip" tabindex="0" data-tip="49000 par défaut (X-Plane → Réglages → Réseau → « Port UDP »)."></i></label><input type="number" id="simXpPort" min="1" max="65535" placeholder="49000"></div>
+        </div>
+      </div>
+
+      <div class="card-panel desktop-only" id="watchPanel">
+        <h3>🔔 Rappel « tracker non lancé » <i class="info-tip" tabindex="0" data-tip="Si l'avion roule ou vole alors que le suivi n'est pas lancé : son et notification Windows après 5 min, puis toutes les minutes."></i></h3>
+        <div class="switch-row"><span>Activer le rappel</span><label class="switch"><input type="checkbox" id="watchEnabled"><span class="slider"></span></label></div>
+        <div class="switch-row"><span>Lancer le tracker automatiquement à la place</span><label class="switch"><input type="checkbox" id="watchAutoStart"><span class="slider"></span></label></div>
+        <div class="field"><label>Volume de l'alerte <i class="info-tip" tabindex="0" data-tip="Joue l'alerte quand tu relâches le curseur."></i></label><div class="range-row"><input type="range" id="watchVolume" min="0" max="100" step="5"><span class="val-label" id="watchVolumeVal">70%</span></div></div>
+        <div class="btn-row"><button class="btn small" onclick="FBv15.watchTestSound()">▶ Écouter l'alerte</button></div>
+      </div>
+
+      <div class="card-panel desktop-only" id="shotsPanel">
+        <h3>📷 Captures d'écran des vols <i class="info-tip" tabindex="0" data-tip="Les captures prises pendant un vol suivi sont rattachées automatiquement à son PIREP (onglet Screens)."></i></h3>
+        <div class="shots-summary" id="shotsSummary"></div>
+        <div class="btn-row"><button class="btn small primary" onclick="FBv15.openShotsSettings()">Réglages des captures</button><span class="hint" id="shotStats" style="align-self:center;"></span></div>
+      </div>
+
+      <div class="card-panel" id="discordPanel">
+        <h3>💬 Discord <i class="info-tip" tabindex="0" data-tip="Publie tes captures et tes cartes d'atterrissage dans un salon. Dans Discord : Modifier le salon → Intégrations → Webhooks → Nouveau webhook → Copier l'URL."></i></h3>
+        <div class="field"><label for="dcWebhook">Webhook du salon</label><div class="simbrief-row"><input type="password" id="dcWebhook" autocomplete="off" placeholder="https://discord.com/api/webhooks/…"><button class="btn small primary" onclick="FBv23.discordSave()">Enregistrer</button></div></div>
+        <div class="status-msg" id="dcState"></div>
+        <div id="dcConnected" class="hidden">
+          <div class="switch-row desktop-only"><span>Publier chaque carte d'atterrissage automatiquement</span><label class="switch"><input type="checkbox" id="dcAutoLanding"><span class="slider"></span></label></div>
+          <div class="switch-row desktop-only"><span>Publier chaque capture automatiquement</span><label class="switch"><input type="checkbox" id="dcAutoShots"><span class="slider"></span></label></div>
+          <div class="btn-row"><button class="btn small" onclick="FBv23.discordTest()">Envoyer un message test</button><button class="btn small danger" onclick="FBv23.discordSave(true)">Déconnecter</button></div>
+        </div>
+      </div>
+
+      <div class="card-panel desktop-only" id="webPanel">
+        <h3>🌐 Version en ligne</h3>
+        <p class="hint">FlightBrief dans ton navigateur, sans rien installer : briefing, logbook, carrière, hangar, screens et outils. Le suivi du vol reste réservé à l'appli. Les données ne sont pas partagées : pour retrouver ton logbook en ligne, importe une sauvegarde de l'appli.</p>
+        <div class="btn-row"><button class="btn small primary" onclick="window.api.openExternal('https://llcenlive.github.io/FlightBrief/app/')">Ouvrir la version en ligne</button><button class="btn small" onclick="window.backups.openFolder()">Dossier des sauvegardes</button></div>
+      </div>
+
+      <div class="card-panel" id="planeIconPanel">
+        <h3>✈️ Icône de l'avion sur les cartes <i class="info-tip" tabindex="0" data-tip="Carte de suivi du Briefing et compagnon mobile (après une synchro)."></i></h3>
+        <div class="plane-picker" id="planePicker"></div>
+      </div>
+    </div>
+    </div>
+
+    <div class="admin-sec hidden" data-admin="mobile">
+    <div class="card-panel mobile-panel" id="mobilePanel">
+        <h3>📱 Application mobile <i class="info-tip" tabindex="0" data-tip="Logbook, carrières, tours et hangar sur ton téléphone, même hors ligne. Mise à jour d'un appui sur « Synchroniser » sur le même Wi-Fi que ce PC (FlightBrief ouvert). Rien ne passe par Internet."></i></h3>
+        <div class="switch-row"><span>Activer l'accès depuis le téléphone</span><label class="switch"><input type="checkbox" id="mobileEnabled"><span class="slider"></span></label></div>
+        <div class="status-msg" id="mobileStatusMsg"></div>
+        <div id="mobileDetails" class="hidden">
+          <div class="mobile-pair">
+            <div class="mobile-qr" id="mobileQr"></div>
+            <div class="mobile-pair-info">
+              <div class="field">
+                <label>Adresse à ouvrir sur le téléphone</label>
+                <select id="mobileUrlSelect"></select>
+              </div>
+              <div class="btn-row">
+                <button class="btn small" onclick="copyMobileLink()">Copier le lien</button>
+                <button class="btn small" onclick="regenMobileToken()" title="Invalide les liens déjà installés sur tes appareils">Nouveau lien</button>
+              </div>
+              <ol class="mobile-steps">
+                <li>Scanne le QR code avec l'appareil photo du téléphone (sur iPhone, ouvre le lien dans <b>Safari</b>).</li>
+                <li>La page qui s'ouvre te guide pour <b>approuver le certificat de ce PC</b> — à faire une seule fois. Il est limité à FlightBrief sur ton réseau local.</li>
+                <li>Ouvre l'appli puis ajoute-la à l'écran d'accueil (<b>iPhone</b> : Partager → « Sur l'écran d'accueil » · <b>Android</b> : menu ⋮ → « Installer l'application »).</li>
+                <li>Ensuite, l'icône s'ouvre partout, sans PC ni Wi-Fi. Touche <b>Synchroniser</b> de retour chez toi pour la mettre à jour.</li>
+              </ol>
+              <div class="status-msg warn hidden" id="mobileMdnsMsg"></div>
+            </div>
+          </div>
+          <div class="hint">Au premier lancement, Windows peut demander d'autoriser FlightBrief sur le réseau : accepte pour les <b>réseaux privés</b>. Si plusieurs adresses sont proposées, choisis celle de ta box (souvent 192.168.x.x).</div>
+          <div class="hint" id="mobileCaInfo"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-sec hidden" data-admin="data">
+    <div class="admin-grid">
+      <div class="card-panel online-only">
+        <h3>💾 Mes données</h3>
+        <p class="hint">Ton logbook, tes réglages, tes images et ton webhook Discord restent dans ce navigateur : rien n'est envoyé à FlightBrief. Effacer les données du navigateur les supprime, pense à exporter une copie.</p>
+        <p class="hint">Pour reprendre ton logbook de l'appli : Admin → Données → « Ouvrir le dossier » des sauvegardes, puis importe ici le fichier flightbrief-data-….json le plus récent. Les images ne sont pas dans ce fichier.</p>
+        <div class="btn-row"><button class="btn small primary" onclick="FBOnline.importData()">Importer une sauvegarde</button><button class="btn small" onclick="FBOnline.exportData()">Exporter mes données</button></div>
+      </div>
+      <div class="card-panel desktop-only">
+        <h3>Fichier de données <i class="info-tip" tabindex="0" data-tip="Logbook, carrières et thème sont enregistrés automatiquement dans ce fichier, sur cet ordinateur."></i></h3>
+        <div class="field"><input type="text" id="dataPathDisplay" readonly style="font-size:11px;"></div>
+      </div>
+
+      <div class="card-panel desktop-only" id="backupsPanel">
+        <h3>🛟 Sauvegardes automatiques <i class="info-tip" tabindex="0" data-tip="Une copie par jour d'utilisation, les 7 dernières sont gardées. Si le fichier principal devient illisible, l'appli repart de la plus récente."></i></h3>
+        <div class="backup-list" id="backupList"></div>
+        <div class="btn-row">
+          <button class="btn small" onclick="FBv15.backupNow()">Sauvegarder maintenant</button>
+          <button class="btn small" onclick="FBv15.openBackupFolder()">Ouvrir le dossier</button>
+        </div>
+        <div class="status-msg" id="backupStatus"></div>
+      </div>
+
+      <div class="card-panel">
+        <h3>À propos</h3>
+        <p class="hint" style="margin-bottom:10px;">FlightBrief <b id="aboutVersion" style="font-family:var(--font-mono);">—</b></p>
+        <div class="btn-row">
+          <button class="btn block" onclick="openChangelog()">📝 Voir les nouveautés</button>
+          <button class="btn block desktop-only" onclick="checkForAppUpdate(true)">Vérifier les mises à jour</button>
+        </div>
+        <div class="status-msg" id="aboutUpdateStatus"></div>
+      </div>
+    </div>
+    </div>
+  </div>
+
+  <!-- ================= PROFIL VIEW ================= -->
+  <div class="view" id="view-profil">
+    <div class="page-head">
+      <h1>Profil</h1>
+      <p>Ton identité de pilote virtuel, et toutes les statistiques calculées à partir de ton logbook.</p>
+    </div>
+
+    <div class="workspace">
+      <div class="panel" id="profilPanel">
+        <div class="panel-title"><span class="dot"></span> Identité</div>
+        <div class="field" data-no-i18n><label>🌐 Langue · Language · Idioma</label><select class="fb-lang"></select></div>
+        <div class="field"><label>Prénom <i class="info-tip" tabindex="0" data-tip="Affiché dans l'appli, l'EFB et le carnet de vol public."></i></label><input type="text" id="pfFirstName" placeholder="ex : Alex"></div>
+        <div class="field">
+          <label>Réseau préféré <i class="info-tip" tabindex="0" data-tip="Pré-remplit le réseau des nouveaux vols du logbook."></i></label>
+          <select id="pfNetwork">
+            <option value="">Non renseigné</option>
+            <option value="VATSIM">VATSIM</option>
+            <option value="IVAO">IVAO</option>
+            <option value="PilotEdge">PilotEdge</option>
+            <option value="POSCON">POSCON</option>
+            <option value="Offline">Hors ligne</option>
+          </select>
+        </div>
+        <div class="row2">
+          <div class="field"><label>CID VATSIM <i class="info-tip" tabindex="0" data-tip="Ton numéro de membre VATSIM : sert à importer tes vols VATSIM dans le logbook."></i></label><input type="text" id="pfVatsimId" placeholder="ex : 1234567" inputmode="numeric"></div>
+          <div class="field"><label>VID IVAO <i class="info-tip" tabindex="0" data-tip="Ton numéro de membre IVAO : sert à importer tes vols IVAO dans le logbook."></i></label><input type="text" id="pfIvaoId" placeholder="ex : 123456" inputmode="numeric"></div>
+        </div>
+        <div class="switch-row desktop-only"><span>Je fais des lives (Twitch, OBS) <i class="info-tip" tabindex="0" data-tip="Affiche les onglets Outil Live, Twitch et À bord (overlays, bot du chat, passagers). Désactivé, FlightBrief reste un pur outil de vol ; tu peux changer d'avis à tout moment dans le Profil."></i></span><label class="switch"><input type="checkbox" id="pfTwitchFeatures"><span class="slider"></span></label></div>
+        <div class="field stream-only"><label>Pseudo Twitch</label><input type="text" id="pfTwitchHandle" placeholder="ex : tonpseudo"></div>
+        <div class="field"><label>Aéroport de base (OACI) <i class="info-tip" tabindex="0" data-tip="Point de départ des suggestions « Où voler aujourd'hui » et de tes statistiques."></i></label><input type="text" id="pfHomeBase" placeholder="ex : LFPG" maxlength="4"></div>
+        <div class="btn-row">
+          <button class="btn primary block" onclick="saveUserProfile()">Enregistrer le profil</button>
+        </div>
+        <div class="status-msg" id="pfStatus"></div>
+
+        <h2>Réglages</h2>
+        <div class="btn-row"><button class="btn block" onclick="openLandingThresholds()">⚙ Seuils de toucher par catégorie</button></div>
+
+        <div class="desktop-only">
+        <h2>🎛️ Stream Deck <i class="info-tip" tabindex="0" data-tip="Pilote FlightBrief depuis ton Stream Deck : tracker, capture, copilote vocal, infos de vol sur les touches, molettes du Stream Deck + pour les volumes. Le plugin s'installe d'un clic, déjà appairé avec ce PC."></i></h2>
+        <div class="btn-row"><button class="btn block" onclick="FBv17.deckInstall()">Installer le plugin Stream Deck</button></div>
+        <div class="status-msg" id="deckStatus"></div>
+        <button class="btn small" style="margin-top:6px;" onclick="FBv17.deckNewToken()" title="Génère un nouveau code si le Stream Deck ne répond plus ou si tu changes de PC">Nouveau code d'appairage</button>
+
+        <h2>🛫 EFB de MSFS 2024 <i class="info-tip" tabindex="0" data-tip="Ajoute FlightBrief à la tablette (EFB) de tous les avions de MSFS 2024, avec les mêmes rubriques que l'appli : Briefing (vol, météo, ATC, amis, OFP), Logbook, Carrière et Live (bot, paris, passagers, classement, chat). FlightBrief doit tourner sur ce PC pendant le vol. Relance le simulateur après l'installation."></i></h2>
+        <div class="btn-row"><button class="btn block" onclick="FBv17.efbInstall()">Installer l'appli EFB</button></div>
+        <div class="status-msg" id="efbPkgStatus"></div>
+        </div>
+
+        <h2>Visite guidée</h2>
+        <div class="btn-row"><button class="btn block" onclick="startTour()">Revoir la visite guidée</button></div>
+      </div>
+
+      <div class="card-col">
+        <div class="eyebrow" style="margin-bottom:8px;">Statistiques — calculées à partir de ton logbook</div>
+        <div class="stat-row" id="pfStatRow">
+          <div class="stat-card" style="--stat-accent:var(--accent-ifr);"><span class="stat-icon">✈️</span><div class="cap">Vols enregistrés</div><div class="val" id="pfStatFlights">0</div></div>
+          <div class="stat-card" style="--stat-accent:var(--phosphor);"><span class="stat-icon">⏱️</span><div class="cap">Heures de vol</div><div class="val" id="pfStatHours">0h</div></div>
+          <div class="stat-card" style="--stat-accent:var(--accent-vfr);"><span class="stat-icon">🌍</span><div class="cap">Distance totale</div><div class="val" id="pfStatDistance" style="font-size:18px;">0 NM</div></div>
+          <div class="stat-card" style="--stat-accent:var(--accent-ifr);"><span class="stat-icon">🏆</span><div class="cap">Vol le plus long</div><div class="val" id="pfStatLongest" style="font-size:18px;">—</div></div>
+          <div class="stat-card" style="--stat-accent:var(--phosphor);"><span class="stat-icon">📊</span><div class="cap">Durée moyenne</div><div class="val" id="pfStatAvgDuration" style="font-size:18px;">—</div></div>
+          <div class="stat-card" style="--stat-accent:var(--accent-vfr);"><span class="stat-icon">🛬</span><div class="cap">Aéroports visités</div><div class="val" id="pfStatAirportCount" style="font-size:18px;">0</div></div>
+        </div>
+
+        <div class="card-panel wrapped-banner">
+          <div><h3>🎁 Flight Wrapped</h3><p class="hint">Ton année de pilote en un coup d'œil : heures, distance, pays, avion préféré, meilleur atterrissage… et une image à partager.</p></div>
+          <div class="wr-actions"><select id="wrYear"></select><button class="btn primary" onclick="FBv17.wrappedOpen()">Voir mon année</button></div>
+        </div>
+
+        <!-- v1.8 : records personnels -->
+        <div class="card-panel rec-panel">
+          <div class="rec-head"><h3>🏆 Records personnels</h3><span class="hint" style="margin:0;">Clique sur un record pour revoir le vol.</span></div>
+          <div class="rec-grid" id="pfRecords"></div>
+        </div>
+
+        <!-- v1.8 : Gratte-pays et Défis aéroports en tuiles compactes (le détail s'ouvre dans une modale) -->
+        <div class="col-row">
+          <button class="col-tile col-scratch" id="colScratch" onclick="FBv17.scratchOpen()" type="button">
+            <div class="col-eyebrow"><span>🗺️ Gratte-pays</span><span class="col-go">Voir le détail →</span></div>
+            <div class="col-main"><span class="col-big" id="colScN">0</span><span class="col-unit">pays<small id="colScOf"> sur ~195</small></span></div>
+            <div class="col-flags" id="colScFlags"></div>
+            <div class="col-meter"><i id="colScMeter" style="width:0%"></i></div>
+            <div class="col-foot" id="scSummary"></div>
+          </button>
+          <button class="col-tile col-chal" id="colChal" onclick="FBv17.challengesOpen()" type="button">
+            <div class="col-eyebrow"><span>🏔️ Défis aéroports</span><span class="col-go">Voir les défis →</span></div>
+            <div class="col-main"><span class="col-big" id="colChN">0</span><span class="col-unit">relevés<small id="colChOf"> sur 15</small></span></div>
+            <div class="col-pips" id="colChPips"></div>
+            <div class="col-foot" id="colChNext"></div>
+          </button>
+        </div>
+
+        <div class="card-panel">
+          <h3>VFR / IFR</h3>
+          <div class="progress-track" id="pfRulesBar"><div class="progress-fill" id="pfRulesFill" style="width:0%"></div></div>
+          <div class="hint" id="pfRulesLabel" style="margin-top:8px;">Aucun vol enregistré pour l'instant.</div>
+        </div>
+
+        <div class="card-panel">
+          <h3>Appareils les plus utilisés</h3>
+          <div id="pfTopAircraft" class="top-list"></div>
+        </div>
+
+        <div class="card-panel">
+          <h3>Aéroports les plus visités</h3>
+          <div id="pfTopAirports" class="top-list"></div>
+        </div>
+
+        <div class="card-panel">
+          <h3>Répartition par réseau</h3>
+          <div id="pfTopNetworks" class="top-list"></div>
+        </div>
+
+        <div class="card-panel">
+          <h3>Carrières</h3>
+          <div id="pfCareersSummary" class="top-list"></div>
+        </div>
+
+        <div class="card-panel" id="achievementsPanel">
+          <div class="bet-head"><h3>Rang &amp; succès</h3><span class="ach-count" id="achCount">0 / 0</span></div>
+          <div class="ach-profile" id="achGrid"></div>
+        </div>
+
+        <div class="card-panel" id="flightsGlobePanel" style="padding-bottom:14px;">
+          <h3>Mes vols dans le monde</h3>
+          <div class="hint" style="margin-top:-6px; margin-bottom:12px;">Trajets de tous les vols enregistrés dans ton logbook, projetés sur un globe 3D. Glisse pour orienter, molette pour zoomer, survole un aéroport pour isoler ses trajets, clique dessus pour voir ses départs et arrivées, double-clic pour zoomer.</div>
+          <div class="globe-filter-row">
+            <input type="text" id="fgSearch" placeholder="Filtrer par indicatif ou appareil">
+            <div class="toggle-group" id="fgRulesToggle" data-rules="all">
+              <button onclick="setFlightsGlobeRulesFilter('all')" class="active-ifr">Tous</button>
+              <button onclick="setFlightsGlobeRulesFilter('IFR')">IFR</button>
+              <button onclick="setFlightsGlobeRulesFilter('VFR')">VFR</button>
+            </div>
+            <select id="fgNetwork"><option value="all">Tous les réseaux</option></select>
+          </div>
+          <div class="globe-shell">
+            <div id="flightsGlobe"></div>
+            <div class="globe-labels" id="fgLabels"></div>
+            <div class="globe-legend">
+              <span><i class="dot ifr"></i> IFR</span>
+              <span><i class="dot vfr"></i> VFR</span>
+            </div>
+            <button class="globe-reset" onclick="resetFlightsGlobeView()" title="Revenir à la vue d'ensemble">⟲ Vue d'ensemble</button>
+            <div class="globe-tooltip hidden" id="fgTooltip"></div>
+            <span class="hud-corner tl"></span><span class="hud-corner tr"></span>
+            <span class="hud-corner bl"></span><span class="hud-corner br"></span>
+          </div>
+          <div class="status-msg" id="fgStatusMsg" style="margin-top:10px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer class="app-footer">Application Vibe codée par LLCenLive avec Claude Sonnet 5</footer>
+
+<!-- ================= MODALE AJOUT / MODIFICATION D'UN AVION (hangar) ================= -->
+<div class="modal-overlay hidden" id="hangarFormOverlay" onclick="if(event.target===this) closeHangarForm()">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="hangarFormTitle">Ajouter un avion</h3>
+      <button class="icon-btn" onclick="closeHangarForm()">Fermer</button>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Nom</label><input type="text" id="hgName" placeholder="ex : A320neo"></div>
+      <div class="field"><label>Catégorie</label>
+        <select id="hgCategory">
+          <option value="">— Choisir —</option>
+          <option value="light">Light — monomoteurs, légers (C172, DA40, TBM…)</option>
+          <option value="medium">Medium — régionaux, moyen-courriers (ATR, A320, 737…)</option>
+          <option value="heavy">Heavy — gros porteurs (A330, 787, 777…)</option>
+          <option value="jumbo">Jumbo — très gros porteurs (747, A380)</option>
+        </select>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Code OACI</label><input type="text" id="hgType" placeholder="ex : A20N" maxlength="4" style="text-transform:uppercase;"></div>
+      <div class="field"><label>Éditeur</label><input type="text" id="hgDeveloper" list="hgDevList" placeholder="ex : Fenix, iniBuilds, PMDG…">
+        <datalist id="hgDevList"><option value="Asobo"><option value="Fenix"><option value="iniBuilds"><option value="PMDG"><option value="FlyByWire"><option value="Headwind"><option value="Aerosoft"><option value="Leonardo"><option value="Just Flight"><option value="Black Square"><option value="Carenado"><option value="Hans Hartmann"></datalist>
+      </div>
+    </div>
+    <div class="field">
+      <label>Mots-clés (séparés par des virgules)</label>
+      <input type="text" id="hgKeys" placeholder="ex : Fenix A320, A320neo, F-HBNA">
+      <div class="hint">Les vols du logbook dont le champ « Appareil » (ou le nom de l'avion détecté dans le simulateur) contient l'un de ces mots sont rattachés automatiquement à cet avion. Le nom et le code OACI comptent aussi comme mots-clés.</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn primary" onclick="saveHangarAircraft()">Enregistrer l'avion</button>
+      <button class="btn" onclick="closeHangarForm()">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODALE DÉTAIL D'UN AVION (hangar) =================
+     Avant la modale de trajet : le bouton "Carte" d'un vol s'ouvre par-dessus. -->
+<div class="modal-overlay hidden" id="hangarDetailOverlay" onclick="if(event.target===this) closeHangarDetail()">
+  <div class="modal modal-wide" id="hangarDetail"></div>
+</div>
+
+<!-- ================= MODALE AÉROPORT (globe du profil) ================= -->
+<div class="modal-overlay hidden" id="airportModalOverlay" onclick="if(event.target===this) closeAirportModal()">
+  <div class="modal modal-wide" id="airportModal"></div>
+</div>
+
+<!-- ================= MODALE SEUILS DE TOUCHER PAR CATÉGORIE ================= -->
+<div class="modal-overlay hidden" id="landingThresholdsOverlay" onclick="if(event.target===this) closeLandingThresholds()">
+  <div class="modal modal-wide">
+    <div class="modal-head">
+      <div>
+        <h3>Seuils de toucher par catégorie</h3>
+        <div class="hint" style="margin-top:3px;">Taux de chute au toucher en ft/min (valeur absolue). Un vol est jugé avec l'échelle de la catégorie de son avion du hangar.</div>
+      </div>
+      <button class="icon-btn" onclick="closeLandingThresholds()">Fermer</button>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="lt-table">
+        <thead><tr><th>Catégorie</th><th><i class="grade-dot" style="background:#39e88f"></i>Beurre</th><th><i class="grade-dot" style="background:#54d6e8"></i>Doux</th><th><i class="grade-dot" style="background:#ffb020"></i>Ferme</th><th><i class="grade-dot" style="background:#ff5c5c"></i>Dur</th><th>Échelle</th></tr></thead>
+        <tbody id="ltRows"></tbody>
+      </table>
+    </div>
+    <div class="status-msg" id="ltStatus"></div>
+    <div class="btn-row" style="justify-content:space-between;">
+      <button class="btn small" onclick="resetLandingThresholdsModal()">Valeurs par défaut</button>
+      <div style="display:flex; gap:8px;">
+        <button class="btn" onclick="closeLandingThresholds()">Annuler</button>
+        <button class="btn primary" onclick="saveLandingThresholds()">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= v2.1 — MODALE DÉTAIL D'UN EVENT ================= -->
+<div class="modal-overlay hidden" id="evModalOverlay" onclick="if(event.target===this) FBv21.eventClose()">
+  <div class="modal modal-wide" id="evModal"></div>
+</div>
+
+<!-- ================= v2.1 — MODALE CARRIÈRE (création / modification) ================= -->
+<div class="modal-overlay hidden" id="careerEditOverlay" onclick="if(event.target===this) closeCareerEditor()">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="careerFormTitle">Nouvelle carrière</h3>
+      <button class="icon-btn" onclick="closeCareerEditor()">Fermer</button>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Nom</label><input type="text" id="carName" placeholder="ex : Air France Virtual" maxlength="60" onkeydown="if(event.key==='Enter') saveCareer()"></div>
+      <div class="field">
+        <label>Type</label>
+        <select id="carType"><option value="VA">Compagnie virtuelle</option><option value="IVAO">IVAO</option><option value="VATSIM">VATSIM</option><option value="Autre">Autre</option></select>
+      </div>
+    </div>
+    <div class="field">
+      <div class="label-row"><label>Grades</label><button class="btn small" type="button" onclick="applyCareerPreset()" title="Remplit les grades avec un modèle adapté au type choisi">Modèle selon le type</button></div>
+      <div class="rank-head"><span></span><span>Nom du grade</span><span>Heures requises</span><span></span></div>
+      <div class="rank-list" id="carRanksList"></div>
+      <button class="btn small" type="button" onclick="addCareerRank()">＋ Ajouter un grade</button>
+      <div class="hint">Les heures totales sont calculées automatiquement à partir des vols du logbook liés à cette carrière. Le premier grade commence à 0 h. Entrée = grade suivant.</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn primary" onclick="saveCareer()">Enregistrer la carrière</button>
+      <button class="btn" onclick="closeCareerEditor()">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= v2.1 — MODALE TOUR (création / modification) ================= -->
+<div class="modal-overlay hidden" id="tourEditOverlay" onclick="if(event.target===this) closeTourEditor()">
+  <div class="modal modal-wide">
+    <div class="modal-head">
+      <h3 id="tourFormTitle">Nouveau tour</h3>
+      <button class="icon-btn" onclick="closeTourEditor()">Fermer</button>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Nom du tour</label><input type="text" id="tourName" placeholder="ex : Tour d'Europe 2026" maxlength="80"></div>
+      <div class="field"><label>Carrière</label><select id="tourCareerSelect"></select></div>
+    </div>
+    <div class="field tour-quick">
+      <label>Saisie rapide</label>
+      <textarea id="tourQuick" rows="2" spellcheck="false" placeholder="Colle la liste des aéroports du tour : LFPG EDDF LOWW LIRF…  ou une étape par ligne : LFPG-EDDF"></textarea>
+      <div class="btn-row" style="margin-top:6px;">
+        <button class="btn small primary" type="button" onclick="applyTourQuick('replace')">Créer les étapes</button>
+        <button class="btn small" type="button" onclick="applyTourQuick('append')">Ajouter à la suite</button>
+        <span class="status-msg" id="tourQuickMsg" style="margin:0;"></span>
+      </div>
+    </div>
+    <div class="field">
+      <div class="label-row"><label>Étapes</label><span class="hint" id="tourLegsSummary" style="margin:0;"></span></div>
+      <div class="leg-list" id="tourLegsList"></div>
+      <button class="btn small" type="button" onclick="insertTourLeg()">＋ Ajouter une étape</button>
+      <div class="hint">L'arrivée d'une étape devient le départ de la suivante. Entrée dans « Arrivée » = étape suivante. Un code en orange est inconnu de l'index des aéroports.</div>
+    </div>
+    <div class="switch-row" style="margin-top:6px; gap:12px;"><span>Valider les étapes automatiquement quand un vol correspondant arrive dans le logbook</span><label class="switch"><input type="checkbox" id="tourAuto" checked><span class="slider"></span></label></div>
+    <div class="status-msg" id="tourEditMsg"></div>
+    <div class="btn-row">
+      <button class="btn primary" id="tourSaveBtn" onclick="saveTour()">Créer le tour</button>
+      <button class="btn" onclick="closeTourEditor()">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODALE DÉTAIL D'UN TOUR (carrière) =================
+     Placée AVANT la modale de trajet : le bouton "Carte" d'une étape ouvre la modale
+     de trajet par-dessus celle-ci. -->
+<div class="modal-overlay hidden" id="tourModalOverlay" onclick="if(event.target===this) closeTourModal()">
+  <div class="modal modal-wide">
+    <div class="modal-head">
+      <div>
+        <h3 id="tourModalTitle">Tour</h3>
+        <div class="hint" id="tourModalSub" style="margin-top:3px;"></div>
+      </div>
+      <div class="row-actions">
+        <button class="icon-btn" onclick="editTourFromModal()">Modifier</button>
+        <button class="icon-btn" onclick="deleteTourFromModal()">Supprimer</button>
+        <button class="icon-btn" onclick="closeTourModal()">Fermer</button>
+      </div>
+    </div>
+    <div class="telemetry-grid tour-modal-stats" id="tourModalStats"></div>
+    <div class="map-shell" style="margin-top:14px;">
+      <div id="tourModalMap"></div>
+      <span class="hud-corner tl"></span><span class="hud-corner tr"></span>
+      <span class="hud-corner bl"></span><span class="hud-corner br"></span>
+    </div>
+    <h4 class="modal-subhead">Progression <span class="hint" style="text-transform:none; letter-spacing:0;">— clique sur une étape pour la valider ou revenir en arrière</span></h4>
+    <div class="tour-track" id="tourModalTrack"></div>
+    <h4 class="modal-subhead">Étapes &amp; vols associés du logbook</h4>
+    <div style="overflow-x:auto;">
+      <table class="phase-table tour-legs-table">
+        <thead><tr><th>#</th><th>Étape</th><th>Date</th><th>Indicatif</th><th>Appareil</th><th>Durée</th><th>Distance</th><th>Toucher</th><th></th></tr></thead>
+        <tbody id="tourModalLegRows"></tbody>
+      </table>
+    </div>
+    <div class="hint" id="tourModalNotes" style="margin-top:8px;"></div>
+  </div>
+</div>
+
+<!-- ================= MODALE CARTE DE TRAJET (logbook) ================= -->
+<div class="modal-overlay hidden" id="routeModalOverlay" onclick="if(event.target===this) closeRouteModal()">
+  <div class="modal modal-wide">
+    <div class="modal-head">
+      <h3 id="routeModalTitle">Trajet du vol</h3>
+      <div class="btn-row" style="margin:0;"><button class="btn small hidden" id="routeDiscordBtn" title="Publie la carte d'atterrissage de ce vol">🛬 Publier sur Discord</button>
+      <button class="icon-btn" onclick="closeRouteModal()">Fermer</button></div>
+    </div>
+    <div class="map-shell">
+      <div id="routeModalMap"></div>
+      <span class="hud-corner tl"></span><span class="hud-corner tr"></span>
+      <span class="hud-corner bl"></span><span class="hud-corner br"></span>
+    </div>
+    <div class="phase-legend" id="routeModalLegend"></div>
+    <div class="telemetry-grid" id="routeModalStats" style="margin-top:12px;"></div>
+
+    <div id="routeModalDetailed" class="hidden">
+      <h4 class="modal-subhead">Profil du vol</h4>
+      <div id="routeModalProfile"></div>
+
+      <h4 class="modal-subhead">Phases détaillées</h4>
+      <div style="overflow-x:auto;">
+        <table class="phase-table">
+          <thead><tr><th></th><th>Phase</th><th>Durée</th><th>Distance</th><th>Altitude</th><th>Vitesse (moy / max)</th></tr></thead>
+          <tbody id="routeModalPhaseRows"></tbody>
+        </table>
+      </div>
+
+      <h4 class="modal-subhead">Décollage et atterrissage</h4>
+      <div id="routeModalTouchdown"></div>
+    </div>
+
+    <div id="routeCabin" class="hidden">
+      <h4 class="modal-subhead">À bord</h4>
+      <div class="route-cabin" id="routeCabinBody"></div>
+    </div>
+
+    <div id="approach3dSection" class="hidden">
+      <h4 class="modal-subhead">Rejeu 3D <span class="new-pill">2.2</span></h4>
+      <div class="approach3d-shell">
+        <div id="approach3d"></div>
+        <div class="approach3d-hud" id="approach3dHud"></div>
+        <canvas class="ap3d-pfd" id="ap3dPfd" width="300" height="230" title="PFD reconstitué depuis l'enregistrement du vol"></canvas>
+        <div class="approach3d-controls">
+          <select id="ap3dMode" onchange="FBv15.approachSetMode(this.value)" title="Rejouer l'approche finale ou le décollage">
+            <option value="arr">Approche</option>
+            <option value="dep">Décollage</option>
+          </select>
+          <button class="btn small" id="ap3dPlay" onclick="FBv15.approachPlayToggle()">▶ Rejouer</button>
+          <input type="range" id="ap3dScrub" min="0" max="1000" value="1000">
+          <select id="ap3dView" onchange="FBv15.approachSetView(this.value)">
+            <option value="chase">Vue de 3/4</option>
+            <option value="side">Vue de profil</option>
+            <option value="top">Vue de dessus</option>
+            <option value="pilot">Depuis l'avion</option>
+          </select>
+          <label class="ap3d-ex"><input type="checkbox" id="ap3dExag" checked onchange="FBv15.approachSetExag(this.checked)"> Relief ×3</label>
+          <label class="ap3d-ex" title="Écran de pilotage (PFD) reconstitué : horizon, vitesse, hauteur, vario, cap, écarts ILS"><input type="checkbox" id="ap3dPfdOn" checked onchange="FBv15.approachTogglePfd(this.checked)"> PFD</label>
+        </div>
+      </div>
+      <div class="hint" id="approach3dHint"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= OFP SIMBRIEF ================= -->
+<div class="modal-overlay hidden" id="ofpModalOverlay" onclick="if(event.target===this) closeOfp()">
+  <div class="modal modal-wide ofp-modal">
+    <div class="modal-head">
+      <h3 id="ofpTitle">OFP — plan de vol actif</h3>
+      <button class="btn small" onclick="closeOfp()">Fermer</button>
+    </div>
+    <div class="ofp-meta" id="ofpMeta"></div>
+    <div class="status-msg" id="ofpStatus"></div>
+    <div class="btn-row ofp-actions">
+      <button class="btn small" onclick="openOfp(true)">↻ Actualiser depuis SimBrief</button>
+      <button class="btn small" id="ofpPdfBtn" onclick="openOfpPdf()">Ouvrir le PDF</button>
+      <button class="btn small" onclick="copyOfpText()">Copier le texte</button>
+    </div>
+    <iframe class="ofp-frame" id="ofpFrame" sandbox="" title="OFP SimBrief"></iframe>
+  </div>
+</div>
+
+<!-- ================= QUOI DE NEUF (changelog) ================= -->
+<div class="modal-overlay hidden" id="changelogModalOverlay" onclick="if(event.target===this) closeChangelog()">
+  <div class="modal changelog-modal">
+    <div class="update-badge" id="changelogBadge">Quoi de neuf</div>
+    <h3 class="update-title" id="changelogTitle">Nouveautés de FlightBrief</h3>
+    <div class="changelog-body" id="changelogBody"></div>
+    <div class="btn-row" style="margin-top:16px;">
+      <button class="btn primary block" onclick="closeChangelog()">C'est parti !</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MISE À JOUR DISPONIBLE ================= -->
+<div class="modal-overlay hidden" id="updateModalOverlay" onclick="if(event.target===this) closeUpdateModal(false)">
+  <div class="modal update-modal">
+    <div class="update-badge">Mise à jour disponible</div>
+    <h3 class="update-title">FlightBrief <span id="updateLatest"></span> est sorti 🎉</h3>
+    <p class="hint" id="updateSub"></p>
+    <pre class="update-notes hidden" id="updateNotes"></pre>
+    <div class="update-progress hidden" id="updateProgress">
+      <div class="progress-track"><div class="progress-fill" id="updateProgressFill" style="width:0%"></div></div>
+      <div class="hint" id="updateProgressText">Téléchargement…</div>
+    </div>
+    <div class="btn-row" style="margin-top:14px;">
+      <button class="btn primary block" id="updateNowBtn" onclick="FBv15.startOneClickUpdate()">Mettre à jour maintenant</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn block small" onclick="openUpdatePage()">Télécharger depuis la page officielle</button>
+    </div>
+    <div class="btn-row update-secondary">
+      <button class="btn small" onclick="closeUpdateModal(false)">Plus tard</button>
+      <button class="btn small" onclick="closeUpdateModal(true)">Ignorer cette version</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODALE D'ACCUEIL (premier lancement) ================= -->
+<div class="modal-overlay hidden" id="onboardingModalOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Bienvenue dans FlightBrief 👋</h3>
+    </div>
+    <p class="hint" style="margin-bottom:14px;">Quelques infos pour personnaliser ton expérience — tout est facultatif et modifiable plus tard depuis l'onglet Profil.</p>
+    <div class="field" data-no-i18n><label>🌐 Langue · Language · Idioma</label><select class="fb-lang"></select></div>
+    <div class="field"><label>Prénom</label><input type="text" id="obFirstName" placeholder="ex : Alex"></div>
+    <div class="field">
+      <label>Réseau préféré</label>
+      <select id="obNetwork">
+        <option value="">Non renseigné</option>
+        <option value="VATSIM">VATSIM</option>
+        <option value="IVAO">IVAO</option>
+        <option value="PilotEdge">PilotEdge</option>
+        <option value="POSCON">POSCON</option>
+        <option value="Offline">Hors ligne</option>
+      </select>
+    </div>
+    <div class="row2">
+      <div class="field"><label>VID VATSIM</label><input type="text" id="obVatsimId" placeholder="ex : 1234567"></div>
+      <div class="field"><label>VID IVAO</label><input type="text" id="obIvaoId" placeholder="ex : 123456"></div>
+    </div>
+    <div class="switch-row desktop-only"><span>Je fais des lives (Twitch, OBS)</span><label class="switch"><input type="checkbox" id="obTwitchFeatures"><span class="slider"></span></label></div>
+    <p class="hint desktop-only">Affiche les onglets Outil Live, Twitch et À bord (overlays, bot du chat, passagers). Désactivé, FlightBrief reste un pur outil de vol ; tu peux changer d'avis à tout moment dans le Profil.</p>
+    <div class="field stream-only"><label>Pseudo Twitch</label><input type="text" id="obTwitchHandle" placeholder="ex : tonpseudo"></div>
+    <div class="field"><label>Aéroport de base (OACI)</label><input type="text" id="obHomeBase" placeholder="ex : LFPG" maxlength="4"></div>
+    <div class="btn-row" style="margin-top:14px;">
+      <button class="btn primary block" onclick="completeOnboarding(true)">Commencer &amp; visiter l'appli</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn block online-only" onclick="FBOnline.importData()">J'ai déjà FlightBrief : importer mes données</button>
+      <button class="btn block" onclick="completeOnboarding(false)">Plus tard</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= v1.6 — VISIONNEUSE DES CAPTURES ================= -->
+<div class="lightbox hidden" id="lightbox">
+  <img id="lightboxImg" alt="">
+  <button class="lb-nav prev" onclick="FBv15.lightboxStep(-1)">‹</button>
+  <button class="lb-nav next" onclick="FBv15.lightboxStep(1)">›</button>
+  <div class="lb-bar"><span id="lightboxCap"></span><span class="lb-actions"><button class="btn small primary" onclick="FBv15.lightboxEdit()">🎨 Retoucher</button><button class="btn small" onclick="FBv15.lightboxDiscord(this)">Publier sur Discord</button><button class="btn small desktop-only" onclick="FBv15.lightboxOpenFile()">Ouvrir</button><button class="btn small danger" onclick="FBv15.lightboxDelete()">Supprimer</button><button class="btn small" onclick="FBv15.lightboxClose()">✕</button></span></div>
+</div>
+
+<!-- ================= v2.3 — RETOUCHE D'UNE CAPTURE ================= -->
+<div class="photo-editor hidden" id="photoEditor" role="dialog" aria-modal="true" aria-label="Retouche">
+  <div class="pe-stage"><div class="pe-frame"><canvas id="peCanvas"></canvas>
+    <div class="pe-crop hidden" id="peCrop"><i data-c="tl"></i><i data-c="tr"></i><i data-c="bl"></i><i data-c="br"></i></div></div></div>
+  <div class="pe-side">
+    <div class="pe-scroll">
+      <h4>Filtres</h4>
+      <div class="pe-filters" id="peFilters"></div>
+      <h4>Cadre</h4>
+      <button class="btn small" id="peCropBtn" onclick="FBv23.editorCrop()">✂ Recadrer</button>
+      <div class="pe-ratios hidden" id="peRatios"></div>
+      <h4>Réglages</h4>
+      <div id="peSliders"></div>
+      <h4>Watermark</h4>
+      <div class="switch-row"><span>Afficher le watermark</span><label class="switch"><input type="checkbox" id="peWmOn"><span class="slider"></span></label></div>
+      <div class="sm-sub" id="peWmSub">
+        <div class="switch-row"><span>Logo</span><label class="switch"><input type="checkbox" id="peWmLogo"><span class="slider"></span></label></div>
+        <div class="switch-row"><span>Mon nom</span><label class="switch"><input type="checkbox" id="peWmName"><span class="slider"></span></label></div>
+        <div class="field"><input type="text" id="peWmText" maxlength="60" placeholder="ex : @tonpseudo" aria-label="Mon nom"></div>
+        <div class="switch-row"><span>Nom de l'appli</span><label class="switch"><input type="checkbox" id="peWmApp"><span class="slider"></span></label></div>
+        <div class="field"><label for="peWmPos">Position</label><select id="peWmPos"><option value="br">En bas à droite</option><option value="bl">En bas à gauche</option><option value="tr">En haut à droite</option><option value="tl">En haut à gauche</option></select></div>
+        <div class="field"><label for="peWmOpacity">Opacité</label><div class="range-row"><input type="range" id="peWmOpacity" min="20" max="100" step="5"><span class="val-label"></span></div></div>
+      </div>
+      <button class="btn small" onclick="FBv23.editorKeepWm()">Garder ce watermark par défaut</button>
+    </div>
+    <div class="pe-foot">
+      <button class="btn small" onclick="FBv23.editorReset()">Réinitialiser</button>
+      <button class="btn small" id="peRevert" onclick="FBv23.editorRevert()" title="Retire toutes les retouches et le watermark">Image d'origine</button>
+      <button class="btn small" onclick="FBv23.editorClose()">Annuler</button>
+      <button class="btn small primary" onclick="FBv23.editorSave()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= v1.6.1 — RÉGLAGES DES CAPTURES ================= -->
+<!-- v1.7 — Titre du stream proposé au lancement du vol -->
+<div class="modal-overlay hidden" id="cbTitleOverlay" onclick="if(event.target===this) FBCabin.closeTitle()">
+  <div class="modal cb-title-modal">
+    <div class="modal-head"><h3>📝 Titre du stream</h3><button class="btn small" onclick="FBCabin.closeTitle()">Plus tard</button></div>
+    <p class="hint" style="margin-top:0;">Propose à partir de ton briefing. Modifie-le comme tu veux : rien ne change sur Twitch tant que tu n'as pas cliqué sur « Mettre à jour ».</p>
+    <div class="field"><label>Titre <small class="hint" id="cbTitleCount"></small></label><textarea id="cbTitleText" rows="3" maxlength="140"></textarea></div>
+    <div class="field"><label>Catégorie</label><input type="text" id="cbTitleCatNow"></div>
+    <div class="status-msg" id="cbTitleMsg"></div>
+    <div class="btn-row"><button class="btn primary" id="cbTitleSend" onclick="FBCabin.sendTitle()">Mettre à jour sur Twitch</button><button class="btn" onclick="FBCabin.copyTitle()">Copier</button></div>
+  </div>
+</div>
+<!-- v1.7 — Fiche d'un viewer (passeport) -->
+<div class="modal-overlay hidden" id="cbViewerOverlay" onclick="if(event.target===this) FBCabin.closeViewer()">
+  <div class="modal cb-viewer-modal"><div id="cbViewerBody"></div></div>
+</div>
+<div class="modal-overlay hidden" id="shotsModalOverlay" onclick="if(event.target===this) FBv15.closeShotsSettings()">
+  <div class="modal shots-modal">
+    <div class="modal-head">
+      <h3>📷 Réglages des captures d'écran</h3>
+      <button class="btn small" onclick="FBv15.closeShotsSettings()">Fermer</button>
+    </div>
+    <div class="sm-section">
+      <div class="sm-title">Raccourci clavier</div>
+      <p class="hint">Il fonctionne partout, même quand le simulateur est au premier plan.</p>
+      <div class="hotkey-box" id="hotkeyBox">
+        <div class="keycaps" id="hotkeyCaps"></div>
+        <div class="hotkey-actions">
+          <button class="btn small primary" id="hotkeyRecordBtn" onclick="FBv15.hotkeyRecord()">Modifier</button>
+          <button class="btn small" id="hotkeyResetBtn" onclick="FBv15.shotHotkeyReset()" title="Revenir à Ctrl+Alt+F12">Par défaut</button>
+          <button class="btn small" onclick="FBv15.shotHotkeyClear()">Désactiver</button>
+        </div>
+      </div>
+      <div class="status-msg" id="shotHotkeyMsg"></div>
+    </div>
+    <div class="sm-section">
+      <div class="switch-row strong"><span>Captures automatiques</span><label class="switch"><input type="checkbox" id="shotAutoAll"><span class="slider"></span></label></div>
+      <div class="sm-sub" id="shotAutoSub">
+        <div class="switch-row"><span>Au décollage <small>(15 s après)</small></span><label class="switch"><input type="checkbox" id="shotAutoTakeoff"><span class="slider"></span></label></div>
+        <div class="switch-row"><span>En croisière <small>(une fois, au début)</small></span><label class="switch"><input type="checkbox" id="shotAutoCruise"><span class="slider"></span></label></div>
+        <div class="switch-row"><span>À l'atterrissage <small>(4 s après le toucher)</small></span><label class="switch"><input type="checkbox" id="shotAutoLanding"><span class="slider"></span></label></div>
+      </div>
+    </div>
+    <div class="sm-section">
+      <div class="switch-row strong"><span>Watermark sur les nouvelles captures <i class="info-tip" tabindex="0" data-tip="Logo, ton nom et FlightBrief. L'image d'origine est gardée : tu peux retirer ou modifier le watermark dans la retouche."></i></span><label class="switch"><input type="checkbox" id="shotWmAuto"><span class="slider"></span></label></div>
+    </div>
+    <div class="sm-section">
+      <div class="field"><label>Source</label>
+        <select id="shotSource"><option value="auto">Fenêtre du simulateur (sinon écran principal)</option><option value="screen">Écran principal</option></select></div>
+    </div>
+    <div class="sm-section">
+      <div class="switch-row"><span>Son à la capture</span><label class="switch"><input type="checkbox" id="shotSound"><span class="slider"></span></label></div>
+      <div class="field"><label>Volume</label><div class="range-row"><input type="range" id="shotVolume" min="0" max="100" step="5"><span class="val-label" id="shotVolumeVal">50%</span></div></div>
+      <div class="btn-row" style="margin:0;"><button class="btn small" onclick="FBv15.shutterTest()">▶ Écouter</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= v1.6 — SUCCÈS & RANGS ================= -->
+<div class="modal-overlay hidden" id="achModalOverlay" onclick="if(event.target===this) FBv15.closeAchievements()">
+  <div class="modal modal-wide ach-modal">
+    <div class="modal-head">
+      <h3>Succès &amp; rangs FlightBrief</h3>
+      <button class="btn small" onclick="FBv15.closeAchievements()">Fermer</button>
+    </div>
+    <div class="ach-modal-head" id="achModalHead"></div>
+    <div class="ach-modal-filters" id="achModalFilters"></div>
+    <div class="ach-grid" id="achModalGrid"></div>
+  </div>
+</div>
+
+<!-- ================= v1.8 — GRATTE-PAYS / DÉFIS AÉROPORTS (modales) ================= -->
+<div class="modal-overlay hidden" id="scratchModalOverlay" onclick="if(event.target===this) FBv17.scratchClose()">
+  <div class="modal modal-wide col-modal">
+    <div class="modal-head"><h3>🗺️ Gratte-pays</h3><button class="btn small" onclick="FBv17.scratchClose()">Fermer</button></div>
+    <div class="cm-hero" id="scHero"></div>
+    <div class="cm-tools">
+      <input type="search" id="scSearch" placeholder="Chercher un pays ou un aéroport…" autocomplete="off">
+      <div class="cm-seg" id="scSort"><button data-k="n" class="on" type="button">Plus visités</button><button data-k="pct" type="button">Progression</button><button data-k="az" type="button">A → Z</button></div>
+    </div>
+    <div class="sc-list" id="scGrid"></div>
+  </div>
+</div>
+<div class="modal-overlay hidden" id="chalModalOverlay" onclick="if(event.target===this) FBv17.challengesClose()">
+  <div class="modal modal-wide col-modal">
+    <div class="modal-head"><h3>🏔️ Défis aéroports</h3><button class="btn small" onclick="FBv17.challengesClose()">Fermer</button></div>
+    <p class="hint" style="margin:-4px 0 12px;">Les terrains les plus redoutés des simmers. Pose-toi dessus pour débloquer le badge ; ton meilleur toucher y est gardé.</p>
+    <div class="cm-hero" id="chHero"></div>
+    <div class="cm-tools">
+      <div class="cm-seg" id="chStatus"><button data-k="all" class="on" type="button">Tous</button><button data-k="todo" type="button">À relever</button><button data-k="done" type="button">Relevés</button></div>
+      <div class="cm-seg" id="chLevel"><button data-k="0" class="on" type="button">Tous niveaux</button><button data-k="3" type="button">Extrême</button><button data-k="2" type="button">Difficile</button><button data-k="1" type="button">Technique</button></div>
+    </div>
+    <div class="ch-list" id="chGrid"></div>
+  </div>
+</div>
+
+<!-- ================= v1.5 — CARTE D'ATTERRISSAGE + SUCCÈS (dans l'appli) ================= -->
+<div class="fx-stack" id="fxStack"></div>
+
+<!-- ================= VISITE GUIDÉE ================= -->
+<div class="tour-spotlight hidden" id="tourSpotlight"></div>
+<div class="tour-tooltip hidden" id="tourTooltip">
+  <div class="tour-step-label" id="tourStepLabel">Étape 1/7</div>
+  <h4 id="tourTitle">Bienvenue</h4>
+  <p id="tourText"></p>
+  <div class="tour-choice hidden" id="tourChoice" onclick="const b = event.target.closest('button[data-sim]'); if(b) tourChooseSim(b.dataset.sim);"></div>
+  <div class="tour-actions">
+    <button class="btn small" onclick="tourSkip()">Passer</button>
+    <div class="tour-actions-right">
+      <button class="btn small" id="tourPrevBtn" onclick="tourPrev()">Précédent</button>
+      <button class="btn primary small" id="tourNextBtn" onclick="tourNext()">Suivant</button>
+    </div>
+  </div>
+</div>
+
+<script src="vendor/leaflet/leaflet.js?v=2.5.0"></script>
+<script src="vendor/three/three.min.js?v=2.5.0"></script>
+<script src="vendor/three/OrbitControls.js?v=2.5.0"></script>
+<script src="vendor/qrcode.js?v=2.5.0"></script>
+<script src="fb-shared.js?v=2.5.0"></script>
+<script src="changelog.js?v=2.5.0"></script>
+<script src="bug-ui.js?v=2.5.0"></script>
+<script src="app.js?v=2.5.0"></script>
+<script src="v15.js?v=2.5.0"></script>
+<script src="cabin-ui.js?v=2.5.0"></script>
+<script src="logimport.js?v=2.5.0"></script>
+<script src="copilot.js?v=2.5.0"></script>
+<script src="v17.js?v=2.5.0"></script>
+<script src="v18.js?v=2.5.0"></script>
+<script src="v21.js?v=2.5.0"></script>
+<script src="photo.js?v=2.5.0"></script>
+<script src="v23.js?v=2.5.0"></script>
+<script>
+// v1.7 — choix de la langue (Profil et accueil) : enregistré par l'appli, puis rechargement de l'interface.
+document.querySelectorAll('select.fb-lang').forEach(sel => {
+  sel.innerHTML = Object.entries(FBI18N.LANGS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+  sel.value = FBI18N.lang;
+  sel.addEventListener('change', async () => { if (window.api && window.api.setLang) await window.api.setLang(sel.value); location.reload(); });
+});
+</script>
+</body>
+</html>

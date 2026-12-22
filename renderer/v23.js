@@ -39,7 +39,9 @@ FBv23.onShot = async shot => {
       const r = await window.shots.saveEdit(shot.name, toData(FBPhoto.render(await loadImg(o.dataUrl), edit, { logo: await assets() }), shot.name), edit);
       if(r.ok) shot = { ...shot, url: r.url };
     }
-    if(discordCfg().autoShots) FBv23.shareShot(shot.name, true);
+    // Simulateur introuvable : la capture montre tout l'écran, elle ne part jamais toute seule.
+    if(discordCfg().autoShots && shot.from === 'window') FBv23.shareShot(shot.name, true);
+    else if(discordCfg().autoShots) notice({ kind: 'info', title: 'Capture non publiée', text: "Elle montre tout ton écran, pas seulement le simulateur. Vérifie-la avant de l'envoyer sur Discord.", ms: 9000, actions: [{ label: 'Publier sur Discord', fn: () => FBv23.shareShot(shot.name) }] });
   }catch(e){ console.warn('[v2.3] watermark', e); }
   return shot;
 };

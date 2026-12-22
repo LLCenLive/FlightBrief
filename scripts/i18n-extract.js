@@ -15,7 +15,7 @@ const FILES = [
   'main.js', 'twitch.js', 'cabin.js', 'tracker.js', 'atc.js', 'shots.js', 'backups.js', 'public-logbook.js', 'predictions.js', 'checklists.js', 'suggest.js', 'mobile-tls.js', 'commands.js', 'dutyfree.js', 'github-pages.js', 'bugreport.js',
   // v2.5 — messages visibles de la connexion X-Plane, des events et de l'import VATSIM / IVAO
   'xplane.js', 'events.js', 'netimport.js',
-  'stands.js', 'discord.js', 'renderer/online.js'
+  'stands.js', 'discord.js', 'flydata.js', 'web/online.js'
 ];
 const ATTRS = ['title', 'placeholder', 'aria-label', 'alt', 'data-label', 'data-tip', 'label', 'content'];
 const STOP = new Set(('le la les de du des un une et ou pour sur à au aux en pas ne est sont dans par avec ton ta tes ce cette ces '

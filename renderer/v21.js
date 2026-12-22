@@ -144,7 +144,7 @@ FBv21.exportLogbook = async function(){
     if(!r || !r.ok) throw new Error((r && r.error) || 'écriture impossible');
     const name = r.file.split(/[\\/]/).pop();
     notice({ kind: 'ok', title: `Logbook exporté · ${flights.length} vol${flights.length > 1 ? 's' : ''}`, text: name, ms: 9000,
-      actions: [{ label: 'Afficher le fichier', primary: true, fn: () => window.logbookIO.reveal(r.file) }, { label: 'Dossier des exports', fn: () => window.logbookIO.openExports() }] });
+      actions: window.FB_ONLINE ? [] : [{ label: 'Afficher le fichier', primary: true, fn: () => window.logbookIO.reveal(r.file) }, { label: 'Dossier des exports', fn: () => window.logbookIO.openExports() }] });
   } catch(e){
     notice({ kind: 'err', title: 'Export impossible', text: e.message || String(e), ms: 6000 });
   } finally { if(btn){ btn.disabled = false; btn.classList.remove('is-busy'); } }

@@ -65,6 +65,7 @@
       "public-logbook.js",
       "predictions.js",
       "suggest.js",
+      "flydata.js",
       "zip.js",
       "stands.js",
       "discord.js",

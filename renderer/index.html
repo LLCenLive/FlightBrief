@@ -15,7 +15,7 @@
 <body>
 
 <!-- ================= TITLEBAR CUSTOM ================= -->
-<div class="titlebar" id="titlebar">
+<div class="titlebar desktop-only" id="titlebar">
   <div class="titlebar-drag">
     <img src="../build/icon.png" alt="" class="titlebar-icon">
     <span class="titlebar-title">FlightBrief</span>
@@ -116,8 +116,8 @@
         </div>
         <div class="hint" id="briefingSaveHint" style="display:none;">Vol en cours de suivi via le simulateur : une fois atterri, envoie le PIREP directement depuis le rapport de vol tracké ci-dessous (un seul envoi, trajet inclus).</div>
 
-        <h2>Suivi du vol (MSFS / X-Plane)</h2>
-        <div class="field">
+        <h2 class="desktop-only">Suivi du vol (MSFS / X-Plane)</h2>
+        <div class="field desktop-only">
           <div class="tracking-connect-row">
             <div class="tracking-status">
               <span class="status-dot" id="trkStatusDot"></span>
@@ -140,7 +140,7 @@
       </div>
 
       <div class="card-col">
-        <div class="eyebrow" style="margin-bottom:8px;" id="liveTrackHint">Connecte-toi au simulateur ci-contre pour afficher la carte et la télémétrie en direct.</div>
+        <div class="eyebrow desktop-only" style="margin-bottom:8px;" id="liveTrackHint">Connecte-toi au simulateur ci-contre pour afficher la carte et la télémétrie en direct.</div>
         <div class="card-panel" style="padding:0;">
           <div class="map-shell">
             <div id="trackMap"></div>
@@ -156,7 +156,7 @@
             <span class="hud-corner bl"></span><span class="hud-corner br"></span>
           </div>
         </div>
-        <div class="card-panel">
+        <div class="card-panel desktop-only">
           <h3>Télémétrie</h3>
           <div class="telemetry-grid">
             <div class="tstat"><div class="cap">Phase</div><div class="val" id="trkPhase">—</div></div>
@@ -174,7 +174,7 @@
         </div>
 
 
-        <div class="card-panel" id="copilotPanel">
+        <div class="card-panel desktop-only" id="copilotPanel">
           <div class="cp-head"><h3>🎙️ Copilote vocal</h3><label class="switch"><input type="checkbox" id="cpEnabled"><span class="slider"></span></label></div>
           <p class="hint">Un copilote qui parle : il annonce les étapes du vol, surveille ce que tu pourrais oublier et lance les annonces radiosonde en finale. Voix de Windows, rien ne passe par Internet.</p>
           <div class="cp-groups" id="cpGroups"></div>
@@ -276,7 +276,7 @@
         <p>Historique de tous tes vols, réseau par réseau, avec le lien vers ta progression de carrière.</p>
       </div>
       <div class="head-actions lb-head-actions">
-        <button class="btn small" onclick="FBv21.netImportOpen()" title="Récupérer tes vols VATSIM (CID) ou IVAO (VID)">🌐 Importer VATSIM / IVAO</button>
+        <button class="btn small desktop-only" onclick="FBv21.netImportOpen()" title="Récupérer tes vols VATSIM (CID) ou IVAO (VID)">🌐 Importer VATSIM / IVAO</button>
         <button class="btn small" onclick="FBv17.importOpen()" title="Importer un fichier CSV (Little Navmap, Volanta, tableur, export FlightBrief…)">📥 Importer un CSV</button>
         <button class="btn small" id="lbExportBtn" onclick="FBv21.exportLogbook()" title="Enregistre tout le logbook en CSV dans le dossier « exports » de FlightBrief (ré-importable)">📤 Exporter en CSV</button>
       </div>
@@ -430,7 +430,7 @@
         <p>Toutes tes images : captures prises dans FlightBrief et images ajoutées. Clique sur une image pour la retoucher ou la publier.</p>
       </div>
       <div class="head-actions">
-        <button class="btn" id="screensFolder" onclick="window.shots.openFolder()">Ouvrir le dossier</button>
+        <button class="btn desktop-only" id="screensFolder" onclick="window.shots.openFolder()">Ouvrir le dossier</button>
         <button class="btn primary" onclick="FBv15.galleryImport()">＋ Ajouter des images</button>
       </div>
     </div>
@@ -992,7 +992,7 @@
     </div>
 
     <!-- v2.3 — trouver un parking -->
-    <div class="card-panel" id="pkCard">
+    <div class="card-panel desktop-only" id="pkCard">
       <h3>🅿️ Trouver un parking <i class="info-tip" tabindex="0" data-tip="Un poste à la taille de ton avion, en priorité parmi ceux que la compagnie utilise dans la réalité. Données de la communauté X-Plane : dans MSFS, le nom ou la disposition peut différer selon la scène."></i></h3>
       <form id="pkForm">
         <div class="row3">
@@ -1192,9 +1192,9 @@
       <h1>Admin</h1>
     </div>
     <div class="admin-nav" role="tablist">
-      <button data-admin="card" class="active" onclick="adminShow('card')">🎨 Carte de briefing</button>
+      <button data-admin="card" class="active desktop-only" onclick="adminShow('card')">🎨 Carte de briefing</button>
       <button data-admin="app" onclick="adminShow('app')">⚙️ Application</button>
-      <button data-admin="mobile" onclick="adminShow('mobile')">📱 Mobile</button>
+      <button data-admin="mobile" class="desktop-only" onclick="adminShow('mobile')">📱 Mobile</button>
       <button data-admin="data" onclick="adminShow('data')">💾 Données</button>
     </div>
 
@@ -1308,7 +1308,7 @@
         <div class="btn-row"><button class="btn small" onclick="FBv18.testNotice()">▶ Voir un exemple</button></div>
       </div>
 
-      <div class="card-panel" id="simPanel">
+      <div class="card-panel desktop-only" id="simPanel">
         <h3>🛩️ Simulateur <i class="info-tip" tabindex="0" data-tip="Automatique : FlightBrief se connecte au simulateur qui répond (MSFS 2020/2024 via SimConnect, ou X-Plane 11/12). Rien à installer dans X-Plane : FlightBrief lit ses données en réseau (UDP, port 49000 par défaut)."></i></h3>
         <div class="field"><label>Simulateur utilisé</label>
           <select id="simSource"><option value="auto">Automatique (MSFS ou X-Plane)</option><option value="msfs">Microsoft Flight Simulator 2020 / 2024</option><option value="xplane">X-Plane 11 / 12</option></select></div>
@@ -1318,7 +1318,7 @@
         </div>
       </div>
 
-      <div class="card-panel" id="watchPanel">
+      <div class="card-panel desktop-only" id="watchPanel">
         <h3>🔔 Rappel « tracker non lancé » <i class="info-tip" tabindex="0" data-tip="Si l'avion roule ou vole alors que le suivi n'est pas lancé : son et notification Windows après 5 min, puis toutes les minutes."></i></h3>
         <div class="switch-row"><span>Activer le rappel</span><label class="switch"><input type="checkbox" id="watchEnabled"><span class="slider"></span></label></div>
         <div class="switch-row"><span>Lancer le tracker automatiquement à la place</span><label class="switch"><input type="checkbox" id="watchAutoStart"><span class="slider"></span></label></div>
@@ -1326,7 +1326,7 @@
         <div class="btn-row"><button class="btn small" onclick="FBv15.watchTestSound()">▶ Écouter l'alerte</button></div>
       </div>
 
-      <div class="card-panel" id="shotsPanel">
+      <div class="card-panel desktop-only" id="shotsPanel">
         <h3>📷 Captures d'écran des vols <i class="info-tip" tabindex="0" data-tip="Les captures prises pendant un vol suivi sont rattachées automatiquement à son PIREP (onglet Screens)."></i></h3>
         <div class="shots-summary" id="shotsSummary"></div>
         <div class="btn-row"><button class="btn small primary" onclick="FBv15.openShotsSettings()">Réglages des captures</button><span class="hint" id="shotStats" style="align-self:center;"></span></div>
@@ -1337,13 +1337,13 @@
         <div class="field"><label for="dcWebhook">Webhook du salon</label><div class="simbrief-row"><input type="password" id="dcWebhook" autocomplete="off" placeholder="https://discord.com/api/webhooks/…"><button class="btn small primary" onclick="FBv23.discordSave()">Enregistrer</button></div></div>
         <div class="status-msg" id="dcState"></div>
         <div id="dcConnected" class="hidden">
-          <div class="switch-row"><span>Publier chaque carte d'atterrissage automatiquement</span><label class="switch"><input type="checkbox" id="dcAutoLanding"><span class="slider"></span></label></div>
-          <div class="switch-row"><span>Publier chaque capture automatiquement</span><label class="switch"><input type="checkbox" id="dcAutoShots"><span class="slider"></span></label></div>
+          <div class="switch-row desktop-only"><span>Publier chaque carte d'atterrissage automatiquement</span><label class="switch"><input type="checkbox" id="dcAutoLanding"><span class="slider"></span></label></div>
+          <div class="switch-row desktop-only"><span>Publier chaque capture automatiquement</span><label class="switch"><input type="checkbox" id="dcAutoShots"><span class="slider"></span></label></div>
           <div class="btn-row"><button class="btn small" onclick="FBv23.discordTest()">Envoyer un message test</button><button class="btn small danger" onclick="FBv23.discordSave(true)">Déconnecter</button></div>
         </div>
       </div>
 
-      <div class="card-panel" id="webPanel">
+      <div class="card-panel desktop-only" id="webPanel">
         <h3>🌐 Version en ligne</h3>
         <p class="hint">FlightBrief dans ton navigateur, sans rien installer : briefing, logbook, carrière, hangar, screens et outils. Le suivi du vol reste réservé à l'appli. Les données ne sont pas partagées : pour retrouver ton logbook en ligne, importe une sauvegarde de l'appli.</p>
         <div class="btn-row"><button class="btn small primary" onclick="window.api.openExternal('https://llcenlive.github.io/FlightBrief/app/')">Ouvrir la version en ligne</button><button class="btn small" onclick="window.backups.openFolder()">Dossier des sauvegardes</button></div>
@@ -1390,12 +1390,18 @@
 
     <div class="admin-sec hidden" data-admin="data">
     <div class="admin-grid">
-      <div class="card-panel">
+      <div class="card-panel online-only">
+        <h3>💾 Mes données</h3>
+        <p class="hint">Ton logbook, tes réglages, tes images et ton webhook Discord restent dans ce navigateur : rien n'est envoyé à FlightBrief. Effacer les données du navigateur les supprime, pense à exporter une copie.</p>
+        <p class="hint">Pour reprendre ton logbook de l'appli : Admin → Données → « Ouvrir le dossier » des sauvegardes, puis importe ici le fichier flightbrief-data-….json le plus récent. Les images ne sont pas dans ce fichier.</p>
+        <div class="btn-row"><button class="btn small primary" onclick="FBOnline.importData()">Importer une sauvegarde</button><button class="btn small" onclick="FBOnline.exportData()">Exporter mes données</button></div>
+      </div>
+      <div class="card-panel desktop-only">
         <h3>Fichier de données <i class="info-tip" tabindex="0" data-tip="Logbook, carrières et thème sont enregistrés automatiquement dans ce fichier, sur cet ordinateur."></i></h3>
         <div class="field"><input type="text" id="dataPathDisplay" readonly style="font-size:11px;"></div>
       </div>
 
-      <div class="card-panel" id="backupsPanel">
+      <div class="card-panel desktop-only" id="backupsPanel">
         <h3>🛟 Sauvegardes automatiques <i class="info-tip" tabindex="0" data-tip="Une copie par jour d'utilisation, les 7 dernières sont gardées. Si le fichier principal devient illisible, l'appli repart de la plus récente."></i></h3>
         <div class="backup-list" id="backupList"></div>
         <div class="btn-row">
@@ -1410,7 +1416,7 @@
         <p class="hint" style="margin-bottom:10px;">FlightBrief <b id="aboutVersion" style="font-family:var(--font-mono);">—</b></p>
         <div class="btn-row">
           <button class="btn block" onclick="openChangelog()">📝 Voir les nouveautés</button>
-          <button class="btn block" onclick="checkForAppUpdate(true)">Vérifier les mises à jour</button>
+          <button class="btn block desktop-only" onclick="checkForAppUpdate(true)">Vérifier les mises à jour</button>
         </div>
         <div class="status-msg" id="aboutUpdateStatus"></div>
       </div>
@@ -1445,7 +1451,7 @@
           <div class="field"><label>CID VATSIM <i class="info-tip" tabindex="0" data-tip="Ton numéro de membre VATSIM : sert à importer tes vols VATSIM dans le logbook."></i></label><input type="text" id="pfVatsimId" placeholder="ex : 1234567" inputmode="numeric"></div>
           <div class="field"><label>VID IVAO <i class="info-tip" tabindex="0" data-tip="Ton numéro de membre IVAO : sert à importer tes vols IVAO dans le logbook."></i></label><input type="text" id="pfIvaoId" placeholder="ex : 123456" inputmode="numeric"></div>
         </div>
-        <div class="switch-row"><span>Je fais des lives (Twitch, OBS) <i class="info-tip" tabindex="0" data-tip="Affiche les onglets Outil Live, Twitch et À bord (overlays, bot du chat, passagers). Désactivé, FlightBrief reste un pur outil de vol ; tu peux changer d'avis à tout moment dans le Profil."></i></span><label class="switch"><input type="checkbox" id="pfTwitchFeatures"><span class="slider"></span></label></div>
+        <div class="switch-row desktop-only"><span>Je fais des lives (Twitch, OBS) <i class="info-tip" tabindex="0" data-tip="Affiche les onglets Outil Live, Twitch et À bord (overlays, bot du chat, passagers). Désactivé, FlightBrief reste un pur outil de vol ; tu peux changer d'avis à tout moment dans le Profil."></i></span><label class="switch"><input type="checkbox" id="pfTwitchFeatures"><span class="slider"></span></label></div>
         <div class="field stream-only"><label>Pseudo Twitch</label><input type="text" id="pfTwitchHandle" placeholder="ex : tonpseudo"></div>
         <div class="field"><label>Aéroport de base (OACI) <i class="info-tip" tabindex="0" data-tip="Point de départ des suggestions « Où voler aujourd'hui » et de tes statistiques."></i></label><input type="text" id="pfHomeBase" placeholder="ex : LFPG" maxlength="4"></div>
         <div class="btn-row">
@@ -1456,6 +1462,7 @@
         <h2>Réglages</h2>
         <div class="btn-row"><button class="btn block" onclick="openLandingThresholds()">⚙ Seuils de toucher par catégorie</button></div>
 
+        <div class="desktop-only">
         <h2>🎛️ Stream Deck <i class="info-tip" tabindex="0" data-tip="Pilote FlightBrief depuis ton Stream Deck : tracker, capture, copilote vocal, infos de vol sur les touches, molettes du Stream Deck + pour les volumes. Le plugin s'installe d'un clic, déjà appairé avec ce PC."></i></h2>
         <div class="btn-row"><button class="btn block" onclick="FBv17.deckInstall()">Installer le plugin Stream Deck</button></div>
         <div class="status-msg" id="deckStatus"></div>
@@ -1464,6 +1471,7 @@
         <h2>🛫 EFB de MSFS 2024 <i class="info-tip" tabindex="0" data-tip="Ajoute FlightBrief à la tablette (EFB) de tous les avions de MSFS 2024, avec les mêmes rubriques que l'appli : Briefing (vol, météo, ATC, amis, OFP), Logbook, Carrière et Live (bot, paris, passagers, classement, chat). FlightBrief doit tourner sur ce PC pendant le vol. Relance le simulateur après l'installation."></i></h2>
         <div class="btn-row"><button class="btn block" onclick="FBv17.efbInstall()">Installer l'appli EFB</button></div>
         <div class="status-msg" id="efbPkgStatus"></div>
+        </div>
 
         <h2>Visite guidée</h2>
         <div class="btn-row"><button class="btn block" onclick="startTour()">Revoir la visite guidée</button></div>
@@ -1894,14 +1902,15 @@
       <div class="field"><label>VID VATSIM</label><input type="text" id="obVatsimId" placeholder="ex : 1234567"></div>
       <div class="field"><label>VID IVAO</label><input type="text" id="obIvaoId" placeholder="ex : 123456"></div>
     </div>
-    <div class="switch-row"><span>Je fais des lives (Twitch, OBS)</span><label class="switch"><input type="checkbox" id="obTwitchFeatures"><span class="slider"></span></label></div>
-    <p class="hint">Affiche les onglets Outil Live, Twitch et À bord (overlays, bot du chat, passagers). Désactivé, FlightBrief reste un pur outil de vol ; tu peux changer d'avis à tout moment dans le Profil.</p>
+    <div class="switch-row desktop-only"><span>Je fais des lives (Twitch, OBS)</span><label class="switch"><input type="checkbox" id="obTwitchFeatures"><span class="slider"></span></label></div>
+    <p class="hint desktop-only">Affiche les onglets Outil Live, Twitch et À bord (overlays, bot du chat, passagers). Désactivé, FlightBrief reste un pur outil de vol ; tu peux changer d'avis à tout moment dans le Profil.</p>
     <div class="field stream-only"><label>Pseudo Twitch</label><input type="text" id="obTwitchHandle" placeholder="ex : tonpseudo"></div>
     <div class="field"><label>Aéroport de base (OACI)</label><input type="text" id="obHomeBase" placeholder="ex : LFPG" maxlength="4"></div>
     <div class="btn-row" style="margin-top:14px;">
       <button class="btn primary block" onclick="completeOnboarding(true)">Commencer &amp; visiter l'appli</button>
     </div>
     <div class="btn-row">
+      <button class="btn block online-only" onclick="FBOnline.importData()">J'ai déjà FlightBrief : importer mes données</button>
       <button class="btn block" onclick="completeOnboarding(false)">Plus tard</button>
     </div>
   </div>
@@ -1912,7 +1921,7 @@
   <img id="lightboxImg" alt="">
   <button class="lb-nav prev" onclick="FBv15.lightboxStep(-1)">‹</button>
   <button class="lb-nav next" onclick="FBv15.lightboxStep(1)">›</button>
-  <div class="lb-bar"><span id="lightboxCap"></span><span class="lb-actions"><button class="btn small primary" onclick="FBv15.lightboxEdit()">🎨 Retoucher</button><button class="btn small" onclick="FBv15.lightboxDiscord(this)">Publier sur Discord</button><button class="btn small" onclick="FBv15.lightboxOpenFile()">Ouvrir</button><button class="btn small danger" onclick="FBv15.lightboxDelete()">Supprimer</button><button class="btn small" onclick="FBv15.lightboxClose()">✕</button></span></div>
+  <div class="lb-bar"><span id="lightboxCap"></span><span class="lb-actions"><button class="btn small primary" onclick="FBv15.lightboxEdit()">🎨 Retoucher</button><button class="btn small" onclick="FBv15.lightboxDiscord(this)">Publier sur Discord</button><button class="btn small desktop-only" onclick="FBv15.lightboxOpenFile()">Ouvrir</button><button class="btn small danger" onclick="FBv15.lightboxDelete()">Supprimer</button><button class="btn small" onclick="FBv15.lightboxClose()">✕</button></span></div>
 </div>
 
 <!-- ================= v2.3 — RETOUCHE D'UNE CAPTURE ================= -->
