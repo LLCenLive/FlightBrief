@@ -30,4 +30,21 @@ function zip(files) {
   return Buffer.concat([...locals, cd, end]);
 }
 
-module.exports = { zip, crc32 };
+// Extrait le premier fichier dont le nom convient (null si absent). Lit le répertoire central.
+function unzip(buf, match) {
+  let e = buf.length - 22;
+  while (e >= 0 && buf.readUInt32LE(e) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('archive ZIP illisible');
+  let p = buf.readUInt32LE(e + 16);
+  for (let n = buf.readUInt16LE(e + 10); n > 0; n--) {
+    const method = buf.readUInt16LE(p + 10), size = buf.readUInt32LE(p + 20), nl = buf.readUInt16LE(p + 28), at = buf.readUInt32LE(p + 42);
+    if (match(buf.toString('utf-8', p + 46, p + 46 + nl))) {
+      const start = at + 30 + buf.readUInt16LE(at + 26) + buf.readUInt16LE(at + 28), data = buf.subarray(start, start + size);
+      return method === 0 ? data : zlib.inflateRawSync(data, { maxOutputLength: 100e6 });
+    }
+    p += 46 + nl + buf.readUInt16LE(p + 30) + buf.readUInt16LE(p + 32);
+  }
+  return null;
+}
+
+module.exports = { zip, unzip, crc32 };

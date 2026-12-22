@@ -2760,4 +2760,106 @@ PFD : le vario fonctionne comme sur un vrai PFD (aiguille partant de la droite, 
 Logbook : récap décollage / atterrissage rangé en cartes lisibles (Atterrissage, Vent, Décollage, Virages).	Logbook: takeoff / landing summary laid out in clear cards (Landing, Wind, Takeoff, Turns).	Logbook: resumen de despegue / aterrizaje ordenado en tarjetas legibles (Aterrizaje, Viento, Despegue, Virajes).
 Admin rangé en 4 onglets : Carte de briefing, Application, Mobile, Données.	Admin organised into 4 tabs: Briefing card, App, Mobile, Data.	Admin ordenado en 4 pestañas: Tarjeta de briefing, Aplicación, Móvil, Datos.
 Twitch, À bord et Outils : textes explicatifs remplacés par de petits (i) qui s'affichent au survol.	Twitch, On board and Tools: explanatory texts replaced by small (i) tooltips shown on hover.	Twitch, A bordo y Herramientas: los textos explicativos se sustituyen por pequeños (i) que aparecen al pasar el ratón.
+# v2.3
+Activer la version web	Enable the web version	Activar la versión web
+Afficher le watermark	Show the watermark	Mostrar la marca de agua
+Au contact	At the gate	En pasarela
+Au large	Remote stand	En remoto
+Aucun parking assez grand pour cet avion à {0}.	No stand large enough for this aircraft at {0}.	Ningún estacionamiento lo bastante grande para este avión en {0}.
+Aucun parking répertorié pour {0}.	No stands listed for {0}.	Ningún estacionamiento registrado para {0}.
+Aucun poste connu pour {0} à {1} : voici ceux adaptés à ton avion.	No known {0} stand at {1}: here are the ones that fit your aircraft.	Ningún puesto conocido de {0} en {1}: estos son los adecuados para tu avión.
+Aucun salon connecté.	No channel connected.	Ningún canal conectado.
+Aucune capture pour l'instant	No screenshots yet	Aún no hay capturas
+Aviation générale	General aviation	Aviación general
+Aéroport (OACI)	Airport (ICAO)	Aeropuerto (OACI)
+Base des parkings injoignable : {0}	Stand database unreachable: {0}	Base de estacionamientos inaccesible: {0}
+Cadre	Frame	Encuadre
+Capture introuvable.	Screenshot not found.	Captura no encontrada.
+Ce n'est pas une adresse de webhook Discord (https://discord.com/api/webhooks/…).	This is not a Discord webhook address (https://discord.com/api/webhooks/…).	No es una dirección de webhook de Discord (https://discord.com/api/webhooks/…).
+Ce webhook n'existe plus : crée-en un nouveau dans Discord.	This webhook no longer exists: create a new one in Discord.	Este webhook ya no existe: crea uno nuevo en Discord.
+Cinéma	Cinema	Cine
+Colle le webhook de ton salon dans Admin → Application.	Paste your channel's webhook in Admin → App.	Pega el webhook de tu canal en Admin → Aplicación.
+Compagnie (OACI, facultatif)	Airline (ICAO, optional)	Compañía (OACI, opcional)
+Configure d'abord ton webhook Discord (Admin → Application).	Set up your Discord webhook first (Admin → App).	Configura primero tu webhook de Discord (Admin → Aplicación).
+Configurer	Set up	Configurar
+Contraste	Contrast	Contraste
+Discord a répondu HTTP {0}	Discord replied HTTP {0}	Discord respondió HTTP {0}
+Discord injoignable : {0}	Discord unreachable: {0}	Discord inaccesible: {0}
+Discord n'est pas configuré	Discord is not set up	Discord no está configurado
+Enregistrement impossible	Could not save	No se pudo guardar
+Entre le code OACI de l'aéroport.	Enter the airport's ICAO code.	Introduce el código OACI del aeropuerto.
+Envoyer un message test	Send a test message	Enviar un mensaje de prueba
+Exposition	Exposure	Exposición
+Filtres	Filters	Filtros
+FlightBrief est ouvert dans ton navigateur	FlightBrief is open in your browser	FlightBrief está abierto en tu navegador
+FlightBrief est utilisé dans une autre fenêtre.	FlightBrief is being used in another window.	FlightBrief se está usando en otra ventana.
+Fret	Cargo	Carga
+Garder ce watermark par défaut	Keep this watermark as default	Usar esta marca de agua por defecto
+Haute altitude	High altitude	Gran altitud
+Heure dorée	Golden hour	Hora dorada
+Il sera appliqué aux prochaines captures.	It will be applied to your next screenshots.	Se aplicará a las próximas capturas.
+Image d'origine	Original image	Imagen original
+Image illisible.	Unreadable image.	Imagen ilegible.
+Image trop lourde pour ce salon Discord.	Image too large for this Discord channel.	Imagen demasiado pesada para este canal de Discord.
+La compagnie se note avec son code OACI à 3 lettres (AFR, BAW, DLH…).	Enter the airline as its 3-letter ICAO code (AFR, BAW, DLH…).	Indica la compañía con su código OACI de 3 letras (AFR, BAW, DLH…).
+Laisse cette fenêtre ouverte ou réduite : elle continue de suivre ton vol. Elle reprend la main toute seule quand tu fermes l'onglet.	Leave this window open or minimised: it keeps tracking your flight. It takes over again by itself when you close the tab.	Deja esta ventana abierta o minimizada: sigue registrando tu vuelo. Retoma el control sola cuando cierras la pestaña.
+Le port {0} est déjà utilisé.	Port {0} is already in use.	El puerto {0} ya está en uso.
+Lien personnel, à coller dans n'importe quel navigateur de ce PC	Personal link, paste it in any browser on this PC	Enlace personal, pégalo en cualquier navegador de este PC
+Logo, ton nom et FlightBrief. L'image d'origine est gardée : tu peux retirer ou modifier le watermark dans la retouche.	Logo, your name and FlightBrief. The original image is kept: you can remove or change the watermark in the editor.	Logo, tu nombre y FlightBrief. Se conserva la imagen original: puedes quitar o cambiar la marca de agua en el editor.
+Mon nom	My name	Mi nombre
+Noir et blanc	Black and white	Blanco y negro
+Nom de l'appli	App name	Nombre de la aplicación
+Ombres	Shadows	Sombras
+Ouvre FlightBrief dans le navigateur de ton choix, sur ce PC. L'appli doit rester lancée : c'est elle qui suit le vol et garde tes données. Une seule fenêtre est active à la fois.	Opens FlightBrief in the browser of your choice, on this PC. The app must keep running: it tracks the flight and keeps your data. Only one window is active at a time.	Abre FlightBrief en el navegador que prefieras, en este PC. La aplicación debe seguir abierta: es la que registra el vuelo y guarda tus datos. Solo hay una ventana activa a la vez.
+Ouvrir dans le navigateur	Open in the browser	Abrir en el navegador
+Publication Discord impossible	Could not post to Discord	No se pudo publicar en Discord
+Publie la carte d'atterrissage de ce vol	Posts this flight's landing card	Publica la tarjeta de aterrizaje de este vuelo
+Publie tes captures et tes cartes d'atterrissage dans un salon. Dans Discord : Modifier le salon → Intégrations → Webhooks → Nouveau webhook → Copier l'URL.	Posts your screenshots and landing cards to a channel. In Discord: Edit channel → Integrations → Webhooks → New webhook → Copy URL.	Publica tus capturas y tarjetas de aterrizaje en un canal. En Discord: Editar canal → Integraciones → Webhooks → Nuevo webhook → Copiar URL.
+Publier chaque capture automatiquement	Post every screenshot automatically	Publicar cada captura automáticamente
+Publier chaque carte d'atterrissage automatiquement	Post every landing card automatically	Publicar cada tarjeta de aterrizaje automáticamente
+Publier sur Discord	Post to Discord	Publicar en Discord
+🛬 Publier sur Discord	🛬 Post to Discord	🛬 Publicar en Discord
+Publié sur Discord	Posted to Discord	Publicado en Discord
+Recherche des parkings…	Looking for stands…	Buscando estacionamientos…
+Reprendre ici	Continue here	Continuar aquí
+Retire toutes les retouches et le watermark	Removes all edits and the watermark	Quita todos los retoques y la marca de agua
+Retouche	Edit	Edición
+Retouche impossible	Cannot edit	No se puede editar
+Rétro	Retro	Retro
+Salon connecté ✓	Channel connected ✓	Canal conectado ✓
+Saturation	Saturation	Saturación
+Source : X-Plane Scenery Gateway. La première recherche d'un grand aéroport peut prendre quelques secondes.	Source: X-Plane Scenery Gateway. The first search for a large airport can take a few seconds.	Fuente: X-Plane Scenery Gateway. La primera búsqueda de un aeropuerto grande puede tardar unos segundos.
+Taille {0}	Size {0}	Tamaño {0}
+Température	Temperature	Temperatura
+Toutes mes captures	All my screenshots	Todas mis capturas
+Trop de publications à la suite : réessaie dans un instant.	Too many posts in a row: try again in a moment.	Demasiadas publicaciones seguidas: inténtalo en un momento.
+Trouver un parking	Find a stand	Buscar estacionamiento
+🅿️ Trouver un parking	🅿️ Find a stand	🅿️ Buscar estacionamiento
+Type d'avion inconnu : choisis une catégorie dans la liste.	Unknown aircraft type: pick a category from the list.	Tipo de avión desconocido: elige una categoría de la lista.
+Un poste à la taille de ton avion, en priorité parmi ceux que la compagnie utilise dans la réalité. Données de la communauté X-Plane : dans MSFS, le nom ou la disposition peut différer selon la scène.	A stand that fits your aircraft, first among those the airline uses in real life. X-Plane community data: in MSFS, names or layout may differ depending on the scenery.	Un puesto del tamaño de tu avión, con prioridad a los que la compañía usa en la realidad. Datos de la comunidad X-Plane: en MSFS, el nombre o la disposición puede variar según el escenario.
+Utilise le bouton « Capture d'écran » du Briefing ou ton raccourci clavier.	Use the “Screenshot” button in the Briefing or your keyboard shortcut.	Usa el botón «Captura de pantalla» del Briefing o tu atajo de teclado.
+Utilisé par {0}	Used by {0}	Usado por {0}
+Vignettage	Vignette	Viñeteado
+Voir et retoucher toutes tes captures	View and edit all your screenshots	Ver y editar todas tus capturas
+Watermark	Watermark	Marca de agua
+Watermark enregistré	Watermark saved	Marca de agua guardada
+Watermark sur les nouvelles captures	Watermark on new screenshots	Marca de agua en las nuevas capturas
+Webhook du salon	Channel webhook	Webhook del canal
+Éclatant	Vivid	Vivo
+✓ Valider le cadre	✓ Apply frame	✓ Aplicar encuadre
+✂ Recadrer	✂ Crop	✂ Recortar
+🎨 Retoucher	🎨 Edit	🎨 Editar
+🖼 Galerie	🖼 Gallery	🖼 Galería
+🖼 Mes captures	🖼 My screenshots	🖼 Mis capturas
+🎲 Un autre	🎲 Another one	🎲 Otro
+🌐 Version web	🌐 Web version	🌐 Versión web
+Logo	Logo	Logo
+Opacité	Opacity	Opacidad
+Retouche photo, Discord, parkings et version web	Photo editing, Discord, stands and web version	Edición de fotos, Discord, estacionamientos y versión web
+Captures : galerie de toutes tes photos (Briefing et Logbook), même celles prises hors d'un vol suivi.	Screenshots: gallery of all your photos (Briefing and Logbook), even those taken outside a tracked flight.	Capturas: galería de todas tus fotos (Briefing y Logbook), incluso las tomadas fuera de un vuelo registrado.
+Retouche photo dans l'appli : filtres, recadrage, exposition, contraste, saturation, température, ombres et vignettage. L'image d'origine est toujours gardée.	Photo editing in the app: filters, cropping, exposure, contrast, saturation, temperature, shadows and vignette. The original image is always kept.	Edición de fotos en la aplicación: filtros, recorte, exposición, contraste, saturación, temperatura, sombras y viñeteado. La imagen original siempre se conserva.
+Watermark sur les nouvelles captures : logo, ton nom et FlightBrief, chaque élément se retire dans la retouche. À couper dans les réglages des captures.	Watermark on new screenshots: logo, your name and FlightBrief, each can be removed in the editor. Turn it off in the screenshot settings.	Marca de agua en las nuevas capturas: logo, tu nombre y FlightBrief, cada elemento se quita en el editor. Se desactiva en los ajustes de capturas.
+Discord : publie tes captures et tes cartes d'atterrissage dans ton salon, d'un clic ou automatiquement (Admin → Application).	Discord: post your screenshots and landing cards to your channel, in one click or automatically (Admin → App).	Discord: publica tus capturas y tarjetas de aterrizaje en tu canal, con un clic o automáticamente (Admin → Aplicación).
+Outils : trouve un parking à la taille de ton avion, en priorité ceux que ta compagnie utilise dans la réalité, avec la carte.	Tools: find a stand that fits your aircraft, first among those your airline uses in real life, with a map.	Herramientas: encuentra un estacionamiento del tamaño de tu avión, con prioridad a los que tu compañía usa en la realidad, con mapa.
+Version web : utilise FlightBrief dans le navigateur de ton choix, sur ton PC (Admin → Application).	Web version: use FlightBrief in the browser of your choice, on your PC (Admin → App).	Versión web: usa FlightBrief en el navegador que prefieras, en tu PC (Admin → Aplicación).
 `);

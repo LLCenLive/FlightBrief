@@ -22,6 +22,8 @@ const { GitHubPages, checkToken: checkGithubToken } = require('./github-pages');
 const { Prediction, SCOPE: PREDICTION_SCOPE } = require('./predictions');
 const { suggest, pickDiverse, bestRunwayFt } = require('./suggest');
 const { Tts } = require('./tts');
+const { findStands } = require('./stands');
+const Discord = require('./discord');
 
 const OBS_PORT = 4813;
 const LIVE_OVERLAY_PORT = 4814; // port distinct -> URL OBS différente de celle du briefing
@@ -1543,6 +1545,14 @@ ipcMain.handle('shots:list', (evt, range) => getShots().list(range));
 ipcMain.handle('shots:resolve', (evt, names) => getShots().resolve(names));
 ipcMain.handle('shots:delete', (evt, name) => getShots().remove(name));
 ipcMain.handle('shots:stats', () => getShots().stats());
+ipcMain.handle('shots:original', (evt, name) => getShots().original(String(name || '')));
+// dataUrl null = retour à l'image d'origine.
+ipcMain.handle('shots:saveEdit', (evt, name, dataUrl, edit) => {
+  const img = dataUrl ? Discord.parseImage(dataUrl) : null;
+  if (dataUrl && !img) return { ok: false, error: 'Image invalide.' };
+  return getShots().saveEdit(String(name || ''), img && img.buf, edit);
+});
+ipcMain.handle('app:logo', () => nativeImage.createFromPath(path.join(__dirname, 'build', 'icon.png')).resize({ width: 256 }).toDataURL());
 ipcMain.handle('shots:openFolder', () => { fs.mkdirSync(getShots().dir, { recursive: true }); shell.openPath(getShots().dir); return true; });
 ipcMain.handle('shots:openFile', (evt, name) => { if (name && !/[\\/]/.test(name)) shell.openPath(path.join(getShots().dir, name)); return true; });
 ipcMain.handle('shots:import', async () => {
@@ -1655,3 +1665,24 @@ ipcMain.handle('watch:setConfig', (evt, c) => {
 tracker.on('status', d => { if (d && d.connected) watchStop(); });
 app.whenReady().then(() => watchLoop());
 app.on('before-quit', () => { watchStop(); clearInterval(watchTimer); });
+
+/* =========================================================
+   v2.3 — Parkings et Discord
+   ========================================================= */
+ipcMain.handle('stands:find', (evt, o) => findStands((u, i) => net.fetch(u, i), path.join(app.getPath('userData'), 'stands'), o || {}));
+
+const discordFile = () => path.join(app.getPath('userData'), 'discord-webhook.bin');
+function discordWebhook() { try { return twitchCrypt.decrypt(fs.readFileSync(discordFile())); } catch (e) { return ''; } }
+ipcMain.handle('discord:info', () => ({ configured: !!discordWebhook() }));
+ipcMain.handle('discord:setWebhook', (evt, url) => {
+  const u = String(url || '').trim();
+  if (!u) { fs.rmSync(discordFile(), { force: true }); return { ok: true, configured: false }; }
+  if (!Discord.isWebhookUrl(u)) return { ok: false, error: "Ce n'est pas une adresse de webhook Discord (https://discord.com/api/webhooks/…)." };
+  try { fs.writeFileSync(discordFile(), twitchCrypt.encrypt(u)); return { ok: true, configured: true }; }
+  catch (e) { return { ok: false, error: e.message }; }
+});
+ipcMain.handle('discord:post', (evt, text, dataUrl) => {
+  const img = dataUrl ? Discord.parseImage(dataUrl) : null;
+  if (dataUrl && !img) return { ok: false, error: 'Image invalide.' };
+  return Discord.postDiscord((u, o) => net.fetch(u, o), discordWebhook(), text, img);
+});

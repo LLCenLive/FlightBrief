@@ -1265,7 +1265,6 @@ function renderLogbook(){
       <td><span class="pill ${pClass}">${pLabel}</span></td>
       <td><div class="row-actions">
         ${f.trackData ? `<button class="icon-btn" onclick="openRouteModal('${f.id}')">Carte</button>` : ''}
-        ${(() => { const n = ((f.trackData && f.trackData.screenshots) || []).length + (f.screenshots || []).length; return `<button class="icon-btn shot-btn${n ? ' has' : ''}" title="Captures d'écran du vol" onclick="FBv15.openGallery('${f.id}')">📷${n ? ' ' + n : ''}</button>`; })()}
         <button class="icon-btn" onclick="editLogbookEntry('${f.id}')">Modifier</button>
         <button class="icon-btn" onclick="deleteLogbookEntry('${f.id}')">Suppr.</button>
       </div></td>
@@ -2904,6 +2903,7 @@ function openRouteModal(flightId){
     if(td.touchdown) delete td.touchdown._score;
   }
   if(window.FBv15) FBv15.renderApproach3D(f);
+  FBv23.onRouteModal(f);
 
   el('routeModalOverlay').classList.remove('hidden');
   setTimeout(() => {
@@ -4806,6 +4806,7 @@ const TOUR_STEPS = [
   { target: '[data-view="logbook"]', title: 'Logbook', text: "L'historique de tous tes vols, avec les statistiques et le détail de chaque trajet tracké." },
   { target: '[data-view="career"]', title: 'Carrière', text: 'Suis ta progression de grade au sein de tes compagnies virtuelles, et gère tes tours.' },
   { target: '[data-view="hangar"]', title: 'Hangar', text: "Tes avions, avec pour chacun ses heures de vol, sa distance parcourue et la qualité de tes atterrissages." },
+  { target: '[data-view="screens"]', title: 'Screens', text: "Tes captures d'écran et tes images : consulte-les, ajoutes-en, retouche-les et publie-les sur Discord." },
   { target: '[data-view="livetool"]', title: 'Outil Live', text: "La carte OBS de ton briefing, et un overlay Twitch entièrement personnalisable pour afficher ta télémétrie en direct." },
   { target: '[data-view="tools"]', title: 'Outils', text: 'Des calculateurs de vol rapides : temps/distance/vitesse, carburant, top of descent, entrée en hold, METAR/TAF...' },
   { target: '[data-view="admin"]', title: 'Admin', text: "Apparence de la carte de briefing OBS, réglages de l'appli, appli mobile et sauvegardes." },
@@ -4950,6 +4951,7 @@ async function endTour(){
   if(window.FBv17) await FBv17.init().catch(e => console.warn('[v1.7]', e));
   if(window.FBv18) await FBv18.init().catch(e => console.warn('[v1.8]', e));
   if(window.FBv21) await FBv21.init().catch(e => console.warn('[v2.1]', e));
+  await FBv23.init().catch(e => console.warn('[v2.3]', e));
   applyStreamFeatures();
   maybeShowOnboarding();
   await maybeShowChangelogAfterUpdate();

@@ -9,6 +9,19 @@
    ========================================================= */
 window.FB_CHANGELOG = [
   {
+    version: '2.3.0',
+    date: '2026-12-22',
+    title: "Retouche photo, Discord, parkings et version web",
+    items: [
+      ['new', "Captures : galerie de toutes tes photos (Briefing et Logbook), même celles prises hors d'un vol suivi."],
+      ['new', "Retouche photo dans l'appli : filtres, recadrage, exposition, contraste, saturation, température, ombres et vignettage. L'image d'origine est toujours gardée."],
+      ['new', "Watermark sur les nouvelles captures : logo, ton nom et FlightBrief, chaque élément se retire dans la retouche. À couper dans les réglages des captures."],
+      ['new', "Discord : publie tes captures et tes cartes d'atterrissage dans ton salon, d'un clic ou automatiquement (Admin → Application)."],
+      ['new', "Outils : trouve un parking à la taille de ton avion, en priorité ceux que ta compagnie utilise dans la réalité, avec la carte."],
+      ['new', "Version web : utilise FlightBrief dans le navigateur de ton choix, sur ton PC (Admin → Application)."]
+    ]
+  },
+  {
     version: '2.2.0',
     date: '2026-11-18',
     title: "Décollage en 3D, PFD plus réaliste, Admin et logbook mieux rangés",

@@ -94,6 +94,9 @@ contextBridge.exposeInMainWorld('shots', {
   openFile: (name) => ipcRenderer.invoke('shots:openFile', name),
   importFiles: () => ipcRenderer.invoke('shots:import'),
   dataUrl: (name) => ipcRenderer.invoke('shots:dataUrl', name),
+  original: (name) => ipcRenderer.invoke('shots:original', name),
+  saveEdit: (name, dataUrl, edit) => ipcRenderer.invoke('shots:saveEdit', name, dataUrl, edit),
+  logo: () => ipcRenderer.invoke('app:logo'),
   onTaken: (cb) => ipcRenderer.on('shots:taken', (_, s) => cb(s))
 });
 // v1.7 — « À bord » : passagers du chat, miles, passeport, cartes postales, titre du stream, carnet public
@@ -194,6 +197,14 @@ contextBridge.exposeInMainWorld('deck', {
   pushUi: (s) => ipcRenderer.send('deck:ui', s),
   install: () => ipcRenderer.invoke('deck:install'),
   newToken: () => ipcRenderer.invoke('deck:newToken')
+});
+
+// v2.3 — parkings, Discord (l'adresse du webhook ne revient jamais vers l'interface)
+contextBridge.exposeInMainWorld('stands', { find: (o) => ipcRenderer.invoke('stands:find', o) });
+contextBridge.exposeInMainWorld('discord', {
+  info: () => ipcRenderer.invoke('discord:info'),
+  setWebhook: (url) => ipcRenderer.invoke('discord:setWebhook', url),
+  post: (text, dataUrl) => ipcRenderer.invoke('discord:post', text, dataUrl)
 });
 
 // v1.7 — « Où voler aujourd'hui ? »

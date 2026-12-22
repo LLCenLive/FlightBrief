@@ -99,7 +99,9 @@ class Shots {
       if (m) ts = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime();
       else { try { ts = fs.statSync(file).mtimeMs; } catch (e) { ts = 0; } }
     }
-    return { name, url: pathToFileURL(file).href, ts, ...(extra || {}) };
+    // ?v= : une photo retouchée garde son nom, l'adresse doit changer pour ne pas afficher l'ancienne.
+    let v = 0; try { v = Math.round(fs.statSync(file).mtimeMs); } catch (e) { /* supprimée entre-temps */ }
+    return { name, url: pathToFileURL(file).href + '?v=' + v, ts, ...(extra || {}) };
   }
   list(range) {
     let names = [];
@@ -113,7 +115,38 @@ class Shots {
   }
   remove(name) {
     if (!name || name.includes('/') || name.includes('\\')) return false;
-    try { fs.unlinkSync(path.join(this.dir, name)); return true; } catch (e) { return false; }
+    try { fs.unlinkSync(path.join(this.dir, name)); } catch (e) { return false; }
+    [this._orig(name), this._orig(name) + '.json'].forEach(f => fs.rmSync(f, { force: true }));
+    return true;
+  }
+  /* v2.3 — retouche : FB_….jpg est l'image affichée partout (retouches et watermark compris) ;
+     l'image d'origine et les réglages restent dans originals/, tout reste donc modifiable. */
+  _orig(name) { return path.join(this.dir, 'originals', name); }
+  original(name) {
+    if (!this.resolve([name]).length) return null;
+    const file = fs.existsSync(this._orig(name)) ? this._orig(name) : path.join(this.dir, name);
+    let edit = null;
+    try { edit = JSON.parse(fs.readFileSync(this._orig(name) + '.json', 'utf-8')); } catch (e) { /* jamais retouchée */ }
+    const ext = path.extname(name).slice(1).toLowerCase();
+    return { dataUrl: `data:image/${ext === 'jpg' ? 'jpeg' : ext};base64,${fs.readFileSync(file).toString('base64')}`, edit };
+  }
+  // buf : image retouchée ; null = retour à l'image d'origine.
+  saveEdit(name, buf, edit) {
+    if (!this.resolve([name]).length) return { ok: false, error: 'Capture introuvable.' };
+    const file = path.join(this.dir, name), orig = this._orig(name);
+    try {
+      if (!buf) {
+        if (fs.existsSync(orig)) fs.copyFileSync(orig, file);
+        fs.rmSync(orig + '.json', { force: true });
+      } else {
+        fs.mkdirSync(path.dirname(orig), { recursive: true });
+        if (!fs.existsSync(orig)) fs.copyFileSync(file, orig);
+        fs.writeFileSync(file + '.tmp', buf);
+        fs.renameSync(file + '.tmp', file);
+        fs.writeFileSync(orig + '.json', JSON.stringify(edit || {}));
+      }
+      return { ok: true, ...this.info(name) };
+    } catch (e) { return { ok: false, error: e.message || String(e) }; }
   }
   // Images ajoutées à la main (vols sans tracker) : copiées dans le dossier des captures.
   importFiles(filePaths) {

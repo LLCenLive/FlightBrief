@@ -40,6 +40,7 @@
       <button data-view="logbook" class="" title="Logbook — Ctrl+3"><svg viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 7h6"/></svg><span class="tab-label">Logbook</span></button>
       <button data-view="career" class="" title="Carrière — Ctrl+4"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="m9 13.5-1.5 7.5 4.5-2.5 4.5 2.5-1.5-7.5"/></svg><span class="tab-label">Carrière</span></button>
       <button data-view="hangar" class="" title="Hangar — Ctrl+5"><svg viewBox="0 0 24 24"><path d="M3 20V9l9-5 9 5v11"/><path d="M7 20v-7h10v7"/><path d="M10 16.5h4"/></svg><span class="tab-label">Hangar</span></button>
+      <button data-view="screens" class="" title="Screens"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4 17 5-4 3.5 3 3-2.5L20 17"/></svg><span class="tab-label">Screens</span></button>
     </div>
     <div class="tab-group stream-only" data-label="Stream">
       <button data-view="livetool" class="" title="Outil Live — Ctrl+6"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/><circle cx="8" cy="11" r="1.6"/><path d="M12 11h5"/></svg><span class="tab-label">Outil Live</span></button>
@@ -418,6 +419,25 @@
 
     <div class="chips hangar-filter" id="hangarCatFilter"></div>
     <div id="hangarGrid"></div>
+  </div>
+
+  <!-- ================= SCREENS VIEW (v2.5) ================= -->
+  <div class="view" id="view-screens">
+    <div class="page-head with-action">
+      <div>
+        <h1>Screens</h1>
+        <p>Toutes tes images : captures prises dans FlightBrief et images ajoutées. Clique sur une image pour la retoucher ou la publier.</p>
+      </div>
+      <div class="head-actions">
+        <button class="btn" id="screensFolder" onclick="window.shots.openFolder()">Ouvrir le dossier</button>
+        <button class="btn primary" onclick="FBv15.galleryImport()">＋ Ajouter des images</button>
+      </div>
+    </div>
+    <div class="card-panel">
+      <div class="field screens-filter"><label for="screensFlight">Vol</label><select id="screensFlight" onchange="FBv15.renderScreens()" data-no-i18n></select></div>
+      <div class="hint hidden" id="screensHint" style="margin-bottom:10px;">Les images que tu ajoutes maintenant seront rattachées à ce vol.</div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </div>
   </div>
 
   <!-- ================= OUTIL LIVE VIEW ================= -->
@@ -954,6 +974,25 @@
       <div class="fly-results" id="flyResults"></div>
     </div>
 
+    <!-- v2.3 — trouver un parking -->
+    <div class="card-panel" id="pkCard">
+      <h3>🅿️ Trouver un parking <i class="info-tip" tabindex="0" data-tip="Un poste à la taille de ton avion, en priorité parmi ceux que la compagnie utilise dans la réalité. Données de la communauté X-Plane : dans MSFS, le nom ou la disposition peut différer selon la scène."></i></h3>
+      <form id="pkForm">
+        <div class="row3">
+          <div class="field"><label for="pkIcao">Aéroport (OACI)</label><input type="text" id="pkIcao" maxlength="7" placeholder="LFPG" style="text-transform:uppercase;"></div>
+          <div class="field"><label for="pkAirline">Compagnie (OACI, facultatif)</label><input type="text" id="pkAirline" maxlength="3" placeholder="AFR" style="text-transform:uppercase;"></div>
+          <div class="field"><label for="pkAircraft">Avion</label><select id="pkAircraft"></select></div>
+        </div>
+        <button class="btn primary" id="pkBtn">Trouver un parking</button>
+      </form>
+      <div class="status-msg" id="pkMsg" role="status"></div>
+      <div class="pk-result hidden" id="pkResult">
+        <div><div id="pkPick"></div><button class="btn small" id="pkNext" onclick="FBv23.parkingNext()">🎲 Un autre</button><div class="pk-list" id="pkList"></div></div>
+        <div id="pkMap"></div>
+      </div>
+      <div class="hint" style="margin-top:8px;">Source : X-Plane Scenery Gateway. La première recherche d'un grand aéroport peut prendre quelques secondes.</div>
+    </div>
+
     <!-- v2.1 — events VATSIM + IVAO -->
     <div class="card-panel ev-card" id="evCard">
       <div class="ev-head">
@@ -1261,9 +1300,26 @@
       </div>
 
       <div class="card-panel" id="shotsPanel">
-        <h3>📷 Captures d'écran des vols <i class="info-tip" tabindex="0" data-tip="Les captures prises pendant un vol suivi sont rattachées automatiquement à son PIREP (Logbook → 📷)."></i></h3>
+        <h3>📷 Captures d'écran des vols <i class="info-tip" tabindex="0" data-tip="Les captures prises pendant un vol suivi sont rattachées automatiquement à son PIREP (onglet Screens)."></i></h3>
         <div class="shots-summary" id="shotsSummary"></div>
-        <div class="btn-row"><button class="btn small primary" onclick="FBv15.openShotsSettings()">Réglages des captures</button><button class="btn small" onclick="window.shots.openFolder()">Ouvrir le dossier</button><span class="hint" id="shotStats" style="align-self:center;"></span></div>
+        <div class="btn-row"><button class="btn small primary" onclick="FBv15.openShotsSettings()">Réglages des captures</button><span class="hint" id="shotStats" style="align-self:center;"></span></div>
+      </div>
+
+      <div class="card-panel" id="discordPanel">
+        <h3>💬 Discord <i class="info-tip" tabindex="0" data-tip="Publie tes captures et tes cartes d'atterrissage dans un salon. Dans Discord : Modifier le salon → Intégrations → Webhooks → Nouveau webhook → Copier l'URL."></i></h3>
+        <div class="field"><label for="dcWebhook">Webhook du salon</label><div class="simbrief-row"><input type="password" id="dcWebhook" autocomplete="off" placeholder="https://discord.com/api/webhooks/…"><button class="btn small primary" onclick="FBv23.discordSave()">Enregistrer</button></div></div>
+        <div class="status-msg" id="dcState"></div>
+        <div id="dcConnected" class="hidden">
+          <div class="switch-row"><span>Publier chaque carte d'atterrissage automatiquement</span><label class="switch"><input type="checkbox" id="dcAutoLanding"><span class="slider"></span></label></div>
+          <div class="switch-row"><span>Publier chaque capture automatiquement</span><label class="switch"><input type="checkbox" id="dcAutoShots"><span class="slider"></span></label></div>
+          <div class="btn-row"><button class="btn small" onclick="FBv23.discordTest()">Envoyer un message test</button><button class="btn small danger" onclick="FBv23.discordSave(true)">Déconnecter</button></div>
+        </div>
+      </div>
+
+      <div class="card-panel" id="webPanel">
+        <h3>🌐 Version en ligne</h3>
+        <p class="hint">FlightBrief dans ton navigateur, sans rien installer : briefing, logbook, carrière, hangar, screens et outils. Le suivi du vol reste réservé à l'appli. Les données ne sont pas partagées : pour retrouver ton logbook en ligne, importe une sauvegarde de l'appli.</p>
+        <div class="btn-row"><button class="btn small primary" onclick="window.api.openExternal('https://llcenlive.github.io/FlightBrief/app/')">Ouvrir la version en ligne</button><button class="btn small" onclick="window.backups.openFolder()">Dossier des sauvegardes</button></div>
       </div>
 
       <div class="card-panel" id="planeIconPanel">
@@ -1673,7 +1729,8 @@
   <div class="modal modal-wide">
     <div class="modal-head">
       <h3 id="routeModalTitle">Trajet du vol</h3>
-      <button class="icon-btn" onclick="closeRouteModal()">Fermer</button>
+      <div class="btn-row" style="margin:0;"><button class="btn small hidden" id="routeDiscordBtn" title="Publie la carte d'atterrissage de ce vol">🛬 Publier sur Discord</button>
+      <button class="icon-btn" onclick="closeRouteModal()">Fermer</button></div>
     </div>
     <div class="map-shell">
       <div id="routeModalMap"></div>
@@ -1699,10 +1756,6 @@
       <div id="routeModalTouchdown"></div>
     </div>
 
-    <div id="routeShots" class="hidden">
-      <h4 class="modal-subhead">Captures du vol</h4>
-      <div class="gallery-strip" id="routeShotsStrip"></div>
-    </div>
     <div id="routeCabin" class="hidden">
       <h4 class="modal-subhead">À bord</h4>
       <div class="route-cabin" id="routeCabinBody"></div>
@@ -1827,23 +1880,44 @@
   </div>
 </div>
 
-<!-- ================= v1.6 — GALERIE DES CAPTURES D'UN VOL ================= -->
-<div class="modal-overlay hidden" id="galleryOverlay" onclick="if(event.target===this) FBv15.closeGallery()">
-  <div class="modal modal-wide gallery-modal">
-    <div class="modal-head">
-      <h3 id="galleryTitle">Captures du vol</h3>
-      <div class="btn-row" style="margin:0;">
-        <button class="btn small" onclick="FBv15.galleryImport()">＋ Ajouter des images</button>
-        <button class="btn small" onclick="window.shots.openFolder()">Dossier</button>
-        <button class="btn small" onclick="FBv15.closeGallery()">Fermer</button>
+<!-- ================= v1.6 — VISIONNEUSE DES CAPTURES ================= -->
+<div class="lightbox hidden" id="lightbox">
+  <img id="lightboxImg" alt="">
+  <button class="lb-nav prev" onclick="FBv15.lightboxStep(-1)">‹</button>
+  <button class="lb-nav next" onclick="FBv15.lightboxStep(1)">›</button>
+  <div class="lb-bar"><span id="lightboxCap"></span><span class="lb-actions"><button class="btn small primary" onclick="FBv15.lightboxEdit()">🎨 Retoucher</button><button class="btn small" onclick="FBv15.lightboxDiscord(this)">Publier sur Discord</button><button class="btn small" onclick="FBv15.lightboxOpenFile()">Ouvrir</button><button class="btn small danger" onclick="FBv15.lightboxDelete()">Supprimer</button><button class="btn small" onclick="FBv15.lightboxClose()">✕</button></span></div>
+</div>
+
+<!-- ================= v2.3 — RETOUCHE D'UNE CAPTURE ================= -->
+<div class="photo-editor hidden" id="photoEditor" role="dialog" aria-modal="true" aria-label="Retouche">
+  <div class="pe-stage"><div class="pe-frame"><canvas id="peCanvas"></canvas>
+    <div class="pe-crop hidden" id="peCrop"><i data-c="tl"></i><i data-c="tr"></i><i data-c="bl"></i><i data-c="br"></i></div></div></div>
+  <div class="pe-side">
+    <div class="pe-scroll">
+      <h4>Filtres</h4>
+      <div class="pe-filters" id="peFilters"></div>
+      <h4>Cadre</h4>
+      <button class="btn small" id="peCropBtn" onclick="FBv23.editorCrop()">✂ Recadrer</button>
+      <div class="pe-ratios hidden" id="peRatios"></div>
+      <h4>Réglages</h4>
+      <div id="peSliders"></div>
+      <h4>Watermark</h4>
+      <div class="switch-row"><span>Afficher le watermark</span><label class="switch"><input type="checkbox" id="peWmOn"><span class="slider"></span></label></div>
+      <div class="sm-sub" id="peWmSub">
+        <div class="switch-row"><span>Logo</span><label class="switch"><input type="checkbox" id="peWmLogo"><span class="slider"></span></label></div>
+        <div class="switch-row"><span>Mon nom</span><label class="switch"><input type="checkbox" id="peWmName"><span class="slider"></span></label></div>
+        <div class="field"><input type="text" id="peWmText" maxlength="60" placeholder="ex : @tonpseudo" aria-label="Mon nom"></div>
+        <div class="switch-row"><span>Nom de l'appli</span><label class="switch"><input type="checkbox" id="peWmApp"><span class="slider"></span></label></div>
+        <div class="field"><label for="peWmPos">Position</label><select id="peWmPos"><option value="br">En bas à droite</option><option value="bl">En bas à gauche</option><option value="tr">En haut à droite</option><option value="tl">En haut à gauche</option></select></div>
+        <div class="field"><label for="peWmOpacity">Opacité</label><div class="range-row"><input type="range" id="peWmOpacity" min="20" max="100" step="5"><span class="val-label"></span></div></div>
       </div>
+      <button class="btn small" onclick="FBv23.editorKeepWm()">Garder ce watermark par défaut</button>
     </div>
-    <div class="gallery-grid" id="galleryGrid"></div>
-    <div class="lightbox hidden" id="lightbox">
-      <img id="lightboxImg" alt="">
-      <button class="lb-nav prev" onclick="FBv15.lightboxStep(-1)">‹</button>
-      <button class="lb-nav next" onclick="FBv15.lightboxStep(1)">›</button>
-      <div class="lb-bar"><span id="lightboxCap"></span><span class="lb-actions"><button class="btn small" onclick="FBv15.lightboxOpenFile()">Ouvrir</button><button class="btn small danger" onclick="FBv15.lightboxDelete()">Supprimer</button><button class="btn small" onclick="FBv15.lightboxClose()">✕</button></span></div>
+    <div class="pe-foot">
+      <button class="btn small" onclick="FBv23.editorReset()">Réinitialiser</button>
+      <button class="btn small" id="peRevert" onclick="FBv23.editorRevert()" title="Retire toutes les retouches et le watermark">Image d'origine</button>
+      <button class="btn small" onclick="FBv23.editorClose()">Annuler</button>
+      <button class="btn small primary" onclick="FBv23.editorSave()">Enregistrer</button>
     </div>
   </div>
 </div>
@@ -1890,6 +1964,9 @@
         <div class="switch-row"><span>En croisière <small>(une fois, au début)</small></span><label class="switch"><input type="checkbox" id="shotAutoCruise"><span class="slider"></span></label></div>
         <div class="switch-row"><span>À l'atterrissage <small>(4 s après le toucher)</small></span><label class="switch"><input type="checkbox" id="shotAutoLanding"><span class="slider"></span></label></div>
       </div>
+    </div>
+    <div class="sm-section">
+      <div class="switch-row strong"><span>Watermark sur les nouvelles captures <i class="info-tip" tabindex="0" data-tip="Logo, ton nom et FlightBrief. L'image d'origine est gardée : tu peux retirer ou modifier le watermark dans la retouche."></i></span><label class="switch"><input type="checkbox" id="shotWmAuto"><span class="slider"></span></label></div>
     </div>
     <div class="sm-section">
       <div class="field"><label>Source</label>
@@ -1974,6 +2051,8 @@
 <script src="v17.js"></script>
 <script src="v18.js"></script>
 <script src="v21.js"></script>
+<script src="photo.js"></script>
+<script src="v23.js"></script>
 <script>
 // v1.7 — choix de la langue (Profil et accueil) : enregistré par l'appli, puis rechargement de l'interface.
 document.querySelectorAll('select.fb-lang').forEach(sel => {

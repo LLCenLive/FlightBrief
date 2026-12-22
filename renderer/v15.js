@@ -202,7 +202,7 @@ FBv15.onLanded = function(d){
   if(!d || d.landingRate == null) return;
   const a = landingAlertData(d);
   FBv15.lastLandingCard = a; // repris par la carte postale (v1.7)
-  showLandingToast(a);
+  FBv23.onLanding(a, showLandingToast(a));
   if(window.alerts && alertsCfg().types.landing) window.alerts.push({ type: 'landing', title: 'Atterrissage', data: a });
   if(window.twitch) window.twitch.landingInfo({ fpm: a.fpm, icao: a.icao, gForce: a.gForce, grade: a.letter, bounces: a.bounces });
 };
@@ -242,7 +242,7 @@ function landingCardHtml(a){
     </div>
     ${a.zone ? `<div class="lc-rwy">${FBShared.runwayDiagramSvg(a.zone, { width: 300, height: 70, fluid: true })}</div>` : ''}`;
 }
-function showLandingToast(a){ fx(landingCardHtml(a), 'fx-landing', 14000); }
+function showLandingToast(a){ return fx(landingCardHtml(a), 'fx-landing', 14000); }
 
 /* =========================================================
    3. SUCCÈS, XP ET RANGS (v1.5, étendus en v1.6)
@@ -575,7 +575,7 @@ FBv15.disposeApproach3D = function(){
 };
 FBv15.renderApproach3D = async function(f){
   FBv15.disposeApproach3D();
-  renderRouteShots(f).catch(() => {});
+  if(window.FBCabin) FBCabin.renderRouteCabin(f).catch(() => {});
   ap3d.flight = f;
   return load3D(f);
 };
@@ -1590,7 +1590,6 @@ function initMapUx(){
     if(e.key === 'Escape' && document.body.classList.contains('map-full-open')){ FBv15.mapFullscreen(false); e.stopImmediatePropagation(); return; }
     if(e.key === 'Escape'){
       if(!$('lightbox').classList.contains('hidden')){ FBv15.lightboxClose(); e.stopImmediatePropagation(); return; }
-      if(!$('galleryOverlay').classList.contains('hidden')){ FBv15.closeGallery(); e.stopImmediatePropagation(); return; }
       if(!$('achModalOverlay').classList.contains('hidden')){ FBv15.closeAchievements(); e.stopImmediatePropagation(); return; }
       if($('shotsModalOverlay') && !$('shotsModalOverlay').classList.contains('hidden')){ FBv15.closeShotsSettings(); e.stopImmediatePropagation(); return; }
     }
@@ -1822,8 +1821,10 @@ FBv15.takeShot = async () => {
   if(btn) btn.disabled = false;
   if(!r.ok) fx(`<div class="lc-eyebrow">Capture impossible</div><div class="hint" style="margin:4px 0 0;">${esc(r.error)}</div>`, 'fx-warn', 6000);
 };
-function onShotTaken(shot){
+async function onShotTaken(shot){
   shutterSound();
+  shot = await FBv23.onShot(shot); // v2.3 : watermark, publication Discord
+  if($('view-screens').classList.contains('active') && $('lightbox').classList.contains('hidden')) FBv15.renderScreens();
   const labels = { 'manuel': 'Capture', 'raccourci': 'Capture (raccourci)', 'décollage': 'Capture auto · décollage', 'croisière': 'Capture auto · croisière', 'atterrissage': 'Capture auto · atterrissage' };
   fx(`<div class="shot-toast"><img src="${esc(shot.url)}" alt=""><div><div class="lc-eyebrow">${esc(labels[shot.reason] || 'Capture')}</div><div class="hint" style="margin:2px 0 0;">${shot.from === 'window' ? 'Fenêtre du simulateur' : 'Écran principal'} · ${new Date(shot.ts).toLocaleTimeString(FBI18N.locale(), { hour:'2-digit', minute:'2-digit', second:'2-digit' })}<br>Rattachée au PIREP de ce vol.</div></div></div>`, 'fx-shot', 3500);
 }
@@ -1845,34 +1846,27 @@ FBv15.attachFlightShots = async (data) => {
     if(list.length) _pendingTrackData.screenshots = list.map(x => x.name);
   }catch(e){ /* sans captures */ }
 };
-let galleryFlight = null, galleryItems = [], lbIndex = 0;
+let galleryItems = [], lbIndex = 0;
 function flightShotNames(f){ return [ ...((f.trackData && f.trackData.screenshots) || []), ...(f.screenshots || []) ]; }
-FBv15.openGallery = async (flightId) => {
-  const f = db.logbook.find(x => x.id === flightId);
-  if(!f) return;
-  galleryFlight = f;
-  $('galleryTitle').textContent = `Captures — ${f.callsign || 'Vol'} (${f.dep || '----'} → ${f.arr || '----'}) · ${FBShared.fmtDateFr(f.date)}`;
-  $('galleryOverlay').classList.remove('hidden');
-  await renderGallery();
+// Onglet Screens : toutes les images, ou celles du vol choisi dans la liste.
+FBv15.renderScreens = async () => {
+  const sel = $('screensFlight'), cur = sel.value, T = FBI18N.tr;
+  sel.innerHTML = `<option value="">${esc(T('Toutes les images'))}</option>` + db.logbook.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)))
+    .map(f => { const n = flightShotNames(f).length; return `<option value="${esc(f.id)}">${esc(`${FBShared.fmtDateFr(f.date)} · ${f.callsign || T('Vol')} · ${f.dep || '----'} → ${f.arr || '----'}${n ? ` (${n})` : ''}`)}</option>`; }).join('');
+  sel.value = cur; if(sel.selectedIndex < 0) sel.value = '';
+  const f = db.logbook.find(x => x.id === sel.value);
+  $('screensHint').classList.toggle('hidden', !f);
+  galleryItems = f ? await window.shots.resolve(flightShotNames(f)) : (await window.shots.list()).reverse();
+  $('galleryGrid').innerHTML = galleryItems.length ? galleryCells({ dateStyle:'short', timeStyle:'short' })
+    : `<div class="g-empty"><div style="font-size:30px;">📷</div><b>${f ? 'Aucune capture pour ce vol' : "Aucune image pour l'instant"}</b><div class="hint">Prends une capture depuis le Briefing, ou ajoute des images avec le bouton en haut.</div></div>`;
 };
-async function renderGallery(){
-  const f = galleryFlight;
-  galleryItems = await window.shots.resolve(flightShotNames(f));
-  // Les fichiers supprimés du disque disparaissent aussi du vol.
-  const valid = new Set(galleryItems.map(x => x.name));
-  if(f.trackData && f.trackData.screenshots) f.trackData.screenshots = f.trackData.screenshots.filter(n => valid.has(n));
-  if(f.screenshots) f.screenshots = f.screenshots.filter(n => valid.has(n));
-  $('galleryGrid').innerHTML = galleryItems.length
-    ? galleryItems.map((g, i) => `<button class="g-item" onclick="FBv15.lightboxOpen(${i})"><img src="${esc(g.url)}" loading="lazy" alt=""><span>${new Date(g.ts).toLocaleTimeString(FBI18N.locale(), { hour:'2-digit', minute:'2-digit' })}</span></button>`).join('')
-    : `<div class="g-empty"><div style="font-size:30px;">📷</div><b>Aucune capture pour ce vol</b><div class="hint">Pendant un vol suivi, utilise le bouton « Capture d'écran » du Briefing ou ton raccourci. Tu peux aussi ajouter des images existantes.</div></div>`;
-}
-FBv15.closeGallery = () => { $('galleryOverlay').classList.add('hidden'); FBv15.lightboxClose(); renderLogbook(); };
+const galleryCells = when => galleryItems.map((g, i) => `<button class="g-item" onclick="FBv15.lightboxOpen(${i})"><img src="${esc(g.url)}" loading="lazy" alt=""><span>${new Date(g.ts).toLocaleString(FBI18N.locale(), when)}</span></button>`).join('');
 FBv15.galleryImport = async () => {
   const added = await window.shots.importFiles();
   if(!added.length) return;
-  galleryFlight.screenshots = [ ...(galleryFlight.screenshots || []), ...added.map(a => a.name) ];
-  saveDbNow();
-  renderGallery();
+  const f = db.logbook.find(x => x.id === $('screensFlight').value);
+  if(f){ f.screenshots = [ ...(f.screenshots || []), ...added.map(a => a.name) ]; saveDbNow(); }
+  FBv15.renderScreens();
 };
 FBv15.lightboxOpen = (i) => { lbIndex = i; $('lightbox').classList.remove('hidden'); showLb(); };
 FBv15.lightboxClose = () => { $('lightbox').classList.add('hidden'); };
@@ -1883,26 +1877,17 @@ function showLb(){
   $('lightboxCap').textContent = `${lbIndex + 1} / ${galleryItems.length} · ${new Date(g.ts).toLocaleString(FBI18N.locale(), { dateStyle:'short', timeStyle:'medium' })}`;
 }
 FBv15.lightboxOpenFile = () => { const g = galleryItems[lbIndex]; if(g) window.shots.openFile(g.name); };
+FBv15.lightboxEdit = () => { const g = galleryItems[lbIndex]; if(g) FBv23.editPhoto(g.name, async () => { await FBv15.renderScreens(); showLb(); }); };
+FBv15.lightboxDiscord = async btn => { const g = galleryItems[lbIndex]; if(!g) return; btn.disabled = true; try{ await FBv23.shareShot(g.name); } finally { btn.disabled = false; } };
 FBv15.lightboxDelete = async () => {
   const g = galleryItems[lbIndex]; if(!g) return;
   if(!confirm('Supprimer définitivement cette capture ?')) return;
   await window.shots.remove(g.name);
-  ['screenshots'].forEach(k => { if(galleryFlight[k]) galleryFlight[k] = galleryFlight[k].filter(n => n !== g.name); });
-  if(galleryFlight.trackData && galleryFlight.trackData.screenshots) galleryFlight.trackData.screenshots = galleryFlight.trackData.screenshots.filter(n => n !== g.name);
+  db.logbook.forEach(f => [f, f.trackData].forEach(o => { if(o && o.screenshots) o.screenshots = o.screenshots.filter(n => n !== g.name); }));
   saveDbNow();
-  await renderGallery();
+  await FBv15.renderScreens();
   if(galleryItems.length){ lbIndex = Math.min(lbIndex, galleryItems.length - 1); showLb(); } else FBv15.lightboxClose();
 };
-async function renderRouteShots(f){
-  if(window.FBCabin) FBCabin.renderRouteCabin(f).catch(() => {});
-  const box = $('routeShots');
-  if(!box || !window.shots) return;
-  const names = flightShotNames(f);
-  if(!names.length){ box.classList.add('hidden'); return; }
-  const items = await window.shots.resolve(names);
-  box.classList.toggle('hidden', !items.length);
-  $('routeShotsStrip').innerHTML = items.map(g => `<img src="${esc(g.url)}" loading="lazy" alt="" onclick="FBv15.openGallery('${f.id}')">`).join('');
-}
 function loadShotsForm(){
   const c = shotsCfg();
   if(!$('shotsModalOverlay')) return;
@@ -2555,6 +2540,7 @@ FBv15.setPlaneIcon = function(k){
 FBv15.onViewChange = function(name){
   if(name === 'briefing') startAtcPolling(); else stopAtcPolling();
   if(name === 'profil') evaluateAchievements(false);
+  if(name === 'screens') FBv15.renderScreens();
   if(name === 'admin'){ renderBackups(); renderPlanePicker(); if(window.shots) window.shots.stats().then(st => { if($('shotStats')) $('shotStats').textContent = `${st.count} capture${st.count > 1 ? 's' : ''} · ${st.sizeMb} Mo`; }); }
   if(name === 'twitch' && window.twitch) window.twitch.getState().then(s => { twState = s; renderTwitch(); });
 };
