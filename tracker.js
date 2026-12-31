@@ -108,7 +108,7 @@ const SYS_VARS = [
   { name: 'AUTOPILOT MASTER', unit: 'bool', key: 'apMaster' },
   { name: 'CABIN SEATBELTS ALERT SWITCH', unit: 'bool', key: 'seatbelts' },
   { name: 'TRANSPONDER STATE:1', unit: 'number', key: 'xpdrState' },
-  // v2.6 — heure UTC du simulateur (secondes depuis minuit) et accélération du temps
+  // v2.7 — heure UTC du simulateur (secondes depuis minuit) et accélération du temps
   { name: 'ZULU TIME', unit: 'seconds', key: 'zuluSec' },
   { name: 'SIMULATION RATE', unit: 'number', key: 'simRate' }
 ];
@@ -142,17 +142,17 @@ const STATIONARY_MAX_MS = 10 * 60000;    // immobile depuis 10 min, quoi qu'il a
 // sol. Sous ce délai, un contact au sol est ignoré comme bruit capteur plutôt que traité comme un
 // atterrissage — sinon il pollue le taux d'atterrissage/zone de toucher de tout le vol (voir le
 // mécanisme "premier impact conservé" utilisé pour gérer les rebonds réels à l'atterrissage).
-// v2.6 : un contact plus précoce compte quand même si l'avion est vraiment monté (retour immédiat).
+// v2.7 : un contact plus précoce compte quand même si l'avion est vraiment monté (retour immédiat).
 const MIN_AIRBORNE_BEFORE_LANDING_MS = 90000;
 const REAL_CLIMB_FT = 100;
-// v2.6 — Après un contact, un redécollage bref et bas est un rebond ; au-delà, un touch-and-go.
+// v2.7 — Après un contact, un redécollage bref et bas est un rebond ; au-delà, un touch-and-go.
 const BOUNCE_MAX_MS = 15000;
 const BOUNCE_MAX_FT = 150;
-// v2.6 — Remise de gaz : approche passée sous GA_ARM_FT, puis remontée de GA_CLIMB_FT sans contact.
+// v2.7 — Remise de gaz : approche passée sous GA_ARM_FT, puis remontée de GA_CLIMB_FT sans contact.
 const GA_ARM_FT = 700;
 const GA_CLIMB_FT = 400;
 const GA_AIRPORT_NM = 4;
-// v2.6 — Liaison avec le simulateur perdue en vol : le vol est gardé ce temps-là.
+// v2.7 — Liaison avec le simulateur perdue en vol : le vol est gardé ce temps-là.
 const RESUME_MAX_MS = 30 * 60000;
 const AIR_SAMPLE_MS = 5000;       // fréquence d'échantillonnage du trajet en vol
 const GROUND_SAMPLE_MS = 6000;    // fréquence d'échantillonnage au roulage
@@ -471,7 +471,7 @@ function segmentPath(fullPath) {
 // Phases approximatives du trajet EN COURS. Contrairement à computePhases (vol terminé), on
 // ne connaît ni l'arrivée ni l'heure du toucher : la classification se base sur l'altitude
 // par rapport à l'aéroport le plus proche et sur la tendance récente du variomètre.
-// v2.6 : chaque point est classé UNE fois, à son arrivée. Avant, tout le trajet était
+// v2.7 : chaque point est classé UNE fois, à son arrivée. Avant, tout le trajet était
 // recopié et reclassé à chaque point : le coût grandissait avec la durée du vol.
 class LivePhases {
   constructor(depElevFt, rendererDir) {

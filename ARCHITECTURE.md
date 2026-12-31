@@ -36,6 +36,6 @@ Un nouveau fichier à la racine utilisé par `main.js` doit être ajouté à `bu
 
 `.github/workflows/test.yml` lance `npm test` et `check-build` sous Windows et Linux : à chaque push sur `main`, à chaque pull request, et avant chaque build (`build.yml` l'appelle ; en cas d'échec, ni installeur ni Release). Les tests doivent donc passer sous Linux et sans Electron installé.
 
-## Réglages ajoutés en 2.6
+## Réglages ajoutés en 2.7
 
 `statsPeriod`, `newYear`, `shotInfo`, `discord.templates`, `discord.saved`, `copilot.vapp`. Tous facultatifs : absents, l'appli garde son comportement par défaut. Aucune migration. `db.logbook` n'est jamais filtré sur place.

@@ -1,5 +1,5 @@
 /* =========================================================
-   FlightBrief 2.6 — journal de navigation VFR et bloc-notes ATC (Briefing)
+   FlightBrief 2.7 — journal de navigation VFR et bloc-notes ATC (Briefing)
    Calculs dans nav-log.js. Les repères sont gardés par trajet : db.navRoutes['LFPN-LFOZ'].
    ========================================================= */
 (function(){

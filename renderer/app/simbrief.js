@@ -1,5 +1,5 @@
 /* ---------------- SimBrief import ---------------- */
-// v2.6 — Une seule requête à la fois par pseudo, partagée entre l'import et la fenêtre OFP.
+// v2.7 — Une seule requête à la fois par pseudo, partagée entre l'import et la fenêtre OFP.
 // Si un autre plan est demandé entre-temps, la réponse tardive du premier est ignorée.
 const SIMBRIEF_TIMEOUT_MS = 20000;
 let _sbReq = null; // { username, ctrl, promise }
@@ -115,7 +115,7 @@ function storeOfpFromSimbrief(data){
   if(!planHtml) return null;
   const dir = files.directory || '';
   const pdfLink = files.pdf && files.pdf.link ? files.pdf.link : '';
-  const genTs = parseInt(params.time_generated, 10), plan = FBOps.planFrom(data); // v2.6 : carburant, dégagement, pistes prévues
+  const genTs = parseInt(params.time_generated, 10), plan = FBOps.planFrom(data); // v2.7 : carburant, dégagement, pistes prévues
   db.ofp = {
     fetchedAt: new Date().toISOString(),
     generatedAt: genTs ? new Date(genTs * 1000).toISOString() : null,

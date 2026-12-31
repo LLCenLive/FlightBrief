@@ -183,7 +183,7 @@ async function post(text, dataUrl, quiet){
   return r;
 }
 
-/* v2.6 — Valeurs des variables. Le vol auquel l'image est rattachée passe d'abord ; sinon, ce qui a
+/* v2.7 — Valeurs des variables. Le vol auquel l'image est rattachée passe d'abord ; sinon, ce qui a
    été noté au moment de la capture. Une image sans vol connu ne reçoit jamais le briefing en cours. */
 let _tel = null, _telAt = 0, _simName = '';
 if(window.tracker){

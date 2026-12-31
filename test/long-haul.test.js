@@ -1,4 +1,4 @@
-// v2.6 — veille long-courrier : node --test
+// v2.7 — veille long-courrier : node --test
 const test = require('node:test');
 const assert = require('node:assert');
 const L = require('../renderer/long-haul.js');

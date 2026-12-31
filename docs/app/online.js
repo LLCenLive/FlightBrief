@@ -1,7 +1,7 @@
 /* Généré par scripts/build-web.js : ne pas modifier. */
 (function(){
 'use strict';
-const VERSION = "2.5.0", FILES = {}, cache = {};
+const VERSION = "2.7.0", FILES = {}, cache = {};
 const base = p => String(p).split('/').pop();
 const native = {
   path: { join: (...p) => p.filter(Boolean).join('/'), dirname: p => String(p).split('/').slice(0, -1).join('/') },

@@ -1,4 +1,4 @@
-// v2.6 — Continuité du hangar : node --test
+// v2.7 — Continuité du hangar : node --test
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs'), os = require('os'), path = require('path');

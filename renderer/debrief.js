@@ -1,5 +1,5 @@
 /* =========================================================
-   FlightBrief 2.6 — débrief de l'approche et comparaison
+   FlightBrief 2.7 — débrief de l'approche et comparaison
    ---------------------------------------------------------
    À partir de la trace déjà enregistrée : un point fort, un écart daté, une action pour le vol
    suivant. Aucun avis si la trace ou la piste ne permet pas de mesurer. Repères généraux

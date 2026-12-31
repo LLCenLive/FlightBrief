@@ -146,7 +146,7 @@ test('v2.2 computeTakeoff : vols d\'avant la 2.2 (sans point « roues en l\'air 
   assert.strictEqual(computeTakeoff([{ phase: 'taxi_out' }], 'LEMD', ''), null);
 });
 
-// ---------- v2.6 : contacts multiples, remise de gaz, horloges, coupures ----------
+// ---------- v2.7 : contacts multiples, remise de gaz, horloges, coupures ----------
 // Avion simulé en 1 Hz, avec flux rapide : cap au nord depuis LEMD, position cohérente avec la vitesse.
 function sim(opts = {}) {
   const t = new FlightTracker(path.join(__dirname, '..', 'renderer'));

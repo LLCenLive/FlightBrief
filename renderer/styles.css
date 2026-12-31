@@ -1647,12 +1647,12 @@ input[type=color].fr-color::-webkit-color-swatch{border:none; border-radius:4px;
 .quiz-q-grid label{display:flex; flex-direction:column; gap:3px; font-size:11px; color:var(--text-secondary);}
 .quiz-q-grid input, .quiz-q-grid select{width:100%;}
 
-/* v2.6 — contacts, remises de gaz, pauses et coupures du vol */
+/* v2.7 — contacts, remises de gaz, pauses et coupures du vol */
 .flight-events{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;}
 .flight-events.hidden{display:none;}
 .flight-events span{font-size:12px;padding:4px 9px;border:1px solid var(--hairline);border-radius:8px;color:var(--text-secondary);}
 
-/* v2.6 — message Discord */
+/* v2.7 — message Discord */
 .dc-overlay{z-index:1650;}
 .dc-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;margin-top:12px;}
 @media (max-width:820px){.dc-grid{grid-template-columns:1fr;}}
@@ -1671,7 +1671,7 @@ input[type=color].fr-color::-webkit-color-swatch{border:none; border-radius:4px;
 .dc-foot{margin-top:16px;}
 .dc-tpl-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--hairline);} .dc-tpl-row>div{min-width:0;} .dc-tpl-row .hint{margin:2px 0 0;white-space:pre-line;overflow-wrap:anywhere;}
 
-/* v2.6 — périodes du Profil et nouvelle année */
+/* v2.7 — périodes du Profil et nouvelle année */
 .pf-period{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px;}
 .pf-period .eyebrow{margin:0;} .pf-period-ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;} .pf-period-ctl select,.pf-period-ctl input{width:auto;}
 .pf-compare-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;} .pf-compare-head h3{margin:0;} .pf-compare-head select{width:auto;}
@@ -1689,7 +1689,7 @@ input[type=color].fr-color::-webkit-color-swatch{border:none; border-radius:4px;
 .db-chart{width:100%; height:auto; margin-top:8px;} .db-chart text{font-size:10px; fill:var(--text-secondary);} .db-chart .grid{stroke:var(--hairline);} .db-chart .gs{stroke:var(--phosphor); stroke-dasharray:5 5; opacity:.7;} .db-chart polyline{fill:none; stroke-width:2;} .db-chart .old{stroke:var(--text-secondary); opacity:.45; stroke-width:1.3;} .db-chart .cur{stroke:var(--accent-ifr);}
 .db-legend{display:flex; gap:16px; flex-wrap:wrap; font-size:12px; color:var(--text-secondary); margin-bottom:8px;} .db-legend span::before{content:''; display:inline-block; width:16px; height:0; border-top:2px solid var(--text-secondary); margin-right:6px; vertical-align:middle;} .db-legend .cur::before{border-color:var(--accent-ifr);} .db-legend .gs::before{border-color:var(--phosphor); border-top-style:dashed;}
 
-/* v2.6 — suivi du plan, entraînement */
+/* v2.7 — suivi du plan, entraînement */
 .ops-head{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;} .ops-head h3{margin:0;}
 .ops-line{display:flex; gap:12px; align-items:center; flex-wrap:wrap; padding:7px 12px; border-left:3px solid var(--hairline); background:rgba(255,255,255,.03); border-radius:0 8px 8px 0; margin-bottom:6px; font-size:13.5px;} .ops-line>b{min-width:110px; font-size:12px; color:var(--text-secondary);} .ops-line>span{flex:1; min-width:180px; overflow-wrap:anywhere;} .ops-line small{color:var(--text-secondary);}
 .ops-line.warn{border-color:var(--accent-vfr);} .ops-line.info{border-color:var(--accent-ifr);} .ops-line.ok{border-color:var(--phosphor);} .val.low,.hint.ops-low{color:var(--accent-vfr);}
@@ -1697,13 +1697,13 @@ input[type=color].fr-color::-webkit-color-swatch{border:none; border-radius:4px;
 #routeFix{margin:12px 0;} #routeFix summary{cursor:pointer; color:var(--text-secondary); font-size:13px; margin-bottom:8px;} #routeFix input{width:90px;}
 .tr-item{border:1px solid var(--hairline); border-radius:12px; padding:12px 14px; margin-top:10px;} .tr-head{display:flex; gap:12px; align-items:baseline; flex-wrap:wrap; margin-bottom:6px;} .tr-head span{margin-left:auto; font-size:13px; color:var(--text-secondary);} .tr-item input{width:100%; margin:8px 0;}
 
-/* v2.6 — navigation VFR, bloc-notes ATC */
+/* v2.7 — navigation VFR, bloc-notes ATC */
 #navPanel .row3{margin-top:12px;} #navRows input{width:100%; min-width:110px; padding:6px 8px;} #navRows tr.cur td{background:rgba(255,176,32,.12);} #navRows .np{white-space:nowrap;} #navRows [aria-pressed=true]{color:var(--accent-vfr);} #navTotal,#navMarksField{margin-top:10px;}
 .nav-adding{cursor:crosshair;} .nav-pt i{position:absolute; left:-7px; top:-7px; width:14px; height:14px; border-radius:50%; background:var(--accent-vfr); border:2px solid #0a0d11;} .nav-pt b{position:absolute; left:11px; top:-9px; white-space:nowrap; font-size:12px; color:#fff; text-shadow:0 0 3px #000,0 0 3px #000;}
 .an-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:0 12px;} #notesPanel textarea{width:100%;}
-/* v2.6 — continuité du hangar */
+/* v2.7 — continuité du hangar */
 .hc-place{color:var(--text-primary);} #hdPlace{margin-bottom:16px;} .ac-place{margin-top:6px;} .ac-place .btn-row{margin-top:6px; flex-wrap:wrap;}
-/* ================= v2.6 — étape du vol, mini-fenêtre, lisibilité ================= */
+/* ================= v2.7 — étape du vol, mini-fenêtre, lisibilité ================= */
 .stage{padding:14px 20px 16px;}
 .stage-steps{display:flex; gap:6px; list-style:none; margin:0 0 14px; padding:0;}
 .stage-steps li{flex:1; padding-top:7px; border-top:2px solid var(--hairline); font-family:var(--font-display); font-size:11px; font-weight:600; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
@@ -1765,28 +1765,28 @@ body.mini #miniBar{display:block; height:100vh; padding:10px 14px; background:va
 .mini-data{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:8px;}
 .mini-data select{padding:2px 0; border:0; background:var(--panel-bezel); color:var(--text-secondary); font-family:var(--font-body); font-size:11.5px; cursor:pointer;}
 .mini-data output{display:block; font-family:var(--font-mono); font-size:22px; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-/* v2.6 — veille long-courrier */
+/* v2.7 — veille long-courrier */
 .check-row{display:flex; align-items:center; gap:8px; margin:6px 0; font-size:13px;} #watchBody .ops-line .btn{margin-left:auto;} #watchBody .phase-table{margin:8px 0;}
-/* v2.6 — profil d'avion */
+/* v2.7 — profil d'avion */
 .cp-profile{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; margin:10px 0; padding:8px 12px; border:1px solid var(--hairline); border-radius:10px; font-size:13px;}
 #hgMutes .cp-group{cursor:default;} #hgMutes .cp-group label{flex:1; cursor:pointer; margin:0; text-transform:none; letter-spacing:0;} .hg-ignores{display:flex; flex-wrap:wrap; gap:2px 18px; margin:8px 0;}
 .check-row input, .cp-group input{width:auto; flex:none;} .check-row{width:fit-content; cursor:pointer; text-transform:none; letter-spacing:0;}
-/* v2.6 — partage */
+/* v2.7 — partage */
 #routeShare, #dfForm{margin:12px 0;} #routeShare summary, #dfForm summary{cursor:pointer; color:var(--text-secondary); font-size:13px; margin-bottom:8px;}
 .sh-block{border:1px solid var(--hairline); border-radius:12px; padding:12px 14px; margin-top:10px;} .sh-block h4{margin:0 0 6px; font-size:14px;} .sh-block textarea{width:100%; font-family:var(--font-mono); font-size:12px;}
 .sh-photos{display:flex; flex-wrap:wrap; gap:8px; margin:10px 0;} .sh-photos label{position:relative; margin:0;} .sh-photos img{display:block; width:150px; height:84px; object-fit:cover; border-radius:8px;} .sh-photos input{position:absolute; top:6px; left:6px; width:18px; height:18px;}
 .sh-goals{margin:6px 0; padding-left:18px; font-size:13px;}
 .view-only #routeDiscordBtn, .view-only #routeFix, .view-only #routeShare, .view-only .own-only{display:none;}
-/* v2.6 — recherche de commande */
+/* v2.7 — recherche de commande */
 #paletteOverlay{align-items:flex-start; padding-top:12vh;} .palette{max-width:620px; padding:14px;} #paletteInput{font-size:16px; padding:12px 14px;}
 #paletteList{list-style:none; margin:10px 0 0; padding:0; max-height:52vh; overflow-y:auto;} #paletteNone:empty{display:none;}
 #paletteList li{display:flex; align-items:baseline; gap:10px; padding:9px 12px; border-radius:8px; cursor:pointer; font-size:14px;} #paletteList li:hover{background:rgba(255,255,255,.05);} #paletteList li[aria-selected=true]{background:rgba(255,255,255,.11); box-shadow:inset 3px 0 0 var(--accent-vfr);}
 #paletteList small{color:var(--text-secondary); font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0;} #paletteList em, #paletteList kbd{margin-left:auto; flex:none; font-style:normal; font-size:12px; color:var(--text-secondary); font-family:inherit;}
 .pal-found{outline:2px solid var(--accent-vfr); outline-offset:4px; border-radius:6px;}
-/* v2.6 — sous-titres du copilote */
+/* v2.7 — sous-titres du copilote */
 #cpCaption{position:fixed; left:50%; bottom:20px; transform:translateX(-50%); z-index:2600; width:max-content; max-width:min(760px, calc(100vw - 32px)); padding:10px 18px; border-radius:10px; background:rgba(0,0,0,.88); color:#fff; font:600 18px/1.4 var(--font-body); text-align:center; text-wrap:balance; pointer-events:none;}
 body.mini #cpCaption{bottom:0; max-width:none; width:100%; height:60px; padding:2px 12px; border-radius:0; display:grid; place-items:center; font-size:13px; line-height:1.35;} body.mini #cpCaption.hidden{display:none;}
-/* v2.6 — vol de groupe */
+/* v2.7 — vol de groupe */
 #grForm{margin:12px 0;} #grForm summary{cursor:pointer; color:var(--text-secondary); font-size:13px; margin-bottom:8px;}
 .gr-row{display:grid; grid-template-columns:1.2fr 1.4fr 120px auto; gap:8px; margin-bottom:8px;} @media (max-width:640px){.gr-row{grid-template-columns:1fr 1fr;}}
 .gr-mk i{background:#c79bff; opacity:.75;} .gr-mk.on i{opacity:1; box-shadow:0 0 0 5px rgba(199,155,255,.35);}

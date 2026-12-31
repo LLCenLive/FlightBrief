@@ -176,7 +176,7 @@ function renderTopList(targetId, items, keyFn, limit, accent){
 
 const _profileCoordsRequested = new Set();
 function renderProfileStats(){
-  const flights = window.FBv26 ? FBv26.flights() : db.logbook; // v2.6 : période choisie en haut du Profil
+  const flights = window.FBv26 ? FBv26.flights() : db.logbook; // v2.7 : période choisie en haut du Profil
   const sum = FBYear.summary(flights, cachedAirportLookup), totalMin = sum.min, totalDistance = sum.nm, longest = sum.longest;
   el('pfStatFlights').textContent = flights.length;
 

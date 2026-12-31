@@ -52,7 +52,7 @@ const defaultUserProfile = {
 
 let db = { logbook: [], careers: [], hangar: [], mobile: { enabled:false }, theme: {...defaultTheme}, simbriefUsername: '', ofp: null, trackFollow: true, updateDismissed: '', lastSeenVersion: '', liveOverlay: {...defaultLiveOverlay, fields:{...defaultLiveOverlay.fields}, labels:{...defaultLiveOverlay.labels}, custom:{...defaultLiveOverlay.custom}, style:{...defaultLiveOverlay.style}, order:[...defaultLiveOverlay.order], positions:{}}, userProfile: {...defaultUserProfile} };
 
-/* v2.6 — Trajets GPS : ils pèsent 97 % des données et ne changent plus une fois le vol enregistré.
+/* v2.7 — Trajets GPS : ils pèsent 97 % des données et ne changent plus une fois le vol enregistré.
    L'appli de bureau les garde dans le processus principal (backups.js) : `trackData.path` va les
    chercher au premier accès, et une sauvegarde n'envoie que leur repère. En ligne : inchangé. */
 const _trackKeys = new WeakMap(); // trackData -> repère de son trajet

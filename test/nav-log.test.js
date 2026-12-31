@@ -1,4 +1,4 @@
-// v2.6 — Journal de navigation VFR : node --test
+// v2.7 — Journal de navigation VFR : node --test
 const test = require('node:test');
 const assert = require('node:assert');
 const N = require('../renderer/nav-log.js');

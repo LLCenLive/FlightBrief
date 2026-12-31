@@ -1,5 +1,5 @@
 /* =========================================================
-   FlightBrief 2.6 — veille long-courrier : prochains événements et réveil
+   FlightBrief 2.7 — veille long-courrier : prochains événements et réveil
    ---------------------------------------------------------
    Fonctions pures, testées dans test/long-haul.test.js. L'affichage est dans watch-ui.js.
    ========================================================= */

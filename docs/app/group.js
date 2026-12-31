@@ -1,5 +1,5 @@
 /* =========================================================
-   FlightBrief 2.6 — vol de groupe : points de rendez-vous et avancée de chacun
+   FlightBrief 2.7 — vol de groupe : points de rendez-vous et avancée de chacun
    ---------------------------------------------------------
    Points : { name, icao, lat, lon, at }. icao : on s'y pose ; sans icao : rendez-vous en vol.
    at : heure prévue (ms) ou null. Fonctions pures, testées dans test/group.test.js.

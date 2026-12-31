@@ -1,4 +1,4 @@
-// v2.6 — étape du vol, place de la fenêtre, contrastes : node --test
+// v2.7 — étape du vol, place de la fenêtre, contrastes : node --test
 const test = require('node:test');
 const assert = require('node:assert');
 const { stage, nextTourLeg, contrast, readable, inkOn } = require('../renderer/flight-stage.js');

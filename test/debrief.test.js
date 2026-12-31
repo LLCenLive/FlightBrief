@@ -1,4 +1,4 @@
-// v2.6 — Débrief de l'approche et comparaison : node --test
+// v2.7 — Débrief de l'approche et comparaison : node --test
 const test = require('node:test');
 const assert = require('node:assert');
 const D = require('../renderer/debrief.js');

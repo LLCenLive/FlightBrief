@@ -1,4 +1,4 @@
-// v2.6 — Stockage : trajets GPS gardés à part, format du fichier inchangé : node --test
+// v2.7 — Stockage : trajets GPS gardés à part, format du fichier inchangé : node --test
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs'), os = require('os'), path = require('path');

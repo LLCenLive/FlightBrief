@@ -1,5 +1,5 @@
 /* =========================================================
-   FlightBrief 2.6 — profil d'un avion du hangar (add-on)
+   FlightBrief 2.7 — profil d'un avion du hangar (add-on)
    ---------------------------------------------------------
    a.profile = { units, vapp, fixedGear, mute: [], ignore: [], notes }, tout est facultatif.
    mute : annonces du copilote que l'avion fait déjà. ignore : états que l'add-on transmet mal.

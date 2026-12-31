@@ -353,7 +353,7 @@
 .nav-links a[aria-current]{color:var(--text, #fff);}
 .nav-links a{white-space:nowrap;}
 
-/* v2.6 — compatibilité, empreinte, premier écran sur téléphone */
+/* v2.7 — compatibilité, empreinte, premier écran sur téléphone */
 .hidden{display:none !important;}
 .news-all{text-align:center; margin:22px 0 0;} .news-all a,.dl-step a{color:var(--sun);}
 .plat-scroll{overflow-x:auto; border:1px solid var(--line); border-radius:var(--r-md); background:var(--card);}

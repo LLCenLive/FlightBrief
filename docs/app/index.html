@@ -4,16 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="icon.png">
-<script src="online.js?v=2.5.0"></script>
-<script src="i18n.js?v=2.5.0"></script>
-<script src="i18n/translations.js?v=2.5.0"></script>
+<script src="online.js?v=2.7.0"></script>
+<script src="i18n.js?v=2.7.0"></script>
+<script src="i18n/translations.js?v=2.7.0"></script>
 <script>FBI18N.use(window.fbLang || navigator.language); FBI18N.start(document);</script>
 <title>FlightBrief</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Sora:wght@400;600;700&family=Rajdhani:wght@500;600;700&family=Oswald:wght@400;500;600&family=Chakra+Petch:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Work+Sans:wght@400;500;600;700&family=Nunito+Sans:wght@400;600;700;800&family=Roboto:wght@300;400;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=2.5.0">
-<link rel="stylesheet" href="styles.css?v=2.5.0">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=2.7.0">
+<link rel="stylesheet" href="styles.css?v=2.7.0">
 </head>
 <body>
 
@@ -1105,7 +1105,7 @@
       <div class="hint" style="margin-top:8px;">Source : X-Plane Scenery Gateway. La première recherche d'un grand aéroport peut prendre quelques secondes.</div>
     </div>
 
-    <!-- v2.6 — entraînement -->
+    <!-- v2.7 — entraînement -->
     <div class="card-panel desktop-only" id="trCard">
       <h3>🎯 Entraînement <i class="info-tip" tabindex="0" data-tip="Trois atterrissages sur la même piste, puis leur régularité. FlightBrief compte tes atterrissages enregistrés. Il ne replace pas l'avion dans le simulateur."></i></h3>
       <form class="row3" onsubmit="event.preventDefault();FBOpsUi.trainNew()">
@@ -1118,7 +1118,7 @@
       <div id="trList"></div>
     </div>
 
-    <!-- v2.6 — défis à partager -->
+    <!-- v2.7 — défis à partager -->
     <div class="card-panel" id="dfCard">
       <h3>🏁 Défis à partager</h3>
       <p class="hint">Un petit fichier à envoyer à qui tu veux : trajet, avion proposé et critères. Chacun le relève chez soi, sans compte.</p>
@@ -1145,7 +1145,7 @@
       <div id="dfList"></div>
     </div>
 
-    <!-- v2.6 — vol de groupe -->
+    <!-- v2.7 — vol de groupe -->
     <div class="card-panel" id="grCard">
       <h3>👥 Vol de groupe</h3>
       <p class="hint">Prépare des étapes et des rendez-vous, puis envoie le fichier aux autres. En vol, chacun voit où en est le groupe.</p>
@@ -2314,78 +2314,78 @@
   </div>
 </div>
 
-<script src="vendor/leaflet/leaflet.js?v=2.5.0"></script>
-<script src="vendor/three/three.min.js?v=2.5.0"></script>
-<script src="vendor/three/OrbitControls.js?v=2.5.0"></script>
-<script src="vendor/qrcode.js?v=2.5.0"></script>
-<script src="fb-shared.js?v=2.5.0"></script>
-<script src="year-stats.js?v=2.5.0"></script>
-<script src="debrief.js?v=2.5.0"></script>
-<script src="flight-ops.js?v=2.5.0"></script>
-<script src="flight-stage.js?v=2.5.0"></script>
-<script src="long-haul.js?v=2.5.0"></script>
-<script src="aircraft-profile.js?v=2.5.0"></script>
-<script src="nav-log.js?v=2.5.0"></script>
-<script src="changelog.js?v=2.5.0"></script>
-<script src="bug-ui.js?v=2.5.0"></script>
-<script src="app/core.js?v=2.5.0"></script>
-<script src="app/storage.js?v=2.5.0"></script>
-<script src="app/shell.js?v=2.5.0"></script>
-<script src="app/briefing.js?v=2.5.0"></script>
-<script src="app/simbrief.js?v=2.5.0"></script>
-<script src="app/updates.js?v=2.5.0"></script>
-<script src="app/live-overlay.js?v=2.5.0"></script>
-<script src="app/logbook.js?v=2.5.0"></script>
-<script src="app/career.js?v=2.5.0"></script>
-<script src="app/tours.js?v=2.5.0"></script>
-<script src="app/hangar.js?v=2.5.0"></script>
-<script src="app/track-map.js?v=2.5.0"></script>
-<script src="app/replay.js?v=2.5.0"></script>
-<script src="app/tools.js?v=2.5.0"></script>
-<script src="app/weather.js?v=2.5.0"></script>
-<script src="app/theme.js?v=2.5.0"></script>
-<script src="app/profile.js?v=2.5.0"></script>
-<script src="app/globe.js?v=2.5.0"></script>
-<script src="app/mobile-link.js?v=2.5.0"></script>
-<script src="app/guide.js?v=2.5.0"></script>
-<script src="app/start.js?v=2.5.0"></script>
-<script src="app/ui-kit.js?v=2.5.0"></script>
-<script src="app/eta.js?v=2.5.0"></script>
-<script src="app/alerts.js?v=2.5.0"></script>
-<script src="app/landing-card.js?v=2.5.0"></script>
-<script src="app/achievements.js?v=2.5.0"></script>
-<script src="app/approach-3d.js?v=2.5.0"></script>
-<script src="app/atc.js?v=2.5.0"></script>
-<script src="app/brief-map.js?v=2.5.0"></script>
-<script src="app/overlay-layout.js?v=2.5.0"></script>
-<script src="app/shots.js?v=2.5.0"></script>
-<script src="app/watch-reminder.js?v=2.5.0"></script>
-<script src="app/backups.js?v=2.5.0"></script>
-<script src="app/one-click-update.js?v=2.5.0"></script>
-<script src="app/twitch.js?v=2.5.0"></script>
-<script src="app/plane-icon.js?v=2.5.0"></script>
-<script src="v15.js?v=2.5.0"></script>
-<script src="cabin-ui.js?v=2.5.0"></script>
-<script src="logimport.js?v=2.5.0"></script>
-<script src="copilot.js?v=2.5.0"></script>
-<script src="v17.js?v=2.5.0"></script>
-<script src="v18.js?v=2.5.0"></script>
-<script src="v21.js?v=2.5.0"></script>
-<script src="photo.js?v=2.5.0"></script>
-<script src="discord-text.js?v=2.5.0"></script>
-<script src="v23.js?v=2.5.0"></script>
-<script src="v26.js?v=2.5.0"></script>
-<script src="ops-ui.js?v=2.5.0"></script>
-<script src="nav-ui.js?v=2.5.0"></script>
-<script src="hangar-ui.js?v=2.5.0"></script>
-<script src="aircraft-ui.js?v=2.5.0"></script>
-<script src="stage-ui.js?v=2.5.0"></script>
-<script src="watch-ui.js?v=2.5.0"></script>
-<script src="share.js?v=2.5.0"></script>
-<script src="share-ui.js?v=2.5.0"></script>
-<script src="group.js?v=2.5.0"></script>
-<script src="group-ui.js?v=2.5.0"></script>
-<script src="palette.js?v=2.5.0"></script>
+<script src="vendor/leaflet/leaflet.js?v=2.7.0"></script>
+<script src="vendor/three/three.min.js?v=2.7.0"></script>
+<script src="vendor/three/OrbitControls.js?v=2.7.0"></script>
+<script src="vendor/qrcode.js?v=2.7.0"></script>
+<script src="fb-shared.js?v=2.7.0"></script>
+<script src="year-stats.js?v=2.7.0"></script>
+<script src="debrief.js?v=2.7.0"></script>
+<script src="flight-ops.js?v=2.7.0"></script>
+<script src="flight-stage.js?v=2.7.0"></script>
+<script src="long-haul.js?v=2.7.0"></script>
+<script src="aircraft-profile.js?v=2.7.0"></script>
+<script src="nav-log.js?v=2.7.0"></script>
+<script src="changelog.js?v=2.7.0"></script>
+<script src="bug-ui.js?v=2.7.0"></script>
+<script src="app/core.js?v=2.7.0"></script>
+<script src="app/storage.js?v=2.7.0"></script>
+<script src="app/shell.js?v=2.7.0"></script>
+<script src="app/briefing.js?v=2.7.0"></script>
+<script src="app/simbrief.js?v=2.7.0"></script>
+<script src="app/updates.js?v=2.7.0"></script>
+<script src="app/live-overlay.js?v=2.7.0"></script>
+<script src="app/logbook.js?v=2.7.0"></script>
+<script src="app/career.js?v=2.7.0"></script>
+<script src="app/tours.js?v=2.7.0"></script>
+<script src="app/hangar.js?v=2.7.0"></script>
+<script src="app/track-map.js?v=2.7.0"></script>
+<script src="app/replay.js?v=2.7.0"></script>
+<script src="app/tools.js?v=2.7.0"></script>
+<script src="app/weather.js?v=2.7.0"></script>
+<script src="app/theme.js?v=2.7.0"></script>
+<script src="app/profile.js?v=2.7.0"></script>
+<script src="app/globe.js?v=2.7.0"></script>
+<script src="app/mobile-link.js?v=2.7.0"></script>
+<script src="app/guide.js?v=2.7.0"></script>
+<script src="app/start.js?v=2.7.0"></script>
+<script src="app/ui-kit.js?v=2.7.0"></script>
+<script src="app/eta.js?v=2.7.0"></script>
+<script src="app/alerts.js?v=2.7.0"></script>
+<script src="app/landing-card.js?v=2.7.0"></script>
+<script src="app/achievements.js?v=2.7.0"></script>
+<script src="app/approach-3d.js?v=2.7.0"></script>
+<script src="app/atc.js?v=2.7.0"></script>
+<script src="app/brief-map.js?v=2.7.0"></script>
+<script src="app/overlay-layout.js?v=2.7.0"></script>
+<script src="app/shots.js?v=2.7.0"></script>
+<script src="app/watch-reminder.js?v=2.7.0"></script>
+<script src="app/backups.js?v=2.7.0"></script>
+<script src="app/one-click-update.js?v=2.7.0"></script>
+<script src="app/twitch.js?v=2.7.0"></script>
+<script src="app/plane-icon.js?v=2.7.0"></script>
+<script src="v15.js?v=2.7.0"></script>
+<script src="cabin-ui.js?v=2.7.0"></script>
+<script src="logimport.js?v=2.7.0"></script>
+<script src="copilot.js?v=2.7.0"></script>
+<script src="v17.js?v=2.7.0"></script>
+<script src="v18.js?v=2.7.0"></script>
+<script src="v21.js?v=2.7.0"></script>
+<script src="photo.js?v=2.7.0"></script>
+<script src="discord-text.js?v=2.7.0"></script>
+<script src="v23.js?v=2.7.0"></script>
+<script src="v26.js?v=2.7.0"></script>
+<script src="ops-ui.js?v=2.7.0"></script>
+<script src="nav-ui.js?v=2.7.0"></script>
+<script src="hangar-ui.js?v=2.7.0"></script>
+<script src="aircraft-ui.js?v=2.7.0"></script>
+<script src="stage-ui.js?v=2.7.0"></script>
+<script src="watch-ui.js?v=2.7.0"></script>
+<script src="share.js?v=2.7.0"></script>
+<script src="share-ui.js?v=2.7.0"></script>
+<script src="group.js?v=2.7.0"></script>
+<script src="group-ui.js?v=2.7.0"></script>
+<script src="palette.js?v=2.7.0"></script>
 <script>
 // v1.7 — choix de la langue (Profil et accueil) : enregistré par l'appli, puis rechargement de l'interface.
 document.querySelectorAll('select.fb-lang').forEach(sel => {

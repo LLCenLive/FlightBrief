@@ -1,6 +1,6 @@
 # Audit 2.5 : ce qui a été vérifié et corrigé
 
-| Constat | Vérifié dans le code | État en 2.6 |
+| Constat | Vérifié dans le code | État en 2.7 |
 |---|---|---|
 | Tout le carnet renvoyé à chaque enregistrement | Oui, 2 s de blocage | Corrigé |
 | Phases recalculées depuis le début à chaque point | Oui | Corrigé |

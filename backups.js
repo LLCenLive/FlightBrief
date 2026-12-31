@@ -14,7 +14,7 @@
 const fs = require('fs');
 const path = require('path');
 
-// v2.6 — Les trajets GPS (97 % du fichier) ne changent plus une fois le vol enregistré. Ils restent
+// v2.7 — Les trajets GPS (97 % du fichier) ne changent plus une fois le vol enregistré. Ils restent
 // ici, en octets, et tout le reste circule sous forme de texte où chaque trajet est remplacé par un
 // repère {"$ref":"clé"}. Le fichier sur le disque, lui, garde exactement son format d'avant.
 // Dans un texte JSON, un guillemet à l'intérieur d'une chaîne est toujours échappé (\") : ces motifs
@@ -82,7 +82,7 @@ class DataStore {
     fs.renameSync(tmp, this.file);
   }
 
-  /* ---- v2.6 — données sans les trajets ---- */
+  /* ---- v2.7 — données sans les trajets ---- */
   // Lit le fichier et sépare les trajets. Renvoie le texte JSON allégé (null : première utilisation).
   load() {
     this._restored = false;

@@ -1,4 +1,4 @@
-// v2.6 — Page de téléchargement : version affichée, choix de la release, liens : node --test
+// v2.7 — Page de téléchargement : version affichée, choix de la release, liens : node --test
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');

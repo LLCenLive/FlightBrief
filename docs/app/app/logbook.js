@@ -32,7 +32,7 @@ function populateCareerSelect(){
   sel.value = current;
 }
 
-// v2.6 : le formulaire ne s'ouvre qu'à la demande, l'historique reste en haut de la page.
+// v2.7 : le formulaire ne s'ouvre qu'à la demande, l'historique reste en haut de la page.
 function logbookFormOpen(){
   el('logbookForm').classList.remove('hidden');
   el('logbookFormTitle').focus({ preventScroll: true });
@@ -246,7 +246,7 @@ function renderLogbook(){
       </div></td>
     </tr>`;
   };
-  // v2.6 : 100 lignes à la fois, la suite arrive en défilant (la mise en page d'un gros carnet figeait l'onglet).
+  // v2.7 : 100 lignes à la fois, la suite arrive en défilant (la mise en page d'un gros carnet figeait l'onglet).
   let shown = 0;
   const more = () => {
     const btn = rows.querySelector('.lb-more'); if(btn) btn.remove();

@@ -1,5 +1,5 @@
 /* =========================================================
-   FlightBrief 2.6 — panneau « Suivi du plan » du Briefing, entraînement, correction des touchers
+   FlightBrief 2.7 — panneau « Suivi du plan » du Briefing, entraînement, correction des touchers
    Calculs dans flight-ops.js.
    ========================================================= */
 (function(){

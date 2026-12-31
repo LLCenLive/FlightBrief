@@ -27,7 +27,7 @@
 
 ## Protocole d'essai manuel
 
-Aucun de ces essais n'a été fait pendant le développement de la 2.6. Exporter ses données avant de commencer.
+Aucun de ces essais n'a été fait pendant le développement de la 2.7. Exporter ses données avant de commencer.
 
 - [ ] **MSFS 2020 et 2024** : un vol complet ; deux touch-and-go puis un complet (3 touchers, 0 rebond) ; une remise de gaz ; une pause de 10 min (non comptée) ; accélération ×4.
 - [ ] **Liaison** : fermer puis rouvrir le simulateur en vol, reprise en moins de 30 min.
@@ -52,12 +52,12 @@ Aucun de ces essais n'a été fait pendant le développement de la 2.6. Exporter
 - [ ] **Stream Deck, téléphone, EFB de MSFS 2024** : affichage et actions pendant un vol. Touche « Mini-fenêtre » (plugin réinstallé) : simulateur au premier plan, FlightBrief ouvert puis réduit ; le simulateur garde le clavier.
 - [ ] **Vol de groupe** : fichier ouvert sur un autre PC (autre fuseau si possible), deux pilotes connectés à VATSIM ou IVAO ; distances, heures et passage au point suivant après une attente en vol et après une escale.
 - [ ] **Nouvelle année** : passer minuit appli ouverte, en vol puis au sol.
-- [ ] **Mise à jour** : installer la 2.6 sur une 2.5 avec un vrai carnet, vérifier vols et trajets, puis restaurer une sauvegarde.
+- [ ] **Mise à jour** : installer la 2.7 sur une 2.5 avec un vrai carnet, vérifier vols et trajets, puis restaurer une sauvegarde.
 
-## Publier la 2.6.0
+## Publier la 2.7.0
 
-1. Mettre `2.6.0` dans `package.json` et `package-lock.json`, ajuster la date dans `renderer/changelog.js`.
+1. Version déjà à `2.7.0` dans `package.json` et `package-lock.json` ; ajuster la date dans `renderer/changelog.js`.
 2. Si l'interface a changé, `npm run site-shots` (captures) et `npm run site-video` (vidéo, ffmpeg nécessaire), puis tout regarder. Puis `node scripts/build-docs.js`, `node scripts/build-web.js`, `npm test`, `node scripts/check-build.js`.
-3. Commit, push, attendre l'action « Tests » au vert, puis tag `v2.6.0`. Le tag relance les tests ; s'ils passent, il construit et publie.
+3. Commit, push, attendre l'action « Tests » au vert, puis pousser le tag `v2.7.0` (posé en local ; le déplacer s'il y a eu un commit depuis). Le tag relance les tests ; s'ils passent, il construit et publie.
 
 Pousser `docs/` met aussi à jour la version web, avant même la sortie de l'appli.

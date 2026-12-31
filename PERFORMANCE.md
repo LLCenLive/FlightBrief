@@ -2,7 +2,7 @@
 
 Mesures faites sur le PC du créateur (écran 144 Hz), avec une copie de ses données : 434 vols, 53 Mo. Référence : 2.5.0. Elles ne disent rien d'un autre PC, sauf la ligne « processeur ralenti ».
 
-| Mesure (médiane) | 2.5.0 | 2.6 |
+| Mesure (médiane) | 2.5.0 | 2.7 |
 |---|---|---|
 | Appli prête | 7 927 ms | 1 553 ms |
 | Enregistrement, interface bloquée | 2 087 ms | 9 ms |
@@ -15,7 +15,7 @@ Mesures faites sur le PC du créateur (écran 144 Hz), avec une copie de ses don
 
 L'import est mesuré avec une réponse SimBrief enregistrée : le temps du réseau s'y ajoute. L'écriture sur le disque continue en arrière-plan après l'enregistrement.
 
-## Carte (2.6 seulement, pas de mesure de la 2.5.0)
+## Carte (2.7 seulement, pas de mesure de la 2.5.0)
 
 | Scénario | Images/s | Processeur ralenti 4 fois |
 |---|---|---|

@@ -2969,7 +2969,7 @@ Retouche photo dans l'appli : filtres, recadrage, exposition, contraste, saturat
 Watermark sur les nouvelles captures : logo, ton nom et FlightBrief, chaque élément se retire dans la retouche. À couper dans les réglages des captures.	Watermark on new screenshots: logo, your name and FlightBrief, each can be removed in the editor. Turn it off in the screenshot settings.	Marca de agua en las nuevas capturas: logo, tu nombre y FlightBrief, cada elemento se quita en el editor. Se desactiva en los ajustes de capturas.
 Discord : publie tes captures et tes cartes d'atterrissage dans ton salon, d'un clic ou automatiquement (Réglages → Application).	Discord: post your screenshots and landing cards to your channel, in one click or automatically (Settings → App).	Discord: publica tus capturas y tarjetas de aterrizaje en tu canal, con un clic o automáticamente (Ajustes → Aplicación).
 Outils : trouve un parking à la taille de ton avion, en priorité ceux que ta compagnie utilise dans la réalité, avec la carte.	Tools: find a stand that fits your aircraft, first among those your airline uses in real life, with a map.	Herramientas: encuentra un estacionamiento del tamaño de tu avión, con prioridad a los que tu compañía usa en la realidad, con mapa.
-# v2.6
+# v2.7
 (en ligne)	(online)	(en línea)
 1 remise de gaz	1 go-around	1 motor y al aire
 Afficher la suite ({0})	Show more ({0})	Mostrar más ({0})
@@ -3068,7 +3068,7 @@ Route	Route	Ruta
 Écart	Difference	Diferencia
 Du	From	Desde
 Au	To	Hasta
-# v2.6 — débrief
+# v2.7 — débrief
 Débrief	Debrief	Debrief
 Point fort	Strength	Punto fuerte
 À travailler	To work on	Por mejorar
@@ -3105,7 +3105,7 @@ Garde les yeux au bout de la piste pendant l'arrondi pour tenir l'axe.	Look at t
 Toucher à {0} ft/min	Touchdown at {0} ft/min	Toque a {0} ft/min
 Commence l'arrondi un peu plus tôt et garde un vario constant jusque-là.	Start the flare a little earlier and keep a steady descent rate until then.	Empieza la recogida un poco antes y mantén un variómetro constante hasta entonces.
 Toucher doux	Smooth touchdown	Toque suave
-# v2.6.0 — nouveautés
+# v2.7.0 — nouveautés
 Nouvelle année, débrief d'approche, messages Discord et appli bien plus rapide	New year, approach debrief, Discord messages and a much faster app	Año nuevo, debrief de aproximación, mensajes de Discord y una app mucho más rápida
 Nouvelle année : au premier lancement de l'année, une fenêtre présente ton bilan et te propose de repartir sur une nouvelle année, sans rien effacer.	New year: on the first launch of the year, a window shows your review and offers to start a new year, without erasing anything.	Año nuevo: en el primer inicio del año, una ventana muestra tu balance y te propone empezar un nuevo año, sin borrar nada.
 Profil par période : cette année, l'année précédente, depuis toujours ou des dates au choix, et comparaison entre deux années.	Profile by period: this year, last year, all time or dates of your choice, and a comparison between two years.	Perfil por período: este año, el año anterior, desde siempre o las fechas que elijas, y comparación entre dos años.
@@ -3390,7 +3390,7 @@ ex : vitesses du manuel de l'éditeur, version 2.1	e.g. speeds from the develope
 États mal transmis par l'add-on	States the add-on reports incorrectly	Estados que el add-on transmite mal
 États non utilisés	States not used	Estados no usados
 Profil par avion dans le Hangar : unités de carburant, vitesse d'approche, immatriculation, et les annonces que ton add-on fait déjà, pour que le copilote ne les répète pas.	Profile per aircraft in the Hangar: fuel units, approach speed, registration, and the callouts your add-on already makes, so the copilot doesn't repeat them.	Perfil por avión en el Hangar: unidades de combustible, velocidad de aproximación, matrícula y los avisos que tu add-on ya hace, para que el copiloto no los repita.
-# v2.6 — partage
+# v2.7 — partage
 1 essai	1 attempt	1 intento
 Ajouter quand même	Add anyway	Añadir de todos modos
 Ajouter à mon carnet	Add to my logbook	Añadir a mi libro de vuelo
@@ -3502,7 +3502,7 @@ piste {0}	runway {0}	pista {0}
 Partager un vol : trace, phases, toucher et photos choisies dans un seul fichier, à rouvrir dans FlightBrief avec un aperçu et la détection des doublons ; l'indicatif et les remarques ne partent que si tu les joins.	Share a flight: track, phases, touchdown and chosen photos in a single file, opened in FlightBrief with a preview and duplicate detection; callsign and remarks are only sent if you include them.	Compartir un vuelo: traza, fases, toma de contacto y fotos elegidas en un solo archivo, que se abre en FlightBrief con vista previa y detección de duplicados; el indicativo y las observaciones solo se envían si los incluyes.
 PIREP à copier et chapitres YouTube tirés du vol, calés sur ta vidéo, avec un conducteur de montage.	PIREP to copy and YouTube chapters taken from the flight, lined up with your video, plus an editing rundown.	PIREP para copiar y capítulos de YouTube sacados del vuelo, ajustados a tu vídeo, con un guion de montaje.
 Défis à partager : un petit fichier avec trajet, avion proposé et critères, comparés à tes atterrissages (Outils, ou depuis un vol).	Challenges to share: a small file with route, suggested aircraft and criteria, compared with your landings (Tools, or from a flight).	Desafíos para compartir: un pequeño archivo con ruta, avión propuesto y criterios, comparados con tus aterrizajes (Herramientas, o desde un vuelo).
-# v2.6 — recherche de commande
+# v2.7 — recherche de commande
 Rechercher une commande — Ctrl+K	Search for a command — Ctrl+K	Buscar un comando — Ctrl+K
 Rechercher une commande	Search for a command	Buscar un comando
 Recherche	Search	Buscar
@@ -3523,7 +3523,7 @@ Recherche de commande : Ctrl+K ouvre une recherche qui mène à un panneau, à u
 Outils — Ctrl+2	Tools — Ctrl+2	Herramientas — Ctrl+2
 Outil Live — Ctrl+6	Live tool — Ctrl+6	Herramienta Live — Ctrl+6
 🛟 Sauvegardes automatiques	🛟 Automatic backups	🛟 Copias de seguridad automáticas
-# v2.6 — unités
+# v2.7 — unités
 Unités	Units	Unidades
 Le profil d'un avion du Hangar passe avant le réglage du carburant. Les altitudes, les vitesses et les distances de vol restent en pieds, en nœuds et en milles nautiques.	A Hangar aircraft's profile takes priority over the fuel setting. Altitudes, speeds and flight distances stay in feet, knots and nautical miles.	El perfil de un avión del Hangar tiene prioridad sobre el ajuste de combustible. Las altitudes, las velocidades y las distancias de vuelo siguen en pies, nudos y millas náuticas.
 Comme dans les Réglages	Same as in Settings	Como en los Ajustes
@@ -3540,12 +3540,12 @@ Unités au choix, quelle que soit la langue : kg ou lbs, pieds ou mètres pour l
 {0} m à droite de l'axe en passant 500 ft	{0} m right of centreline passing 500 ft	{0} m a la derecha del eje al pasar 500 ft
 {0} m à gauche de l'axe en passant 500 ft	{0} m left of centreline passing 500 ft	{0} m a la izquierda del eje al pasar 500 ft
 🛩️ Simulateur	🛩️ Simulator	🛩️ Simulador
-# v2.6 — sous-titres
+# v2.7 — sous-titres
 Sous-titres des annonces	Callout subtitles	Subtítulos de los avisos
 Affiche chaque annonce en bas de FlightBrief pendant que le copilote la dit, et dans la mini-fenêtre. Fonctionne aussi avec le volume à zéro.	Shows each callout at the bottom of FlightBrief while the copilot says it, and in the mini window. Also works with the volume at zero.	Muestra cada aviso en la parte inferior de FlightBrief mientras el copiloto lo dice, y en la miniventana. También funciona con el volumen a cero.
 Sous-titres du copilote : chaque annonce peut s'afficher pendant qu'il la dit, aussi dans la mini-fenêtre.	Copilot subtitles: each callout can be shown while it is spoken, in the mini window too.	Subtítulos del copiloto: cada aviso puede mostrarse mientras lo dice, también en la miniventana.
 Stream Deck : une touche affiche ou retire la mini-fenêtre, même quand FlightBrief est réduit (réinstalle le plugin pour l'avoir).	Stream Deck: a key shows or hides the mini window, even when FlightBrief is minimised (reinstall the plugin to get it).	Stream Deck: una tecla muestra u oculta la miniventana, incluso con FlightBrief minimizado (reinstala el plugin para tenerla).
-# v2.6 — vol de groupe
+# v2.7 — vol de groupe
 Ajoute ton CID VATSIM ou ton VID IVAO dans le Profil, et tes amis dans le Briefing, pour les proposer ici.	Add your VATSIM CID or IVAO VID in the Profile, and your friends in the Briefing, to offer them here.	Añade tu CID de VATSIM o tu VID de IVAO en el Perfil, y a tus amigos en el Briefing, para proponerlos aquí.
 Ajouter un point	Add a point	Añadir un punto
 Ajouter à mes amis les pilotes que je n'ai pas encore ({0}), pour les voir sur la carte	Add to my friends the pilots I don't have yet ({0}), to see them on the map	Añadir a mis amigos los pilotos que aún no tengo ({0}), para verlos en el mapa

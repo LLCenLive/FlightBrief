@@ -22,7 +22,7 @@
     const crossDown = (prev, cur, h) => prev != null && cur != null && prev > h && cur <= h;
     const crossUp = (prev, cur, h) => prev != null && cur != null && prev < h && cur >= h;
 
-    // v2.6 — Critères vérifiés en finale. « Stabilisé » n'est annoncé que si tous sont connus :
+    // v2.7 — Critères vérifiés en finale. « Stabilisé » n'est annoncé que si tous sont connus :
     // sans vitesse d'approche (réglage vapp) ou sans état du train, on donne seulement la hauteur.
     function stability(t, ctx) {
       const s = t.sys || {}, c = ctx.cfg, why = [], ias = t.iasKt;

@@ -15,7 +15,7 @@ const nm = (a, b) => FBShared.haversineNm(a.lat, a.lon, b.lat, b.lon);
 const etaState = { arrIcao: null, arr: null, lastVs: [] };
 
 function routeOfp(arrIcao, depIcao){
-  const nav = window.FBNavUi && FBNavUi.route(); // v2.6 : repères VFR posés à la main
+  const nav = window.FBNavUi && FBNavUi.route(); // v2.7 : repères VFR posés à la main
   if(nav) return nav;
   const o = db.ofp;
   if(!o || !Array.isArray(o.navlog) || o.navlog.length < 2) return null;
@@ -78,7 +78,7 @@ function computeEta(t){
   if(out.todNm != null && out.todNm <= 0){ out.todState = vsAvg < -300 ? 'passed' : 'now'; out.todNm = 0; }
   if(out.todState !== 'passed' && vsAvg < -700 && (t.altFt || 0) < ((db.ofp && db.ofp.cruiseAltFt) || 99999) - 2000 && out.todNm != null && out.todNm < 40) out.todState = 'passed';
   if(gs >= 50 && out.remainingNm != null){
-    const rate = window.FBLong ? FBLong.rateOf(t.sys && t.sys.simRate) : 1; // v2.6 : minutes réelles, même en temps accéléré
+    const rate = window.FBLong ? FBLong.rateOf(t.sys && t.sys.simRate) : 1; // v2.7 : minutes réelles, même en temps accéléré
     out.etaMin = out.remainingNm / gs * 60 / rate;
     out.etaIso = new Date(Date.now() + out.etaMin * 60000).toISOString();
     if(out.todNm != null && out.todState !== 'passed') out.todMin = out.todNm / gs * 60 / rate;

@@ -1,5 +1,5 @@
 /* =========================================================
-   FlightBrief 2.6 — partage : vol complet, défi, PIREP à copier, chapitres vidéo
+   FlightBrief 2.7 — partage : vol complet, défi, PIREP à copier, chapitres vidéo
    ---------------------------------------------------------
    Un fichier partagé (.fbflight, .fbchallenge) est du JSON lisible. À la lecture, il peut venir de
    n'importe qui : seuls les champs connus passent, avec leur type, et aucun texte ne peut devenir du HTML.

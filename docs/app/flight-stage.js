@@ -1,5 +1,5 @@
 /* =========================================================
-   FlightBrief 2.6 — à quelle étape du vol en est-on ?
+   FlightBrief 2.7 — à quelle étape du vol en est-on ?
    ---------------------------------------------------------
    Fonctions pures, testées dans test/flight-stage.test.js. L'affichage est dans stage-ui.js.
    ========================================================= */

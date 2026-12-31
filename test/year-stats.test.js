@@ -1,4 +1,4 @@
-// v2.6 — Périodes, bilan annuel et invitation de nouvelle année : node --test
+// v2.7 — Périodes, bilan annuel et invitation de nouvelle année : node --test
 const test = require('node:test');
 const assert = require('node:assert');
 const Y = require('../renderer/year-stats.js');

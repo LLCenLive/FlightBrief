@@ -13,7 +13,7 @@ let atcTimer = null, atcData = null, atcLayer = null, atcBusy = false;
 // simples points dessinés sur le canvas. Avant, des centaines de badges du monde entier étaient
 // recalculés à chaque image du zoom : c'était la principale cause de saccades de la carte.
 const ATC_BADGE_MIN_ZOOM = 5, ATC_LABEL_MIN_ZOOM = 4;
-FBv15.stationsAt = icao => atcStations().filter(s => s.ap && s.ap.icao === icao); // v2.6 : fiche arrivée
+FBv15.stationsAt = icao => atcStations().filter(s => s.ap && s.ap.icao === icao); // v2.7 : fiche arrivée
 let atcMarkers = [], atcMarkerLayer = null, atcDotLayer = null, atcSig = '', atcPendingRender = false;
 const NET = { vatsim: { label: 'VATSIM', color: '#3ee0a8' }, ivao: { label: 'IVAO', color: '#5b93ff' } };
 const FAC_ORDER = { ATIS: 0, DEL: 1, GND: 2, TWR: 3, DEP: 4, APP: 5, CTR: 6, FSS: 7 };

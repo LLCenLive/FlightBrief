@@ -1,5 +1,5 @@
 /* =========================================================
-   FlightBrief 2.6 — continuité du hangar : chaque avion est là où son dernier vol l'a laissé
+   FlightBrief 2.7 — continuité du hangar : chaque avion est là où son dernier vol l'a laissé
    Calcul dans FBShared.aircraftPlace. Toujours une proposition : rien n'est rempli sans un clic.
    ========================================================= */
 (function(){

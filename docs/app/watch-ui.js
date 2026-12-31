@@ -1,5 +1,5 @@
 /* =========================================================
-   FlightBrief 2.6 — veille long-courrier : panneau du Briefing, silence, réveil
+   FlightBrief 2.7 — veille long-courrier : panneau du Briefing, silence, réveil
    Calculs dans long-haul.js.
    ========================================================= */
 (function(){

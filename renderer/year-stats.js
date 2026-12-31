@@ -1,5 +1,5 @@
 /* =========================================================
-   FlightBrief 2.6 — périodes et bilan annuel
+   FlightBrief 2.7 — périodes et bilan annuel
    ---------------------------------------------------------
    Une seule façon de choisir les vols d'une période et de les additionner, partagée par le Profil,
    les records, la comparaison entre années, Flight Wrapped et la fenêtre de nouvelle année.

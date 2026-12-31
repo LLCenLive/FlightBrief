@@ -135,7 +135,7 @@ function dataFilePath() {
 let _store = null;
 function store() { if (!_store) _store = new DataStore(app.getPath('userData')); return _store; }
 function readDb() {
-  // v2.6 : données gardées en mémoire, trajets remplacés par un repère (store().points pour les lire).
+  // v2.7 : données gardées en mémoire, trajets remplacés par un repère (store().points pour les lire).
   try { return store().current(); }
   catch (e) { logFatalError('db-read', e); return null; }
 }
@@ -703,7 +703,7 @@ ipcMain.handle('win:maximizeToggle', () => {
 ipcMain.handle('win:close', () => mainWindow && mainWindow.close());
 ipcMain.handle('win:isMaximized', () => mainWindow ? mainWindow.isMaximized() : false);
 ipcMain.handle('win:platform', () => process.platform);
-// v2.6 — taille de l'interface et mini-fenêtre. miniFrom : place de la grande fenêtre pendant la mini.
+// v2.7 — taille de l'interface et mini-fenêtre. miniFrom : place de la grande fenêtre pendant la mini.
 ipcMain.handle('win:zoom', (evt, f) => {
   if (!mainWindow) return 1;
   if (ZOOMS.includes(f)) { mainWindow.webContents.setZoomFactor(f); try { savePrefs({ zoom: f }); } catch (e) { /* taille non retenue */ } }
@@ -866,7 +866,7 @@ tracker.on('flight-rejected', data => mainWindow && mainWindow.webContents.send(
 const progressSent = { gen: null, n: 0 }; // remis à zéro au rechargement de l'interface (createWindow)
 tracker.on('flight-progress', data => { if (mainWindow) mainWindow.webContents.send('tracker:progress', progressDelta(progressSent, data)); });
 ['flight-resumed', 'go-around', 'touch-and-go'].forEach(n => tracker.on(n, data => mainWindow && mainWindow.webContents.send('tracker:' + n, data)));
-// v2.6 — Liaison perdue en vol : nouvelle tentative toutes les 15 s tant que le vol est gardé.
+// v2.7 — Liaison perdue en vol : nouvelle tentative toutes les 15 s tant que le vol est gardé.
 let resumeTimer = null;
 tracker.on('status', d => {
   clearInterval(resumeTimer); resumeTimer = null;
@@ -1118,7 +1118,7 @@ ipcMain.handle('logbook:exportCsv', (evt, o) => {
     return { ok: true, file, dir };
   } catch (e) { return { ok: false, error: e.message }; }
 });
-// v2.6 — vol ou défi à partager (contenu préparé par renderer/share.js).
+// v2.7 — vol ou défi à partager (contenu préparé par renderer/share.js).
 ipcMain.handle('logbook:exportFile', (evt, o) => {
   try {
     const m = /^([\w-]{1,90})(\.fbflight|\.fbchallenge|\.fbgroup)$/.exec(String((o && o.name) || ''));

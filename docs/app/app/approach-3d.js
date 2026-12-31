@@ -586,7 +586,7 @@ function setCamera(view){
 }
 FBv15.approachSetView = v => { setCamera(v); };
 FBv15.approachSetExag = on => { ap3d.exag = on ? 3 : 1; buildApproachScene(); };
-// v2.6 : place le rejeu de l'approche à un instant du vol (depuis le débrief) et le lance.
+// v2.7 : place le rejeu de l'approche à un instant du vol (depuis le débrief) et le lance.
 FBv15.approachSeek = async ts => {
   if(ap3d.mode === 'dep' || !ap3d.curve){ ap3d.mode = 'arr'; if(ap3d.flight){ FBv15.disposeApproach3D(); await load3D(ap3d.flight); } }
   if(!ap3d.curve || !ap3d.pts) return false;

@@ -187,7 +187,7 @@
     return res;
   }
 
-  // v2.6 — Où est un avion ? Là où son dernier vol l'a laissé, sauf déplacement indiqué depuis.
+  // v2.7 — Où est un avion ? Là où son dernier vol l'a laissé, sauf déplacement indiqué depuis.
   // À date égale : l'heure du toucher si les deux l'ont, sinon l'ordre du logbook (le plus récent en premier).
   function lastFlight(flights){
     const ts = f => (f.trackData && f.trackData.touchdown && f.trackData.touchdown.ts) || 0;
@@ -405,7 +405,7 @@
        zone de toucher : distance au seuil (15), écart à l'axe (10).
      Un critère non mesuré (ancien vol, piste non identifiée…) est simplement ignoré :
      la note est ramenée sur 100 à partir des critères disponibles.
-     v2.6 : elle est alors marquée « partielle » (partial, missing) et ne compte plus dans le
+     v2.7 : elle est alors marquée « partielle » (partial, missing) et ne compte plus dans le
      record de la meilleure note. La zone de toucher tient compte de la longueur de la piste. */
   // Un toucher à moins de 10 ft/min n'a pas été mesuré : trame manquée, pas un exploit.
   const plausibleRate = r => r != null && !isNaN(r) && Math.abs(r) >= 10;
@@ -539,7 +539,7 @@
   }
 
   /* =========================================================
-     v2.6 — UNITÉS (Réglages › Affichage), indépendantes de la langue.
+     v2.7 — UNITÉS (Réglages › Affichage), indépendantes de la langue.
      Les données restent en lbs, ft, hPa et milles : seule l'écriture change.
      '' = comportement d'origine : carburant selon le plan, pression dans les deux unités.
      ========================================================= */

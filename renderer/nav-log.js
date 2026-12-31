@@ -1,5 +1,5 @@
 /* =========================================================
-   FlightBrief 2.6 — journal de navigation VFR (calculs purs, test/nav-log.test.js)
+   FlightBrief 2.7 — journal de navigation VFR (calculs purs, test/nav-log.test.js)
    Points : { name, lat, lon }. Vent : d'où il vient, en degrés vrais. Déclinaison : est positive.
    ========================================================= */
 (function(root, factory){

@@ -1,5 +1,5 @@
 /* =========================================================
-   FlightBrief 2.6 — partage d'un vol, PIREP à copier, chapitres vidéo, fichiers reçus, défis à partager
+   FlightBrief 2.7 — partage d'un vol, PIREP à copier, chapitres vidéo, fichiers reçus, défis à partager
    Format et calculs dans share.js. Rien ne part sur Internet : tout passe par un fichier ou le presse-papiers.
    ========================================================= */
 (function(){

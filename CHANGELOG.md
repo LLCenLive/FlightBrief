@@ -1,6 +1,6 @@
 # Journal des versions
 
-## 2.6.0, non publiée
+## 2.7.0, non publiée
 
 - 🎆 Nouvelle année : au premier lancement de l'année, une fenêtre présente ton bilan et te propose de repartir sur une nouvelle année, sans rien effacer
 - 📅 Profil par période : cette année, l'année précédente, depuis toujours ou des dates au choix, et comparaison entre deux années

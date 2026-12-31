@@ -9,7 +9,7 @@
    ========================================================= */
 window.FB_CHANGELOG = [
   {
-    version: '2.6.0',
+    version: '2.7.0',
     date: '2027-01-01',
     title: "Nouvelle année, débrief d'approche, messages Discord et appli bien plus rapide",
     items: [

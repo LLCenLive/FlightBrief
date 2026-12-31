@@ -164,8 +164,8 @@ contextBridge.exposeInMainWorld('winCtl', {
   close: () => ipcRenderer.invoke('win:close'),
   isMaximized: () => ipcRenderer.invoke('win:isMaximized'),
   platform: () => ipcRenderer.invoke('win:platform'),
-  mini: (on, opt) => ipcRenderer.invoke('win:mini', !!on, !!opt), // v2.6 — mini-fenêtre au premier plan
-  keepAwake: on => ipcRenderer.send('win:keepAwake', !!on), // v2.6 — veille long-courrier
+  mini: (on, opt) => ipcRenderer.invoke('win:mini', !!on, !!opt), // v2.7 — mini-fenêtre au premier plan
+  keepAwake: on => ipcRenderer.send('win:keepAwake', !!on), // v2.7 — veille long-courrier
   attention: text => ipcRenderer.send('win:attention', String(text || '')),
   zoom: f => ipcRenderer.invoke('win:zoom', f), // sans valeur : lit la taille en cours
   onMaximizedChange: (cb) => ipcRenderer.on('win:maximized-change', (_, v) => cb(v))

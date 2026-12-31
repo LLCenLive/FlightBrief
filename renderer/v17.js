@@ -46,7 +46,7 @@ async function wavFor(text, c){
   if(cpWavCache.size > 80){ const k = cpWavCache.keys().next().value; URL.revokeObjectURL(cpWavCache.get(k)); cpWavCache.delete(k); }
   return url;
 }
-// v2.6 — sous-titres : le texte apparaît quand la voix commence et reste un instant après la fin.
+// v2.7 — sous-titres : le texte apparaît quand la voix commence et reste un instant après la fin.
 let capTimer = 0;
 function caption(text, ms){
   if(!cpCfg().captions) return;

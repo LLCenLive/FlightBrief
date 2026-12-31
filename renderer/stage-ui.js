@@ -1,5 +1,5 @@
 /* =========================================================
-   FlightBrief 2.6 — bandeau d'étape du Briefing, mini-fenêtre, clavier dans les fenêtres
+   FlightBrief 2.7 — bandeau d'étape du Briefing, mini-fenêtre, clavier dans les fenêtres
    Calculs dans flight-stage.js.
    ========================================================= */
 (function(){

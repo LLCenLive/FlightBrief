@@ -1,4 +1,4 @@
-// v2.6 — Modèles des publications Discord : node --test
+// v2.7 — Modèles des publications Discord : node --test
 const test = require('node:test');
 const assert = require('node:assert');
 const D = require('../renderer/discord-text.js');

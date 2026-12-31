@@ -316,7 +316,7 @@ function initTrackerListeners(){
   if(window.tracker.onProgress){
     window.tracker.onProgress(data => {
       if(!data || !Array.isArray(data.phases) || !data.phases.length) return;
-      // v2.6 : seuls les nouveaux points arrivent ; from = 0 quand le trajet repart de zéro.
+      // v2.7 : seuls les nouveaux points arrivent ; from = 0 quand le trajet repart de zéro.
       if(data.from === 0){
         _livePath = data.points;
         if(trackPathLine && _livePath.length > _liveTrackPoints.length){ // interface rechargée en vol : le tracé déjà parcouru revient
@@ -392,7 +392,7 @@ function fmtTdCrab(td){
   if(Math.abs(v) < 0.5) return '0° (aligné)';
   return `${Math.abs(v).toFixed(1)}° ${v > 0 ? 'à droite' : 'à gauche'}`;
 }
-// v2.6 — Ce qui sort d'un vol « un décollage, un atterrissage » : contacts, remises de gaz, pauses, coupures.
+// v2.7 — Ce qui sort d'un vol « un décollage, un atterrissage » : contacts, remises de gaz, pauses, coupures.
 function flightEventsHtml(d){
   const out = [], land = d.landings || [], ga = d.goArounds || [], ck = d.clock || {};
   if(land.length > 1) out.push(`${land.length} atterrissages`, ...land.map((l, i) => `${i + 1}. ${escapeHtml(l.icao || '—')}${l.runway ? ' · ' + escapeHtml(l.runway) : ''} · ${FBShared.fmtFpm(l.fpm)}${l.touchAndGo ? ' · touch-and-go' : ''}`));

@@ -1,4 +1,4 @@
-// v2.6 — Note d'atterrissage : couverture des mesures et longueur de piste : node --test
+// v2.7 — Note d'atterrissage : couverture des mesures et longueur de piste : node --test
 const test = require('node:test');
 const assert = require('node:assert');
 const S = require('../renderer/fb-shared.js');

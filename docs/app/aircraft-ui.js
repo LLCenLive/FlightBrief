@@ -1,5 +1,5 @@
 /* =========================================================
-   FlightBrief 2.6 — profil d'avion : fiche du hangar et avion en cours
+   FlightBrief 2.7 — profil d'avion : fiche du hangar et avion en cours
    Règles dans aircraft-profile.js.
    ========================================================= */
 (function(){

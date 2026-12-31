@@ -1,5 +1,5 @@
 /* =========================================================
-   FlightBrief 2.6 — texte des publications Discord
+   FlightBrief 2.7 — texte des publications Discord
    ---------------------------------------------------------
    Remplit un modèle ({callsign}, {dep}…) avec les données d'un vol. Règle : rien d'inventé et
    jamais de variable brute dans un message publié. Une donnée absente emporte avec elle le bout

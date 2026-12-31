@@ -455,7 +455,7 @@ Ouzbékistan	Uzbekistan	Uzbekistán
 Nouveaux codes OACI (UZTT Tachkent, UZSS, UZSB…), anciens codes UT toujours reconnus	New ICAO codes (UZTT Tashkent, UZSS, UZSB…), old UT codes still recognised	Nuevos códigos OACI (UZTT Taskent, UZSS, UZSB…), los antiguos códigos UT siguen reconocidos
 La fenêtre « Détails » d'un tour s'ouvre en haut	A tour's "Details" window opens at the top	La ventana «Detalles» de un tour se abre arriba
 Tous les textes traduits	Every text translated	Todos los textos traducidos
-# v2.6 — page de téléchargement
+# v2.7 — page de téléchargement
 FlightBrief prépare tes vols, les suit en direct sur Microsoft Flight Simulator et X-Plane, t'annonce tes callouts à voix haute comme un vrai copilote, transforme ta tablette en EFB avec l'ATC en ligne et range tout dans ton carnet de vol. Pour les streamers : overlays OBS, bot Twitch, passagers du chat et Stream Deck. Gratuit, open source, sans compte FlightBrief, en français, anglais et espagnol.	FlightBrief prepares your flights, tracks them live in Microsoft Flight Simulator and X-Plane, speaks your callouts like a real copilot, turns your tablet into an EFB with online ATC and files everything in your logbook. For streamers: OBS overlays, Twitch bot, chat passengers and Stream Deck. Free, open source, no FlightBrief account, in French, English and Spanish.	FlightBrief prepara tus vuelos, los sigue en directo en Microsoft Flight Simulator y X-Plane, anuncia tus callouts en voz alta como un copiloto de verdad, convierte tu tableta en un EFB con el ATC en línea y lo guarda todo en tu libro de vuelo. Para streamers: overlays de OBS, bot de Twitch, pasajeros del chat y Stream Deck. Gratis, open source, sin cuenta de FlightBrief, en francés, inglés y español.
 Menu	Menu	Menú
 Compatibilité	Compatibility	Compatibilidad
@@ -517,7 +517,7 @@ L'installeur n'est pas signé (un certificat coûte plusieurs centaines d'euros 
 Si les deux empreintes sont identiques, le fichier est bien celui publié et tu peux choisir de l'exécuter (« Informations complémentaires »). Sinon, supprime-le. Le code est public sur GitHub.	If both hashes match, the file is the published one and you can choose to run it (“More info”). Otherwise, delete it. The code is public on GitHub.	Si las dos huellas coinciden, el archivo es el publicado y puedes elegir ejecutarlo («Más información»). Si no, elimínalo. El código es público en GitHub.
 FlightBrief n'a pas de serveur et ne reçoit rien.	FlightBrief has no server and receives nothing.	FlightBrief no tiene servidor y no recibe nada.
 Licence MIT · Simulation uniquement · Non affilié à Microsoft, Asobo Studio ni Laminar Research.	MIT licence · Simulation only · Not affiliated with Microsoft, Asobo Studio or Laminar Research.	Licencia MIT · Solo simulación · No afiliado a Microsoft, Asobo Studio ni Laminar Research.
-# v2.6.0 — nouveautés
+# v2.7.0 — nouveautés
 Nouvelle année	New year	Año nuevo
 Au premier lancement de l'année, une fenêtre présente ton bilan et te propose de repartir sur une nouvelle année, sans rien effacer	On the first launch of the year, a window shows your review and offers to start a new year, without erasing anything	En el primer inicio del año, una ventana muestra tu balance y te propone empezar un nuevo año, sin borrar nada
 Profil par période	Profile by period	Perfil por período

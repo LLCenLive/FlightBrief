@@ -1,5 +1,5 @@
 /* =========================================================
-   FlightBrief 2.6 — périodes du Profil et nouvelle année
+   FlightBrief 2.7 — périodes du Profil et nouvelle année
    ---------------------------------------------------------
    Calculs dans year-stats.js. Le choix d'une période ne fait que filtrer l'affichage :
    db.logbook n'est jamais modifié.

@@ -280,9 +280,9 @@ function closeSheet(){
   if(_maps.sheet){ _maps.sheet.remove(); delete _maps.sheet; }
 }
 
-/* ---------------- v2.6 — bloc-notes manuscrit ----------------
+/* ---------------- v2.7 — bloc-notes manuscrit ----------------
    Traits gardés sur cet appareil seulement, en fraction de la largeur : ils suivent une rotation d'écran. */
-// v2.6 — mode nuit : tons rouge sombre et cartes assombries, pour garder ses yeux habitués à l'obscurité.
+// v2.7 — mode nuit : tons rouge sombre et cartes assombries, pour garder ses yeux habitués à l'obscurité.
 function setNight(on){ document.documentElement.classList.toggle('night', on); document.getElementById('nightBtn').setAttribute('aria-pressed', String(on)); }
 function toggleNight(){ const on = !document.documentElement.classList.contains('night'); setNight(on); try{ localStorage.setItem('fb-night', on ? '1' : ''); }catch(e){ /* non retenu */ } }
 try{ setNight(localStorage.getItem('fb-night') === '1'); }catch(e){ /* sans mémoire */ }
@@ -945,7 +945,7 @@ function ensureLiveMap(){
   _atcTimer = setInterval(pollAtc, 60000);
   return _liveMap;
 }
-// v2.6 — veille long-courrier : prochain événement, et réponse au réveil depuis la tablette.
+// v2.7 — veille long-courrier : prochain événement, et réponse au réveil depuis la tablette.
 let _beepAt = 0, _beepCtx = null;
 document.addEventListener('pointerdown', () => { try{ _beepCtx = _beepCtx || new (window.AudioContext || window.webkitAudioContext)(); _beepCtx.resume(); }catch(e){ /* sans son */ } }); // le navigateur n'autorise le son qu'après un geste
 function watchHtml(w){

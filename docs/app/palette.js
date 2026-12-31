@@ -1,5 +1,5 @@
 /* =========================================================
-   FlightBrief 2.6 — recherche de commande (Ctrl+K)
+   FlightBrief 2.7 — recherche de commande (Ctrl+K)
    ---------------------------------------------------------
    La liste est lue dans l'interface à chaque ouverture : onglets, titres de panneaux, réglages et
    boutons, dans la langue affichée. Rien à tenir à jour quand un panneau change.

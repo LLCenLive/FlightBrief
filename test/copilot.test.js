@@ -68,7 +68,7 @@ test('point de situation', () => {
   assert.deepStrictEqual(cp.brief({ altFt: 35000, gsKt: 452, onGround: false }, { remainingNm: 212, eta: '14:58' }), ['Niveau 350', 'vitesse sol 452 nœuds', '212 milles nautiques restants', 'arrivée prévue à 14:58']);
 });
 
-test('v2.6 : « Stabilisé » seulement si tous les critères sont connus', () => {
+test('v2.7 : « Stabilisé » seulement si tous les critères sont connus', () => {
   const at1000 = (t, sys, vapp, airliner) => {
     const cp = create(() => 0), ctx = { cfg: { ...DEFAULTS, vapp, groups: { ...DEFAULTS.groups, alerts: false } }, airliner };
     const T = agl => cp.tick({ phase: 'airborne', onGround: false, altFt: agl + 300, aglFt: agl, vsFpm: -700, iasKt: 140, ...t, sys }, ctx);

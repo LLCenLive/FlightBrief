@@ -1,4 +1,4 @@
-// v2.6 — État affiché par le panneau de suivi, du toucher à la clôture : node --test
+// v2.7 — État affiché par le panneau de suivi, du toucher à la clôture : node --test
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');

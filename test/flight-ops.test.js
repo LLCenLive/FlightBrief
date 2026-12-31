@@ -1,4 +1,4 @@
-// v2.6 — Plan de vol, prévu / réalisé, arrivée et entraînement : node --test
+// v2.7 — Plan de vol, prévu / réalisé, arrivée et entraînement : node --test
 const test = require('node:test');
 const assert = require('node:assert');
 const O = require('../renderer/flight-ops.js');

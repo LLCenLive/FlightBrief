@@ -1,4 +1,4 @@
-/* FlightBrief 2.6 — place de la fenêtre d'un lancement à l'autre, sur un ou plusieurs écrans.
+/* FlightBrief 2.7 — place de la fenêtre d'un lancement à l'autre, sur un ou plusieurs écrans.
    Fonction pure, testée dans test/flight-stage.test.js. */
 const NUM = v => Number.isFinite(v);
 // areas : zones utiles des écrans branchés, l'écran principal en premier.

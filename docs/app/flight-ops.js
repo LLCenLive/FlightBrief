@@ -1,5 +1,5 @@
 /* =========================================================
-   FlightBrief 2.6 — plan de vol, prévu / réalisé, arrivée, entraînement
+   FlightBrief 2.7 — plan de vol, prévu / réalisé, arrivée, entraînement
    ---------------------------------------------------------
    Fonctions pures, testées dans test/flight-ops.test.js. Tout est en livres et en NM.
    Règle : une mesure absente ou douteuse donne « rien », jamais une estimation déguisée.

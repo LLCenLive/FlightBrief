@@ -1,5 +1,5 @@
 /* =========================================================
-   FlightBrief 2.6 — vol de groupe (Outils, panneau du Briefing et carte)
+   FlightBrief 2.7 — vol de groupe (Outils, panneau du Briefing et carte)
    Calculs dans group.js, fichier .fbgroup dans share.js. Positions : les amis VATSIM / IVAO de la carte.
    db.groups : vols gardés ; db.groupLive : { id, i, here } du vol suivi.
    ========================================================= */

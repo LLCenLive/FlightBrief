@@ -161,7 +161,7 @@ class Shots {
       return this.info(name, { ts: st.mtimeMs, reason: 'import' });
     }).filter(Boolean);
   }
-  // v2.6 — photo d'un vol partagé : { ts, dataUrl }. null si ce n'est pas une image. Rien n'est écrasé.
+  // v2.7 — photo d'un vol partagé : { ts, dataUrl }. null si ce n'est pas une image. Rien n'est écrasé.
   add({ ts, dataUrl }) {
     const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+=*)$/.exec(String(dataUrl || '')), buf = m && Buffer.from(m[2], 'base64');
     const real = buf && buf.length > 12 && { jpeg: buf.readUInt16BE(0) === 0xffd8, png: buf.readUInt32BE(0) === 0x89504e47, webp: buf.toString('latin1', 8, 12) === 'WEBP' }[m[1]];
