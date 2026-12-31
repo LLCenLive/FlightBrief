@@ -20,14 +20,13 @@
 
 | Priorité | Tâche | Dépend de | Validé quand | Fichiers |
 |---|---|---|---|---|
-| P1 | Essais réels ci-dessous | Simulateurs | Chaque ligne cochée | |
 | P1 | Voir passer les tests automatiques sur GitHub (écrits, jamais lancés là-bas) | Premier push | Vert sous Windows et Linux | `.github/workflows` |
 | P2 | Plan de 3° et axe dans l'annonce à 1 000 ft | Essais réels | Critère inconnu = « Mille pieds » | `renderer/copilot.js` |
 | P3 | Route VFR sur la tablette et l'EFB | | Mêmes repères que sur le PC | `main.js`, `renderer/mobile/` |
 
 ## Protocole d'essai manuel
 
-Aucun de ces essais n'a été fait pendant le développement de la 2.7. Exporter ses données avant de commencer.
+**31/12/2026 : essais du créateur sur la 2.7.0 installée, tous réussis** (sortie validée). Le détail ligne par ligne n'a pas été noté : les cases restent à cocher par le créateur. Exporter ses données avant de commencer.
 
 - [ ] **MSFS 2020 et 2024** : un vol complet ; deux touch-and-go puis un complet (3 touchers, 0 rebond) ; une remise de gaz ; une pause de 10 min (non comptée) ; accélération ×4.
 - [ ] **Liaison** : fermer puis rouvrir le simulateur en vol, reprise en moins de 30 min.
