@@ -20,7 +20,6 @@
 
 | Priorité | Tâche | Dépend de | Validé quand | Fichiers |
 |---|---|---|---|---|
-| P1 | Voir passer les tests automatiques sur GitHub (écrits, jamais lancés là-bas) | Premier push | Vert sous Windows et Linux | `.github/workflows` |
 | P2 | Plan de 3° et axe dans l'annonce à 1 000 ft | Essais réels | Critère inconnu = « Mille pieds » | `renderer/copilot.js` |
 | P3 | Route VFR sur la tablette et l'EFB | | Mêmes repères que sur le PC | `main.js`, `renderer/mobile/` |
 
@@ -53,7 +52,7 @@
 - [ ] **Nouvelle année** : passer minuit appli ouverte, en vol puis au sol.
 - [ ] **Mise à jour** : installer la 2.7 sur une 2.5 avec un vrai carnet, vérifier vols et trajets, puis restaurer une sauvegarde.
 
-## Publier la 2.7.0
+## Publier une version (exemple : 2.7.0)
 
 1. Version déjà à `2.7.0` dans `package.json` et `package-lock.json` ; ajuster la date dans `renderer/changelog.js`.
 2. Si l'interface a changé, `npm run site-shots` (captures) et `npm run site-video` (vidéo, ffmpeg nécessaire), puis tout regarder. Puis `node scripts/build-docs.js`, `node scripts/build-web.js`, `npm test`, `node scripts/check-build.js`.

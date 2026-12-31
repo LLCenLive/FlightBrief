@@ -10,7 +10,7 @@
 window.FB_CHANGELOG = [
   {
     version: '2.7.0',
-    date: '2027-01-01',
+    date: '2026-12-31',
     title: "Nouvelle année, débrief d'approche, messages Discord et appli bien plus rapide",
     items: [
       ['new', "Nouvelle année : au premier lancement de l'année, une fenêtre présente ton bilan et te propose de repartir sur une nouvelle année, sans rien effacer."],
