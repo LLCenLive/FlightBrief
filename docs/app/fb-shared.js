@@ -187,6 +187,24 @@
     return res;
   }
 
+  // v2.6 — Où est un avion ? Là où son dernier vol l'a laissé, sauf déplacement indiqué depuis.
+  // À date égale : l'heure du toucher si les deux l'ont, sinon l'ordre du logbook (le plus récent en premier).
+  function lastFlight(flights){
+    const ts = f => (f.trackData && f.trackData.touchdown && f.trackData.touchdown.ts) || 0;
+    return (flights || []).filter(f => up(f.arr)).reduce((a, f) => {
+      if(!a) return f;
+      const d = String(f.date || '').localeCompare(String(a.date || ''));
+      return d > 0 || (d === 0 && ts(f) && ts(a) && ts(f) > ts(a)) ? f : a;
+    }, null);
+  }
+  function aircraftPlace(a, flights){
+    const f = lastFlight(flights), m = a && a.moved;
+    if(m && m.icao && (m.after || null) === (f ? f.id : null)) return { icao: up(m.icao), moved: true, flight: f, date: null, fuelLbs: null, stand: null };
+    if(!f) return null;
+    const p = (f.trackData && f.trackData.parked) || {};
+    return { icao: up(f.arr), moved: false, flight: f, date: f.date || null, fuelLbs: p.fuelLbs > 0 ? p.fuelLbs : null, stand: p.stand || null };
+  }
+
   // Suggestion d'avion du hangar pour un texte libre (champ Appareil, titre simu).
   function suggestHangarAircraft(hangar, ...texts){
     const hay = texts.map(low).join(' | ');
@@ -227,7 +245,7 @@
         if(td.fuelUsedLbs != null && f.durationMin){ s.fuelTotalLbs += td.fuelUsedLbs; s.fuelMin += f.durationMin; }
       }
       const lr = flightLandingRate(f);
-      if(lr != null){
+      if(plausibleRate(lr)){
         s.landingCount++;
         landingSum += Math.abs(lr);
         if(s.bestLanding == null || Math.abs(lr) < Math.abs(s.bestLanding.fpm)) s.bestLanding = { fpm: lr, flight: f };
@@ -374,7 +392,7 @@
       <circle cx="${xPos.toFixed(1)}" cy="${yPos.toFixed(1)}" r="6" fill="#ff5c5c" stroke="#fff" stroke-width="1.5"></circle>
       <text x="${margin}" y="${cy + halfW + 14}" class="axis-label">${esc(zone.runway)}</text>
       <text x="${(margin + tdzFt * sc / 2).toFixed(1)}" y="${cy - halfW - 5}" class="axis-label" text-anchor="middle">TDZ</text>
-      <text x="${w - margin}" y="${cy + halfW + 14}" class="axis-label" text-anchor="end">${esc(Math.round(lenFt).toLocaleString(FBI18N.locale()))} ft</text>
+      <text x="${w - margin}" y="${cy + halfW + 14}" class="axis-label" text-anchor="end">${esc(fmtLen(lenFt))}</text>
     </svg>`;
   }
 
@@ -386,7 +404,11 @@
        facteur de charge au toucher (15), rebonds (10),
        zone de toucher : distance au seuil (15), écart à l'axe (10).
      Un critère non mesuré (ancien vol, piste non identifiée…) est simplement ignoré :
-     la note est ramenée sur 100 à partir des critères disponibles. */
+     la note est ramenée sur 100 à partir des critères disponibles.
+     v2.6 : elle est alors marquée « partielle » (partial, missing) et ne compte plus dans le
+     record de la meilleure note. La zone de toucher tient compte de la longueur de la piste. */
+  // Un toucher à moins de 10 ft/min n'a pas été mesuré : trame manquée, pas un exploit.
+  const plausibleRate = r => r != null && !isNaN(r) && Math.abs(r) >= 10;
   function interp(x, xs, ys){
     if(x <= xs[0]) return ys[0];
     for(let i = 1; i < xs.length; i++){
@@ -408,17 +430,22 @@
     parts.push({ key: 'rate', label: 'Taux de toucher', pts: interp(a, [0, th.butter, th.smooth, th.firm, th.firm * 1.6], [50, 47, 38, 22, 0]), max: 50 });
     if(td.gForce != null && !isNaN(td.gForce)) parts.push({ key: 'g', label: 'Facteur de charge', pts: interp(td.gForce, [1.0, 1.2, 1.4, 1.7, 2.1], [15, 15, 11, 5, 0]), max: 15 });
     if(td.bounces != null) parts.push({ key: 'bounce', label: 'Rebonds', pts: td.bounces <= 0 ? 10 : td.bounces === 1 ? 4 : 0, max: 10 });
-    const z = td.zone;
-    if(z && z.distanceFromThresholdFt != null){
-      const d = z.distanceFromThresholdFt;
-      const pts = d < 400 ? interp(d, [0, 400], [4, 12]) : d <= 2000 ? 15 : interp(d, [2000, 3000, 5000], [15, 10, 0]);
+    // Point de toucher hors de la piste retenue (0 = avant le seuil) : mauvaise piste ou base incomplète, on ne note pas.
+    const z0 = td.zone, z = z0 && !z0.uncertain && z0.distanceFromThresholdFt > 0 && !(z0.lateralOffsetFt > 300) ? z0 : null;
+    if(z){
+      const d = z.distanceFromThresholdFt, len = z.lengthFt > 0 ? z.lengthFt : Infinity;
+      // Zone visée : le premier tiers, au plus 2 000 ft ; plus rien au-delà de 85 % de la piste.
+      const lo = Math.min(400, len * .08), good = Math.min(2000, len / 3), mid = Math.min(3000, len / 2), end = Math.min(5000, len * .85);
+      const pts = d < lo ? interp(d, [0, lo], [4, 12]) : d <= good ? 15 : interp(d, [good, mid, end], [15, 10, 0]);
       parts.push({ key: 'zone', label: 'Distance au seuil', pts, max: 15 });
     }
     if(z && z.lateralOffsetFt != null) parts.push({ key: 'center', label: "Écart à l'axe", pts: interp(Math.abs(z.lateralOffsetFt), [0, 10, 25, 50, 80], [10, 10, 7, 3, 0]), max: 10 });
     const got = parts.reduce((s, p) => s + p.pts, 0), max = parts.reduce((s, p) => s + p.max, 0);
     const score = Math.round(100 * got / max);
     const l = SCORE_LETTERS.find(x => score >= x.min);
-    return { score, letter: l.letter, color: l.color, parts: parts.map(p => ({ ...p, pts: Math.round(p.pts * 10) / 10 })), grade: landingGrade(td.fpm, cat) };
+    const has = k => parts.some(p => p.key === k), pct = ks => { const a = parts.filter(p => ks.includes(p.key)), m = a.reduce((s, p) => s + p.max, 0); return m ? Math.round(100 * a.reduce((s, p) => s + p.pts, 0) / m) : null; };
+    const missing = [!has('zone') && 'position sur la piste', !has('g') && 'facteur de charge', !has('bounce') && 'rebonds'].filter(Boolean);
+    return { coverage: max, partial: missing.length > 0, missing, soft: pct(['rate', 'g', 'bounce']), precision: pct(['zone', 'center']), score, letter: l.letter, color: l.color, parts: parts.map(p => ({ ...p, pts: Math.round(p.pts * 10) / 10 })), grade: landingGrade(td.fpm, cat) };
   }
   // Données d'un vol du logbook -> entrée de landingScore.
   function flightLandingInput(f){
@@ -511,17 +538,46 @@
     return out;
   }
 
-  setLandingThresholds(null);
+  /* =========================================================
+     v2.6 — UNITÉS (Réglages › Affichage), indépendantes de la langue.
+     Les données restent en lbs, ft, hPa et milles : seule l'écriture change.
+     '' = comportement d'origine : carburant selon le plan, pression dans les deux unités.
+     ========================================================= */
+  const UNITS = { fuel: ['', 'kg', 'lbs'], length: ['ft', 'm'], pressure: ['', 'hPa', 'inHg'], visibility: ['sm', 'km'] };
+  let units = {};
+  function setUnits(u){ units = {}; for(const k in UNITS) units[k] = UNITS[k].includes((u || {})[k]) ? u[k] : UNITS[k][0]; return units; }
+  const getUnits = () => ({ ...units });
+  const LBS_PER_KG = 2.20462, FT_PER_M = 3.28084;
+  const group = n => Math.round(n).toLocaleString(typeof FBI18N === 'undefined' ? 'fr-FR' : FBI18N.locale());
+  // own : unité du profil de l'avion, prioritaire sur le réglage général.
+  const fuelUnit = own => own || units.fuel || 'lbs';
+  const fmtFuel = (lbs, own) => { const u = fuelUnit(own); return `${group(u === 'kg' ? lbs / LBS_PER_KG : lbs)} ${u}`; };
+  // Longueurs au sol (piste, toucher, écart à l'axe). Les altitudes et hauteurs restent en pieds.
+  const fmtLen = ft => `${group(units.length === 'm' ? ft / FT_PER_M : ft)} ${units.length}`;
+  // Limite saisie → pieds entiers, comme les mesures ; arrondie en dessous, elle se relit à l'identique.
+  const lenToFt = v => units.length === 'm' ? Math.floor(v * FT_PER_M) : v;
+  // Limite à ne pas dépasser : arrondie au-dessus, pour ne jamais être plus sévère que la vraie.
+  const lenLimit = ft => units.length === 'm' ? Math.ceil(ft / FT_PER_M) : ft;
+  const fmtPressure = hPa => [units.pressure !== 'inHg' && `${Math.round(hPa)} hPa`, units.pressure !== 'hPa' && `${(hPa / 33.8639).toFixed(2)} inHg`].filter(Boolean).join(' · ');
+  // METAR : « 6+ » ou « 10+ » veut dire « au moins ».
+  function fmtVisibility(sm){
+    const n = parseFloat(sm), km = n * 1.609344;
+    if(units.visibility !== 'km' || !isFinite(n)) return `${sm} SM`;
+    return `${km < 5 ? +km.toFixed(1) : Math.round(km)}${/\+/.test(sm) ? '+' : ''} km`;
+  }
+
+  setLandingThresholds(null); setUnits(null);
   const api = {
+    UNITS, setUnits, getUnits, LBS_PER_KG, fuelUnit, fmtFuel, fmtLen, lenToFt, lenLimit, fmtPressure, fmtVisibility,
     chartLinks,
     up, low, haversineNm, greatCirclePoints,
     flightLandingRate, flightTrackedDistance, flightDistance,
     LANDING_GRADES, LANDING_CATEGORIES, DEFAULT_LANDING_THRESHOLDS, normLandingThresholds, setLandingThresholds, getLandingThresholds,
-    landingGradesFor, setFlightCategoryResolver, flightCategory, landingGrade, flightLandingGrade, fmtFpm, fmtHm, fmtNm, fmtDateFr, daysBetween,
+    plausibleRate, landingGradesFor, setFlightCategoryResolver, flightCategory, landingGrade, flightLandingGrade, fmtFpm, fmtHm, fmtNm, fmtDateFr, daysBetween,
     hangarMatchKeys, assignFlightsToHangar, suggestHangarAircraft, aircraftStats,
     tourIsComplete, tourLegFlights, tourStats,
     runwayDiagramSvg,
-    landingScore, flightLandingInput, flightLandingScore, SCORE_LETTERS, continentOf, CONTINENT_LABELS, sunElevationDeg, isNightAt, planeSvg, PLANE_ICONS
+    lastFlight, aircraftPlace, landingScore, flightLandingInput, flightLandingScore, SCORE_LETTERS, continentOf, CONTINENT_LABELS, sunElevationDeg, isNightAt, planeSvg, PLANE_ICONS
   };
   if(typeof module !== 'undefined' && module.exports) module.exports = api;
   root.FBShared = api;

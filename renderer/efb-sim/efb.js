@@ -25,7 +25,7 @@
     'Cette page se met à jour toute seule dès que FlightBrief répond.': ['This page updates by itself as soon as FlightBrief answers.', 'Esta página se actualiza sola en cuanto FlightBrief responda.'],
     'Pas encore de plan de vol': ['No flight plan yet', 'Aún no hay plan de vuelo'],
     'Remplis le Briefing dans FlightBrief ou importe ton plan de vol SimBrief.': ['Fill in the Briefing in FlightBrief or import your SimBrief flight plan.', 'Rellena el Briefing en FlightBrief o importa tu plan de vuelo SimBrief.'],
-    'Altitude': ['Altitude', 'Altitud'], 'Vitesse sol': ['Ground speed', 'Velocidad suelo'], 'Restant': ['Remaining', 'Restante'], 'Arrivée prévue': ['ETA', 'Llegada prevista'], 'Descente dans': ['Descent in', 'Descenso en'],
+    'Altitude': ['Altitude', 'Altitud'], 'Vitesse sol': ['Ground speed', 'Velocidad suelo'], 'Restant': ['Remaining', 'Restante'], 'Arrivée prévue': ['ETA', 'Llegada prevista'], 'Descente dans': ['Descent in', 'Descenso en'], 'Veille': ['Watch', 'Vigilancia'], 'Je suis là': ['I\'m here', 'Estoy aquí'],
     'Météo': ['Weather', 'Meteo'], 'Pas de METAR': ['No METAR', 'Sin METAR'], 'Route': ['Route', 'Ruta'], 'Notes du briefing': ['Briefing notes', 'Notas del briefing'],
     'Approche': ['Approach', 'Aproximación'], 'Notes': ['Notes', 'Notas'], 'Niveau': ['Level', 'Nivel'], 'Durée': ['Duration', 'Duración'],
     'ATC en ligne': ['Online ATC', 'ATC en línea'], 'Aucun contrôleur à': ['No controller at', 'Ningún controlador en'], 'Amis en vol': ['Friends flying', 'Amigos en vuelo'],
@@ -120,7 +120,9 @@
   function renderBriefing() {
     var s = state, b = s.briefing || {};
     if (!s.dep && !s.arr && !s.connected) return '<div class="big-msg"><b>' + t('Pas encore de plan de vol') + '</b>' + t('Remplis le Briefing dans FlightBrief ou importe ton plan de vol SimBrief.') + '</div>';
-    var left = '<div class="card"><div class="route">' + esc(s.dep || '????') + '<span class="arrow">→</span>' + esc(s.arr || '????') + '</div>'
+    var w = s.watch && s.watch.on ? s.watch : null, n = w && w.next;
+    var left = (w ? '<div class="card"><h3>' + t('Veille') + '</h3><div class="txt">' + (w.alert ? '<b>' + esc(w.alert) + '</b>' : n ? esc(n.text) + ' · ' + mins(n.min) + (n.sim ? ' · ' + esc(n.sim) + ' UTC' : '') : '—') + '</div>' + (w.alert ? '<a href="#" class="btn" data-action="watch-ack">' + t('Je suis là') + '</a>' : '') + '</div>' : '')
+      + '<div class="card"><div class="route">' + esc(s.dep || '????') + '<span class="arrow">→</span>' + esc(s.arr || '????') + '</div>'
       + ((b.depName || b.arrName) ? '<div class="names">' + esc(b.depName || '') + ' → ' + esc(b.arrName || '') + '</div>' : '')
       + '<div class="pills">' + (s.callsign ? '<span class="pill">' + esc(s.callsign) + '</span>' : '') + (s.aircraft ? '<span class="pill">' + esc(s.aircraft) + '</span>' : '')
       + (b.rules ? '<span class="pill ' + (b.rules === 'VFR' ? 'vfr' : 'ifr') + '">' + esc(b.rules) + '</span>' : '')

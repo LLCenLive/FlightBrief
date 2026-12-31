@@ -11,12 +11,13 @@ FlightBrief est une application Windows (avec un compagnon mobile consultable ho
 - **Suivi de vol (SimConnect)** : connexion directe à MSFS pour récupérer la télémétrie en direct (position, altitude, vitesses, cap, vario, fréquence radio active), affichage sur une carte interactive, phases de vol calculées en direct au fil du vol, et détection automatique décollage/atterrissage/fin de vol pour pré-remplir le logbook.
 - **Outil Live** : la carte de briefing destinée à OBS (aperçu + lien source), et un **overlay Twitch de télémétrie entièrement personnalisable** (indicatif, trajet, phase, altitude, cap, fréquence radio, distance, progression) — champs à cocher, libellés renommables, couleurs, police, disposition (barre / bloc / cartes), bordure, ombre, flou, tout est configurable, avec aperçu en direct dans l'app.
 - **Trois sources OBS locales** : `http://localhost:4813/obs` (carte de briefing), `http://localhost:4814/live` (overlay de télémétrie live) et `http://localhost:4814/alerts` (alertes : carte d'atterrissage, paris, succès, réponses du bot) — chacune à coller une fois dans OBS (Source → Navigateur → URL).
+- **API locale et fichiers partagés** : adresses, événements et formats décrits dans [API-LOCALE.md](API-LOCALE.md).
 - **Bot Twitch (v1.5)** : commandes `!eta`, `!route`, `!metar`, `!avion`, `!alt`, `!landing`, `!top`, `!fb` et **paris d'atterrissage** (`!pari 180`) avec classement. Lecture du chat sans compte ; pour que le bot réponde dans le chat, connexion d'un compte Twitch par code (Device Code Flow), jeton chiffré localement.
 - **Atterrissage précis (v1.5)** : vitesse verticale exacte à l'impact (`PLANE TOUCHDOWN NORMAL VELOCITY`), facteur G, vent et vent traversier sur la piste identifiée, note de A+ à F ; **approche finale rejouée en 3D** face au plan de 3°.
 - **TOD / ETA en direct (v1.5)** le long de la route de l'OFP SimBrief, **ATC VATSIM + IVAO sur la carte** du Briefing (secteurs, approches, badges d'aéroport), **succès**, **sauvegardes automatiques** (7 jours) et **mise à jour en un clic**.
 - **Profil** : identité pilote (prénom, réseau, VID VATSIM/IVAO, pseudo Twitch, aéroport de base) et tableau de bord de statistiques calculées à partir du logbook (heures totales, distance, répartition VFR/IFR, appareils et aéroports les plus fréquentés, heures par carrière).
 - **Accueil & visite guidée** : au premier lancement, une courte modale demande quelques infos de profil (facultatives), puis propose une visite guidée de l'application — rejouable à tout moment depuis l'onglet Profil.
-- **Admin** : couleurs, polices (15+ préchargées), rayon des angles, halo lumineux, bordure/ombre/fond transparent, alignement, disposition des cases, texte de marque, visibilité des sections — avec thèmes prédéfinis, dont un calé sur une identité visuelle bleu/nuit.
+- **Réglages** : couleurs, polices (15+ préchargées), rayon des angles, halo lumineux, bordure/ombre/fond transparent, alignement, disposition des cases, texte de marque, visibilité des sections — avec thèmes prédéfinis, dont un calé sur une identité visuelle bleu/nuit.
 - **Fenêtre sans cadre** : barre de titre intégrée à l'interface (drag, réduire/agrandir/fermer), navigation figée au défilement, cohérente avec le thème.
 - **Langues (v1.7)** : français, anglais et espagnol — interface, overlays OBS, appli mobile, carnet public, messages et commandes du bot, page de téléchargement. Choix dans l'onglet **Profil**.
 - **En vol (v1.7)** : copilote vocal à activer, par catégorie (décollage, montée, approche stabilisée, minimums, radiosonde, alertes façon GPWS, annonces cabine, point de situation), EFB sur téléphone/tablette (carte avec l'ATC VATSIM/IVAO, OFP, cartes d'aéroport).
@@ -81,10 +82,10 @@ suggest.js              « Où voler aujourd'hui ? » (destinations selon temps,
 zip.js                  archive zip minimale (fichier .streamDeckPlugin)
 streamdeck/             plugin Stream Deck (com.flightbrief.deck.sdPlugin) ; icônes : node scripts/build-streamdeck-icons.js
 renderer/
-  index.html             interface principale (titlebar, Briefing, Logbook, Carrière, Outil Live, Outils, Admin, Profil)
-  app.js                 logique de l'interface principale
+  index.html             interface principale (titlebar, Briefing, Logbook, Carrière, Outil Live, Outils, Réglages, Profil)
+  app/                   interface principale, un fichier par domaine (briefing, logbook, hangar, carte, ATC, captures, Twitch…)
   styles.css             styles de l'interface principale
-  v15.js                 nouveautés 1.5 côté interface (TOD/ETA, carte d'atterrissage, succès, approche 3D, ATC, sauvegardes, Twitch)
+  v15.js                 démarrage des fichiers de app/ qui partagent FBv15
   alerts-overlay.html    page servie à OBS pour les alertes (/alerts)
   obs.html                page servie à OBS pour la carte de briefing, mise à jour en direct par polling
   live-overlay.html       page servie à OBS pour l'overlay de télémétrie live, mise à jour en direct par polling
@@ -110,7 +111,7 @@ docs/
 
 ## Où sont stockées mes données ?
 
-Dans un fichier `flightbrief-data.json`, dans le dossier de données de l'application propre à ton système d'exploitation (visible dans l'onglet **Admin** de l'application). Sauvegarde ce fichier si tu changes de machine.
+Dans un fichier `flightbrief-data.json`, dans le dossier de données de l'application propre à ton système d'exploitation (visible dans l'onglet **Réglages** de l'application). Sauvegarde ce fichier si tu changes de machine.
 
 ## Partager le projet sur GitHub
 
@@ -158,6 +159,6 @@ node scripts/i18n-extract.js
 # Régénère la page de téléchargement en anglais et en espagnol (docs/en, docs/es)
 node scripts/build-docs.js
 
-# Tests (moteur « À bord », prédictions Twitch, sauvegardes)
+# Tests (lancés aussi par GitHub à chaque push sur main et avant chaque build)
 npm test
 ```

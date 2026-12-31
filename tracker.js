@@ -107,7 +107,10 @@ const SYS_VARS = [
   { name: 'SPOILERS ARMED', unit: 'bool', key: 'spoilersArmed' },
   { name: 'AUTOPILOT MASTER', unit: 'bool', key: 'apMaster' },
   { name: 'CABIN SEATBELTS ALERT SWITCH', unit: 'bool', key: 'seatbelts' },
-  { name: 'TRANSPONDER STATE:1', unit: 'number', key: 'xpdrState' }
+  { name: 'TRANSPONDER STATE:1', unit: 'number', key: 'xpdrState' },
+  // v2.6 — heure UTC du simulateur (secondes depuis minuit) et accélération du temps
+  { name: 'ZULU TIME', unit: 'seconds', key: 'zuluSec' },
+  { name: 'SIMULATION RATE', unit: 'number', key: 'simRate' }
 ];
 const FAST_BUFFER_MS = 9000;          // historique gardé en mémoire (glissant)
 const TOUCHDOWN_FINALIZE_MS = 3000;   // délai avant de figer les mesures du toucher (pic de G + rebond éventuel)
@@ -139,7 +142,18 @@ const STATIONARY_MAX_MS = 10 * 60000;    // immobile depuis 10 min, quoi qu'il a
 // sol. Sous ce délai, un contact au sol est ignoré comme bruit capteur plutôt que traité comme un
 // atterrissage — sinon il pollue le taux d'atterrissage/zone de toucher de tout le vol (voir le
 // mécanisme "premier impact conservé" utilisé pour gérer les rebonds réels à l'atterrissage).
+// v2.6 : un contact plus précoce compte quand même si l'avion est vraiment monté (retour immédiat).
 const MIN_AIRBORNE_BEFORE_LANDING_MS = 90000;
+const REAL_CLIMB_FT = 100;
+// v2.6 — Après un contact, un redécollage bref et bas est un rebond ; au-delà, un touch-and-go.
+const BOUNCE_MAX_MS = 15000;
+const BOUNCE_MAX_FT = 150;
+// v2.6 — Remise de gaz : approche passée sous GA_ARM_FT, puis remontée de GA_CLIMB_FT sans contact.
+const GA_ARM_FT = 700;
+const GA_CLIMB_FT = 400;
+const GA_AIRPORT_NM = 4;
+// v2.6 — Liaison avec le simulateur perdue en vol : le vol est gardé ce temps-là.
+const RESUME_MAX_MS = 30 * 60000;
 const AIR_SAMPLE_MS = 5000;       // fréquence d'échantillonnage du trajet en vol
 const GROUND_SAMPLE_MS = 6000;    // fréquence d'échantillonnage au roulage
 
@@ -319,6 +333,8 @@ function computeTouchdownZone(touchdownPoint, arrIcao, rendererDir) {
     }
   }
   if (!best) return null; // aucune piste plausible
+  // Toucher nettement avant le seuil ou après le bout : mauvaise piste ou base incomplète, la position n'est pas notée.
+  const uncertain = best.alongM < -150 || best.alongM > best.rwyLenM + 30;
 
   const lengthFt = best.rwy.lengthFt || Math.round(best.rwyLenM * 3.28084);
   const distanceFromThresholdFt = Math.round(best.alongM * 3.28084);
@@ -337,7 +353,8 @@ function computeTouchdownZone(touchdownPoint, arrIcao, rendererDir) {
     percentAlongRunway: Math.round(Math.max(0, Math.min(100, (distanceFromThresholdFt / lengthFt) * 100))),
     lateralOffsetFt: Math.abs(lateralOffsetFt),
     side: lateralOffsetFt >= 0 ? 'droite' : 'gauche',
-    headingMatchDeg: Math.round(best.diff)
+    headingMatchDeg: Math.round(best.diff),
+    ...(uncertain ? { uncertain } : {})
   };
 }
 
@@ -413,121 +430,89 @@ function computePhases(fullPath, depElevFt, arrElevFt) {
   // Regroupe aussi les segments de roulage déjà tagués dans le chemin complet
   fullPath.forEach(p => { if (!p.subPhase) p.subPhase = p.phase === 'taxi_out' ? 'taxi_out' : p.phase === 'taxi_in' ? 'taxi_in' : p.subPhase; });
 
-  // Fusionne en segments contigus de même sous-phase sur l'ensemble du trajet
-  const segments = [];
-  for (const p of fullPath) {
-    const ph = p.subPhase || p.phase;
-    const last = segments[segments.length - 1];
-    if (last && last.phase === ph) {
-      last.endTs = p.ts; last.endIdx++;
-      last.maxAltFt = Math.max(last.maxAltFt, p.altFt);
-      last.minAltFt = Math.min(last.minAltFt, p.altFt);
-      last.maxIasKt = Math.max(last.maxIasKt, p.iasKt || 0);
-      last._iasSum += p.iasKt || 0; last._n++;
-      last._points.push(p);
-    } else {
-      segments.push({
-        phase: ph, startTs: p.ts, endTs: p.ts, startIdx: segments.length, endIdx: segments.length,
-        maxAltFt: p.altFt, minAltFt: p.altFt, maxIasKt: p.iasKt || 0,
-        _iasSum: p.iasKt || 0, _n: 1, _points: [p]
-      });
-    }
-  }
   return segmentPath(fullPath);
 }
 
-// Fusionne un trajet déjà tagué (subPhase/phase posé sur chaque point) en segments
-// contigus avec un résumé par segment. Partagé par computePhases (vol terminé) et
-// computeLivePhases (vol en cours), pour garder la même mise en forme dans les deux cas.
-function segmentPath(fullPath) {
-  const segments = [];
-  for (const p of fullPath) {
-    const ph = p.subPhase || p.phase;
-    const last = segments[segments.length - 1];
-    if (last && last.phase === ph) {
-      last.endTs = p.ts; last.endIdx++;
-      last.maxAltFt = Math.max(last.maxAltFt, p.altFt);
-      last.minAltFt = Math.min(last.minAltFt, p.altFt);
-      last.maxIasKt = Math.max(last.maxIasKt, p.iasKt || 0);
-      last._iasSum += p.iasKt || 0; last._n++;
-      last._points.push(p);
-    } else {
-      segments.push({
-        phase: ph, startTs: p.ts, endTs: p.ts, startIdx: segments.length, endIdx: segments.length,
-        maxAltFt: p.altFt, minAltFt: p.altFt, maxIasKt: p.iasKt || 0,
-        _iasSum: p.iasKt || 0, _n: 1, _points: [p]
-      });
-    }
+// Distance entre deux points du trajet ; un saut de position (téléportation) ne compte pas.
+const legNm = (a, b) => (b.jump ? 0 : haversineNm(a.lat, a.lon, b.lat, b.lon));
+
+// Ajoute un point tagué (subPhase/phase) aux segments contigus. Partagé par computePhases
+// (vol terminé) et LivePhases (vol en cours), pour garder la même mise en forme.
+function segAdd(segs, p) {
+  const ph = p.subPhase || p.phase;
+  const last = segs[segs.length - 1];
+  if (last && last.phase === ph) {
+    last.nm += legNm(last.last, p);
+    last.endTs = p.ts; last.last = p;
+    last.pausedMs += p.pausedMs || 0;
+    last.maxAltFt = Math.max(last.maxAltFt, p.altFt);
+    last.minAltFt = Math.min(last.minAltFt, p.altFt);
+    last.maxIasKt = Math.max(last.maxIasKt, p.iasKt || 0);
+    last.iasSum += p.iasKt || 0; last.n++;
+  } else {
+    segs.push({ phase: ph, startTs: p.ts, endTs: p.ts, last: p, nm: 0, pausedMs: 0, maxAltFt: p.altFt, minAltFt: p.altFt, maxIasKt: p.iasKt || 0, iasSum: p.iasKt || 0, n: 1 });
   }
-  return segments.map(s => {
-    let distanceNm = 0;
-    for (let i = 1; i < s._points.length; i++) {
-      distanceNm += haversineNm(s._points[i-1].lat, s._points[i-1].lon, s._points[i].lat, s._points[i].lon);
-    }
-    return {
-      phase: s.phase,
-      durationSec: Math.round((s.endTs - s.startTs) / 1000),
-      distanceNm: Math.round(distanceNm * 10) / 10,
-      maxAltFt: Math.round(s.maxAltFt),
-      minAltFt: Math.round(s.minAltFt),
-      avgIasKt: Math.round(s._iasSum / s._n),
-      maxIasKt: Math.round(s.maxIasKt)
-    };
-  });
+}
+const segSummary = segs => segs.map(s => ({
+  phase: s.phase,
+  durationSec: Math.max(0, Math.round((s.endTs - s.startTs - s.pausedMs) / 1000)),
+  distanceNm: Math.round(s.nm * 10) / 10,
+  maxAltFt: Math.round(s.maxAltFt),
+  minAltFt: Math.round(s.minAltFt),
+  avgIasKt: Math.round(s.iasSum / s.n),
+  maxIasKt: Math.round(s.maxIasKt)
+}));
+function segmentPath(fullPath) {
+  const segs = [];
+  for (const p of fullPath) segAdd(segs, p);
+  return segSummary(segs);
 }
 
-// Segmente le trajet EN COURS (avant l'atterrissage) en phases approximatives, pour
-// alimenter les phases de vol et le rapport détaillé directement dans l'app au fil du
-// vol. Contrairement à computePhases (appelée une fois le vol terminé), on ne connaît
-// ni l'aéroport d'arrivée ni l'heure de toucher des roues : la classification se base
-// sur l'altitude par rapport au sol (AGL, via l'aéroport le plus proche de la position
-// courante) et sur la tendance récente du variomètre, plutôt que sur un compte à rebours
-// vers un atterrissage qui n'a pas encore eu lieu.
-function computeLivePhases(fullPath, depElevFt, rendererDir) {
-  const workPath = fullPath.map(p => ({ ...p }));
-  const airPts = workPath.filter(p => p.phase === 'liftoff' || p.phase === 'air');
-
-  if (airPts.length < 1) {
-    workPath.forEach(p => { if (!p.subPhase) p.subPhase = p.phase === 'taxi_out' ? 'taxi_out' : p.subPhase; });
-    return segmentPath(workPath);
+// Phases approximatives du trajet EN COURS. Contrairement à computePhases (vol terminé), on
+// ne connaît ni l'arrivée ni l'heure du toucher : la classification se base sur l'altitude
+// par rapport à l'aéroport le plus proche et sur la tendance récente du variomètre.
+// v2.6 : chaque point est classé UNE fois, à son arrivée. Avant, tout le trajet était
+// recopié et reclassé à chaque point : le coût grandissait avec la durée du vol.
+class LivePhases {
+  constructor(depElevFt, rendererDir) {
+    this.dir = rendererDir;
+    this.depElev = depElevFt != null ? depElevFt : null;
+    this.points = [];      // copies taguées (subPhase)
+    this.segs = [];
+    this.distanceNm = 0;   // en vol uniquement (hors roulage)
+    this.lastAir = null; this.liftoffTs = null; this.airN = 0; this.vs = []; this.nearElev = null;
   }
-
-  const liftoffTs = airPts[0].ts;
-  const depElev = depElevFt != null ? depElevFt : airPts[0].altFt;
-  let lastNearestElev = null;
-
-  airPts.forEach((p, i) => {
-    if (p.phase === 'liftoff') { p.subPhase = 'liftoff'; return; }
-    const aglDep = p.altFt - depElev;
-    const sinceLiftoffSec = (p.ts - liftoffTs) / 1000;
-    const window = airPts.slice(Math.max(0, i - 2), i + 1);
-    const vsAvg = window.reduce((s, w) => s + (w.vsFpm || 0), 0) / window.length;
-
-    // Recalcul de l'aéroport le plus proche seulement de temps en temps (coûteux) :
-    // sur le dernier point (position courante) et sinon à intervalle réduit.
-    if (i === airPts.length - 1 || i % 4 === 0) {
-      const near = nearestAirport(p.lat, p.lon, rendererDir);
-      lastNearestElev = (near && near.distanceNm < 40) ? near.elevFt : null;
+  add(raw) {
+    const p = { ...raw };
+    if (p.phase === 'liftoff' || p.phase === 'air' || p.phase === 'touchdown') {
+      if (this.lastAir) this.distanceNm += legNm(this.lastAir, p);
+      this.lastAir = p;
     }
-    const aglNearest = lastNearestElev != null ? p.altFt - lastNearestElev : null;
-
-    if (sinceLiftoffSec <= INITIAL_CLIMB_MAX_SEC && aglDep < INITIAL_CLIMB_AGL_FT) {
-      p.subPhase = 'initial_climb';
-    } else if (aglNearest != null && aglNearest < FINAL_APPROACH_AGL_FT && vsAvg < -100) {
-      p.subPhase = 'final_approach';
-    } else if (aglNearest != null && aglNearest < APPROACH_AGL_FT && vsAvg < -100) {
-      p.subPhase = 'approach';
-    } else if (vsAvg > VS_THRESHOLD_FPM) {
-      p.subPhase = 'climb';
-    } else if (vsAvg < -VS_THRESHOLD_FPM) {
-      p.subPhase = 'descent';
-    } else {
-      p.subPhase = 'cruise';
+    if (p.phase === 'liftoff' || p.phase === 'air') p.subPhase = this._classify(p);
+    this.points.push(p);
+    segAdd(this.segs, p);
+  }
+  _classify(p) {
+    if (this.liftoffTs == null) this.liftoffTs = p.ts;
+    if (this.depElev == null) this.depElev = p.altFt;
+    this.vs.push(p.vsFpm || 0); if (this.vs.length > 3) this.vs.shift();
+    // Aéroport le plus proche : un point sur 4 (recherche coûteuse).
+    if (this.airN++ % 4 === 0) {
+      const near = nearestAirport(p.lat, p.lon, this.dir);
+      this.nearElev = near && near.distanceNm < 40 ? near.elevFt : null;
     }
-  });
-
-  workPath.forEach(p => { if (!p.subPhase) p.subPhase = p.phase === 'taxi_out' ? 'taxi_out' : p.subPhase; });
-  return segmentPath(workPath);
+    if (p.phase === 'liftoff') return 'liftoff';
+    const aglDep = p.altFt - this.depElev;
+    const aglNear = this.nearElev != null ? p.altFt - this.nearElev : null;
+    const vsAvg = this.vs.reduce((a, b) => a + b, 0) / this.vs.length;
+    if ((p.ts - this.liftoffTs) / 1000 <= INITIAL_CLIMB_MAX_SEC && aglDep < INITIAL_CLIMB_AGL_FT && vsAvg >= -100) return 'initial_climb';
+    if (aglNear != null && aglNear < FINAL_APPROACH_AGL_FT && vsAvg < -100) return 'final_approach';
+    if (aglNear != null && aglNear < APPROACH_AGL_FT && vsAvg < -100) return 'approach';
+    if (vsAvg > VS_THRESHOLD_FPM) return 'climb';
+    if (vsAvg < -VS_THRESHOLD_FPM) return 'descent';
+    return 'cruise';
+  }
+  phases() { return segSummary(this.segs); }
 }
 
 class FlightTracker extends EventEmitter {
@@ -559,7 +544,9 @@ class FlightTracker extends EventEmitter {
     const p = this._snapshotPath();
     if (!p) return;
     try {
-      fs.writeFileSync(p, JSON.stringify({ savedAt: Date.now(), final: !!final, result }));
+      // Fichier temporaire puis renommage : une coupure pendant l'écriture n'abîme pas la trace précédente.
+      fs.writeFileSync(p + '.tmp', JSON.stringify({ savedAt: Date.now(), final: !!final, result }));
+      fs.renameSync(p + '.tmp', p);
     } catch (e) { /* sauvegarde de secours best-effort, on ignore un échec d'écriture */ }
   }
 
@@ -573,7 +560,9 @@ class FlightTracker extends EventEmitter {
 
   // Relit la sauvegarde de secours si elle existe, pour proposer sa récupération au
   // démarrage de l'appli. Ne supprime rien elle-même — voir clearPendingSnapshot.
+  // Vol encore suivi (interface rechargée en vol, par un changement de langue) : rien à récupérer.
   loadPendingSnapshot() {
+    if (this._phase !== 'idle' && this._firstMoveTs) return { live: true };
     const p = this._snapshotPath();
     if (!p) return null;
     try {
@@ -601,11 +590,28 @@ class FlightTracker extends EventEmitter {
     this._lastFuel = null;
     this._lastVs = 0;
     this._landingRate = null;
-    // Rebonds : le nombre de fois où l'avion redécolle brièvement après un premier toucher
-    // (touch-and-go non intentionnel compris). Le tout premier toucher (voir _processTelemetry,
-    // cas 'airborne') reste la référence pour landingRate/touchdownPoint/touchdownAt, même en
-    // cas de rebond — avant, chaque rebond écrasait ces valeurs avec le DERNIER impact.
+    // Rebonds de l'atterrissage en cours : le premier impact reste la référence pour
+    // landingRate/touchdownPoint/touchdownAt. Un touch-and-go (voir _closeTouchAndGo) archive
+    // cet atterrissage dans _landings et le contact suivant devient un nouvel atterrissage.
     this._bounceCount = 0;
+    this._landings = [];
+    this._goArounds = [];
+    this._app = null;        // approche en cours : { minAgl, minAlt }
+    this._liftAltFt = null;
+    this._lift = null;       // redécollage après contact, pas encore classé : { at, altFt }
+    this._airSince = null;   // début du dernier passage en l'air
+    this._airMinAlt = null; this._airMaxAlt = null;
+    // Horloges : temps réel (Date.now), temps de pause et temps simulé (vitesse accélérée).
+    this._last = null;       // dernière mesure : { ts, lat, lon }
+    this._parked = null;     // dernier arrêt après l'atterrissage : { lat, lon, fuelLbs }
+    this._pausedMs = 0; this._pausedSincePoint = 0;
+    this._simExtraMs = 0;    // temps simulé en plus du temps réel
+    this._interruptions = [];
+    this._jumped = false;
+    this._suspended = null;
+    clearTimeout(this._suspendTimer);
+    this._live = null; this._liveN = 0;
+    this._pathGen = (this._pathGen || 0) + 1; // change quand l'interface doit repartir de zéro
     // Virages : voir _trackBank. this._turns accumule chaque virage terminé de ce vol.
     this._inTurn = false;
     this._turnMaxBank = 0;
@@ -628,8 +634,13 @@ class FlightTracker extends EventEmitter {
 
   // v2.5 — opts.sim : 'auto' (MSFS ou X-Plane, le premier qui répond), 'msfs' ou 'xplane'.
   //        opts.xplaneHost / opts.xplanePort : X-Plane sur un autre PC du réseau.
-  async connect(opts) {
-    if (this._connected) return { ok: true, already: true };
+  connect(opts) {
+    if (this._connected) return Promise.resolve({ ok: true, already: true });
+    // Une seule tentative à la fois (clic de l'utilisateur pendant une reprise automatique).
+    if (!this._connecting) this._connecting = this._connect(opts).finally(() => { this._connecting = null; });
+    return this._connecting;
+  }
+  async _connect(opts) {
     opts = opts || {};
     const sim = ['msfs', 'xplane'].includes(opts.sim) ? opts.sim : 'auto';
     if (sim === 'msfs') return this._connectMsfs();
@@ -681,6 +692,7 @@ class FlightTracker extends EventEmitter {
     conn.on('fast', s => this._onFastSample(s));
     conn.on('sys', s => { this._sys = s; });
     conn.on('close', () => this._handleDisconnect());
+    this._simName = conn.simName;
     this.emit('status', { connected: true, sim: conn.simName });
     return { ok: true, sim: conn.simName };
   }
@@ -752,22 +764,73 @@ class FlightTracker extends EventEmitter {
       });
     });
 
-    this.emit('status', { connected: true, sim: recvOpen.applicationName });
-    return { ok: true, sim: recvOpen.applicationName };
+    // SimConnect ne donne que le nom de code du simulateur.
+    this._simName = ({ KittyHawk: 'MSFS 2020', SunRise: 'MSFS 2024' })[recvOpen.applicationName] || recvOpen.applicationName;
+    this.emit('status', { connected: true, sim: this._simName });
+    return { ok: true, sim: this._simName };
   }
 
   disconnect() {
-    if (this._handle) { try { this._handle.close(); } catch (e) { /* déjà fermé */ } }
-    this._handleDisconnect();
+    const handle = this._handle;
+    this._handleDisconnect(true);
+    if (handle) { try { handle.close(); } catch (e) { /* déjà fermé */ } }
   }
 
-  _handleDisconnect() {
-    if (!this._connected) return;
+  // Déconnexion voulue : le vol est clôturé. Liaison perdue EN VOL (simulateur planté, Wi-Fi
+  // coupé…) : il est gardé RESUME_MAX_MS et reprend à la reconnexion (voir _resume).
+  _handleDisconnect(wanted) {
+    if (!this._connected) {
+      if (wanted && this._suspended) { this._terminateFlight(); this._resetFlightState(); this.emit('status', { connected: false }); }
+      return;
+    }
     this._connected = false;
     this._handle = null;
+    this._fast = []; this._fastLast = null;
+    if (!wanted && this._phase === 'airborne' && this._leftGround) {
+      this._suspended = { at: Date.now() };
+      this._emitProgress(Date.now(), true); // trace de secours à jour
+      this._suspendTimer = setTimeout(() => { if (this._suspended) { this._terminateFlight(); this._resetFlightState(); this.emit('status', { connected: this._connected }); } }, RESUME_MAX_MS);
+      if (this._suspendTimer.unref) this._suspendTimer.unref();
+      this.emit('status', { connected: false, suspended: true });
+      return;
+    }
     if (this._phase === 'airborne' || this._phase === 'landed') this._terminateFlight();
     this._resetFlightState();
     this.emit('status', { connected: false });
+  }
+  isSuspended() { return !!this._suspended; }
+
+  // Première mesure après une reconnexion : même vol si l'avion est en l'air, là où il peut
+  // raisonnablement être ; sinon l'ancien vol est clôturé et un nouveau commence.
+  _resume(data, now) {
+    const gap = now - this._suspended.at, l = this._last;
+    const nm = l ? haversineNm(l.lat, l.lon, data.lat, data.lon) : Infinity;
+    const same = data.onGround <= 0.5 && gap <= RESUME_MAX_MS && nm <= 15 + Math.max(data.gsKt || 0, 100) * 1.5 * gap / 3600000;
+    if (!same) { this._terminateFlight(); this._resetFlightState(); return; }
+    this._interruptions.push({ from: this._suspended.at, to: now });
+    this._suspended = null;
+    clearTimeout(this._suspendTimer);
+    this.emit('flight-resumed', { startedAt: this._start, gapSec: Math.round(gap / 1000), aircraft: this._simTitle });
+  }
+
+  // Compare le chemin parcouru à la vitesse sol : figé = pause, plus vite = temps accéléré,
+  // hors de proportion = saut de position. Vaut pour tous les simulateurs, sans variable dédiée.
+  _clock(data, now) {
+    const l = this._last;
+    this._last = { ts: now, lat: data.lat, lon: data.lon };
+    this._frozen = false;
+    // Loin du toucher (retour au menu, avion replacé), la mesure ne dit plus rien du parking.
+    const td = this._touchdownPoint;
+    if (this._phase === 'airborne') this._parked = null; // reparti après un arrêt complet
+    if (this._phase === 'landed' && td && data.onGround > 0.5 && (data.gsKt || 0) < 3 && haversineNm(td.lat, td.lon, data.lat, data.lon) < 5)
+      this._parked = { lat: +data.lat.toFixed(6), lon: +data.lon.toFixed(6), fuelLbs: data.fuelLbs > 0 ? Math.round(data.fuelLbs) : null };
+    const gs = data.gsKt || 0, dt = now - (l ? l.ts : now);
+    if (!l || dt <= 0 || this._phase !== 'airborne' || data.onGround > 0.5 || gs <= AIRBORNE_SPEED_KT) return;
+    const nm = haversineNm(l.lat, l.lon, data.lat, data.lon), expected = gs * dt / 3600000;
+    const ratio = nm / expected;
+    if (ratio < 0.2) { this._pausedMs += dt; this._pausedSincePoint += dt; this._frozen = true; }
+    else if (nm > 3 && ratio > 40) this._jumped = true;
+    else if (ratio > 1.6) this._simExtraMs += dt * (ratio - 1);
   }
 
   _handlePacket(packet) {
@@ -833,6 +896,8 @@ class FlightTracker extends EventEmitter {
       onGround: data.onGround > 0.5, ts: now
     };
     if (f && Number.isFinite(f.agl)) p.aglFt = Math.round(f.agl);
+    if (this._pausedSincePoint) { p.pausedMs = this._pausedSincePoint; this._pausedSincePoint = 0; }
+    if (this._jumped) { p.jump = true; this._jumped = false; }
     return p;
   }
 
@@ -892,13 +957,14 @@ class FlightTracker extends EventEmitter {
     const wc = windComponents(td.windDir, td.windKt, zone ? zone.runwayHdg : td.hdg);
     if (wc) { td.headwindKt = wc.headwindKt; td.crosswindKt = wc.crosswindKt; }
 
+    td.icao = arr ? arr.icao : null; td.landingZone = zone;
     this.emit('flight-landed', {
-      landingRate: fpm, bounceCount: this._bounceCount, gForce, measure: source,
+      landingRate: fpm, bounceCount: this._bounceCount, index: this._landings.length + 1, gForce, measure: source,
       windDir: td.windDir ?? null, windKt: td.windKt ?? null,
       headwindKt: td.headwindKt ?? null, crosswindKt: td.crosswindKt ?? null,
       pitchDeg: td.tdPitchDeg ?? null, crabDeg: td.crabDeg ?? null,
       arr: arr ? { icao: arr.icao, name: arr.name } : null, zone,
-      touchdown: { ...td, zone }, ts: tdTs
+      touchdown: { ...td, landingZone: undefined, zone }, ts: tdTs
     });
   }
 
@@ -938,8 +1004,56 @@ class FlightTracker extends EventEmitter {
     }
   }
 
+  // Résumé d'un atterrissage (liste « landings » du vol).
+  _landingSummary(touchAndGo) {
+    const td = this._touchdownPoint;
+    return { ts: this._touchdownAt, icao: td.icao || null, fpm: this._landingRate, gForce: td.gForce ?? null, bounces: this._bounceCount,
+      touchAndGo: !!touchAndGo, uncertain: !!td.uncertain, runway: td.landingZone ? td.landingZone.thresholdIdent || td.landingZone.runway : null,
+      distanceFromThresholdFt: td.landingZone ? td.landingZone.distanceFromThresholdFt : null, lateralOffsetFt: td.landingZone ? td.landingZone.lateralOffsetFt : null };
+  }
+  _flushTouchdown() {
+    if (!this._touchdownPoint || this._tdFinalized) return;
+    clearTimeout(this._tdTimer); this._tdTimer = null;
+    this._finalizeTouchdown(this._flightToken);
+  }
+  // L'avion est reparti pour de bon après un contact : ce contact était un touch-and-go.
+  _closeTouchAndGo() {
+    this._lift = null;
+    this._bounceCount = Math.max(0, this._bounceCount - 1); // ce redécollage n'était pas un rebond
+    this._flushTouchdown();
+    this._landings.push(this._landingSummary(true));
+    this._touchdownPoint = null; this._touchdownAt = null; this._landingRate = null;
+    this._tdFinalized = false; this._bounceCount = 0; this._app = null;
+    this.emit('touch-and-go', { index: this._landings.length, landing: this._landings[this._landings.length - 1] });
+  }
+  // Remise de gaz : l'approche est archivée, ni le vol ni les paris ne sont clôturés.
+  _trackApproach(data, now) {
+    const f = this._fastFresh(), agl = f && Number.isFinite(f.agl) ? f.agl : null;
+    if (agl == null) { this._app = null; return; }
+    const alt = data.altFt || 0, vs = data.vsFpm || 0;
+    if (!this._app) {
+      // Un vrai passage au-dessus de GA_ARM_FT d'abord, pour ne pas armer pendant la montée initiale.
+      if (agl > GA_ARM_FT) this._highOnce = this._flightToken;
+      else if (this._highOnce === this._flightToken && vs < -200) this._app = { minAgl: agl, minAlt: alt };
+      return;
+    }
+    if (agl < this._app.minAgl) this._app.minAgl = agl;
+    if (alt < this._app.minAlt) this._app.minAlt = alt;
+    if (vs > 200 && agl - this._app.minAgl >= GA_CLIMB_FT && alt - this._app.minAlt >= GA_CLIMB_FT * 0.75) {
+      const near = nearestAirport(data.lat, data.lon, this._rendererDir);
+      if (near && near.distanceNm <= GA_AIRPORT_NM) {
+        const ga = { ts: now, icao: near.icao, minAglFt: Math.round(this._app.minAgl) };
+        this._goArounds.push(ga);
+        this.emit('go-around', { ...ga, index: this._goArounds.length });
+      }
+      this._app = null; this._highOnce = null;
+    }
+  }
+
   _processTelemetry(data) {
     const now = Date.now();
+    if (this._suspended) this._resume(data, now);
+    this._clock(data, now);
     const onGround = data.onGround > 0.5;
     const gs = data.gsKt || 0;
     let pathChanged = false;
@@ -950,6 +1064,7 @@ class FlightTracker extends EventEmitter {
         break;
 
       case 'ground':
+        if (onGround || this._liftAltFt == null) this._liftAltFt = data.altFt || 0; // altitude au sol, avant le décollage
         if (!onGround || gs > AIRBORNE_SPEED_KT) {
           this._phase = 'airborne';
           if (!this._start) { this._start = now; this._firstMoveTs = now; this._simTitle = data.title || null; this.emit('flight-start', { startedAt: now, aircraft: data.title }); }
@@ -985,6 +1100,13 @@ class FlightTracker extends EventEmitter {
         this._lastFuel = data.fuelLbs;
         this._lastVs = data.vsFpm || 0;
         this._trackBank(data);
+        if (!onGround) {
+          const alt = data.altFt || 0;
+          if (this._airSince == null) { this._airSince = now; this._airMinAlt = this._airMaxAlt = alt; }
+          this._airMinAlt = Math.min(this._airMinAlt, alt); this._airMaxAlt = Math.max(this._airMaxAlt, alt);
+          if (this._lift && (now - this._lift.at > BOUNCE_MAX_MS || alt - this._lift.altFt > BOUNCE_MAX_FT)) this._closeTouchAndGo();
+          this._trackApproach(data, now);
+        }
         // Échantillonnage resserré en approche (sous 2 500 ft sol, en descente) : le trajet
         // garde alors un point par seconde, assez pour rejouer l'approche finale en 3D.
         const fastNow = this._fastFresh();
@@ -996,12 +1118,21 @@ class FlightTracker extends EventEmitter {
           this._path.push({ ...this._point(data, now), phase: 'air', wheelsOff: true });
           this._lastPathTs = now;
           pathChanged = true;
-        } else if (now - this._lastPathTs >= sampleMs) {
+        } else if (now - this._lastPathTs >= sampleMs && !this._frozen) {
           this._path.push({ ...this._point(data, now), phase: 'air' });
           this._lastPathTs = now;
           pathChanged = true;
         }
         if (!onGround) this._leftGround = true;
+        // Saut de puce ou bruit du capteur : trop bref et trop bas pour être un vol.
+        const airMs = this._airSince != null ? now - this._airSince : 0;
+        const climbed = Math.max(this._airMaxAlt - this._airMinAlt, this._airMaxAlt - (this._liftAltFt ?? this._airMaxAlt));
+        if (onGround && this._leftGround && !this._touchdownPoint && !this._landings.length && airMs < MIN_AIRBORNE_BEFORE_LANDING_MS && !(climbed >= REAL_CLIMB_FT)) {
+          this._leftGround = false;
+          this._path.forEach(pt => { delete pt.wheelsOff; });
+          this._live = null;
+        }
+        if (onGround) this._airSince = null;
         if (onGround && !this._leftGround) {
           // v1.7.1 — Faux décollage : le seuil de vitesse sol (AIRBORNE_SPEED_KT) a été franchi
           // AU SOL (roulage rapide, accélération puis arrêt avant la piste…) sans que l'avion
@@ -1019,24 +1150,23 @@ class FlightTracker extends EventEmitter {
             this._maxIasKt = 0;
             this._turns = []; this._inTurn = false; this._turnMaxBank = 0; this._maxBankDeg = 0;
             this._path.forEach(pt => { if (pt.phase === 'liftoff' || pt.phase === 'air') pt.phase = 'taxi_out'; });
+            this._live = null; this._app = null; this._airSince = null;
             pathChanged = true;
           }
           break;
         }
         if (onGround) {
-          // Contact au sol trop tôt après le décollage : bruit capteur, on l'ignore
-          // complètement (pas de changement de phase, pas de sample "touchdown" dans le
-          // trajet) plutôt que de le traiter comme un atterrissage.
-          if (now - this._takeoffAt < MIN_AIRBORNE_BEFORE_LANDING_MS) break;
           this._phase = 'landed';
           // Premier impact uniquement : si l'avion a déjà touché puis rebondi (voir le cas
           // 'landed' juste en dessous), touchdownPoint/landingRate/touchdownAt sont déjà
           // renseignés et ne doivent PAS être écrasés par ce nouvel impact.
           const firstTouch = !this._touchdownPoint;
+          this._lift = null; this._app = null;
           if (firstTouch) {
             this._touchdownAt = now;
             this._landingRate = Math.round(this._lastVs);
             this._touchdownPoint = this._point(data, now);
+            if (airMs < MIN_AIRBORNE_BEFORE_LANDING_MS) this._touchdownPoint.uncertain = true;
           }
           this._path.push({ ...this._point(data, now), phase: 'touchdown' });
           this._lastPathTs = now;
@@ -1053,10 +1183,13 @@ class FlightTracker extends EventEmitter {
         break;
 
       case 'landed':
-        // Rebond / touch-and-go : l'avion redécolle après un premier toucher. On repart en
-        // 'airborne' (qui pourra retracker un nouveau virage) sans toucher au 1er impact déjà
-        // mémorisé, et on compte le rebond pour le signaler dans le rapport de vol.
-        if (!onGround) { this._phase = 'airborne'; this._stationarySince = null; this._bounceCount++; break; }
+        // L'avion requitte le sol : rebond jusqu'à preuve du contraire (voir _closeTouchAndGo).
+        if (!onGround) {
+          this._phase = 'airborne'; this._stationarySince = null; this._bounceCount++;
+          this._lift = { at: now, altFt: data.altFt || 0 };
+          this._airSince = now; this._airMinAlt = this._airMaxAlt = data.altFt || 0;
+          break;
+        }
         if (gs > STOPPED_GS_KT) {
           this._stationarySince = null;
           if (now - this._lastPathTs >= GROUND_SAMPLE_MS) {
@@ -1095,31 +1228,30 @@ class FlightTracker extends EventEmitter {
   // phases/segments déjà identifiés et quelques stats, pour que la carte, les phases
   // et le rapport détaillé se complètent dans l'app au fil du vol (et pas seulement
   // une fois le vol terminé, dans la vue synthétique du logbook).
-  _emitProgress(now) {
+  _syncLive() {
+    if (!this._live) { this._live = new LivePhases(this._liveDepGuess && this._liveDepGuess.elevFt, this._rendererDir); this._liveN = 0; this._pathGen++; }
+    while (this._liveN < this._path.length) this._live.add(this._path[this._liveN++]);
+    return this._live;
+  }
+  _emitProgress(now, forceSnapshot) {
     if (!this._path.length) return;
     const first = this._path[0];
     if (!this._liveDepGuess) this._liveDepGuess = nearestAirport(first.lat, first.lon, this._rendererDir);
 
-    const airPts = this._path.filter(p => p.phase === 'liftoff' || p.phase === 'air' || p.phase === 'touchdown');
-    let distanceNm = 0;
-    for (let i = 1; i < airPts.length; i++) distanceNm += haversineNm(airPts[i-1].lat, airPts[i-1].lon, airPts[i].lat, airPts[i].lon);
-
-    let phases = [];
-    try {
-      phases = computeLivePhases(this._path, this._liveDepGuess && this._liveDepGuess.elevFt, this._rendererDir);
-    } catch (e) {
-      console.error('[FlightBrief] [tracker] erreur de segmentation en direct des phases :', e.message);
-    }
+    const live = this._syncLive();
+    const phases = live.phases(), distanceNm = live.distanceNm;
+    const durationMin = this._start ? Math.round((now - this._start - this._pausedMs) / 60000) : 0;
 
     this.emit('flight-progress', {
       phase: this._phase,
       startedAt: this._start ? new Date(this._start).toISOString() : null,
-      durationMin: this._start ? Math.round((now - this._start) / 60000) : 0,
+      durationMin,
       distanceNm: Math.round(distanceNm),
       maxAltFt: Math.round(this._maxAltFt),
       maxIasKt: Math.round(this._maxIasKt),
       depGuess: this._liveDepGuess,
-      path: this._path,
+      gen: this._pathGen,   // main.js n'envoie à l'interface que les points ajoutés depuis le dernier message
+      path: live.points,
       phases
     });
 
@@ -1128,18 +1260,19 @@ class FlightTracker extends EventEmitter {
     // une trace récupérable au prochain lancement plutôt que de tout perdre. Marquée
     // final:false — moins complète qu'un vol terminé normalement (pas de taux
     // d'atterrissage, zone de toucher, carburant...), mais mieux que rien.
-    if (now - this._lastSnapshotAt >= 60000) {
+    if (forceSnapshot || now - this._lastSnapshotAt >= 60000) {
       this._lastSnapshotAt = now;
       this._writeSnapshot({
         startedAt: this._start ? new Date(this._start).toISOString() : null,
         simAircraft: this._simTitle || null,
-        durationMin: this._start ? Math.round((now - this._start) / 60000) : 0,
-        totalDurationMin: this._start ? Math.round((now - this._start) / 60000) : 0,
+        durationMin,
+        totalDurationMin: durationMin,
         distanceNm: Math.round(distanceNm),
         maxAltFt: Math.round(this._maxAltFt),
         maxIasKt: Math.round(this._maxIasKt),
         landingRateFpm: null,
         bounceCount: this._bounceCount,
+        landings: this._landings.slice(), goArounds: this._goArounds.slice(),
         turnStats: { totalTurns: this._turns.length, maxBankDeg: Math.round(this._maxBankDeg), steepTurnCount: 0, aggressiveTurnCount: 0 },
         depGuess: this._liveDepGuess,
         arrGuess: null,
@@ -1151,26 +1284,22 @@ class FlightTracker extends EventEmitter {
   }
 
   _terminateFlight() {
-    const now = Date.now();
+    // Vol suspendu (liaison perdue) : il s'arrête à la dernière mesure reçue.
+    const now = this._suspended ? this._suspended.at : Date.now();
     this._end = now;
     if (!this._hasBeenAirborne || !this._takeoffAt) { this._resetFlightState(); return { ok: false, reason: 'no_flight' }; }
 
-    const airDuration = (this._touchdownAt || now) - this._takeoffAt;
+    const airDuration = (this._touchdownAt || now) - this._takeoffAt - this._pausedMs;
     const tooShort = airDuration < MIN_FLIGHT_MIN * 60 * 1000;
     // Vol clôturé juste après le toucher (arrêt manuel) : on fige les mesures tout de suite.
-    if (this._touchdownPoint && !this._tdFinalized) {
-      if (this._tdTimer) { clearTimeout(this._tdTimer); this._tdTimer = null; }
-      this._finalizeTouchdown(this._flightToken);
-    }
+    this._flushTouchdown();
 
     const first = this._path[0], last = this._path[this._path.length - 1];
     const depAirport = nearestAirport(first.lat, first.lon, this._rendererDir);
     const arrAirport = nearestAirport(last.lat, last.lon, this._rendererDir);
 
     // Distance parcourue en vol uniquement (hors roulage)
-    const airPts = this._path.filter(p => p.phase === 'liftoff' || p.phase === 'air' || p.phase === 'touchdown');
-    let distanceNm = 0;
-    for (let i = 1; i < airPts.length; i++) distanceNm += haversineNm(airPts[i-1].lat, airPts[i-1].lon, airPts[i].lat, airPts[i].lon);
+    const distanceNm = this._syncLive().distanceNm;
 
     const fuelUsedLbs = (this._initFuel != null && this._lastFuel != null)
       ? Math.max(0, Math.round(this._initFuel - this._lastFuel)) : null;
@@ -1195,20 +1324,28 @@ class FlightTracker extends EventEmitter {
       startedAt: new Date(this._start).toISOString(),
       endedAt: new Date(now).toISOString(),
       simAircraft: this._simTitle || null,
+      simulator: this._simName || null,
       durationMin: Math.round(airDuration / 60000),
-      totalDurationMin: Math.round((now - this._start) / 60000),
+      totalDurationMin: Math.round((now - this._start - this._pausedMs) / 60000),
+      // Temps réel hors pause ci-dessus ; détail des horloges ici (absent d'un vol sans particularité).
+      clock: this._pausedMs >= 5000 || this._simExtraMs >= 60000 || this._interruptions.length ? {
+        pausedSec: Math.round(this._pausedMs / 1000), simMin: Math.round((airDuration + this._simExtraMs) / 60000), interruptions: this._interruptions.slice()
+      } : null,
       distanceNm: Math.round(distanceNm),
       maxAltFt: Math.round(this._maxAltFt),
       maxIasKt: Math.round(this._maxIasKt),
       fuelUsedLbs,
+      parked: this._parked,
       landingRateFpm: this._landingRate,
       bounceCount: this._bounceCount,
+      landings: this._touchdownPoint ? [...this._landings, this._landingSummary(false)] : this._landings.slice(),
+      goArounds: this._goArounds.slice(),
       turnStats,
       depGuess: depAirport,
       arrGuess: arrAirport,
       path: this._path,
       phases,
-      touchdown: this._touchdownPoint ? { ...this._touchdownPoint, zone: touchdownZone } : null,
+      touchdown: this._touchdownPoint ? { ...this._touchdownPoint, landingZone: undefined, zone: touchdownZone } : null,
       takeoff: computeTakeoff(this._path, depAirport && depAirport.icao, this._rendererDir)
     };
     // Sauvegarde finale AVANT l'émission de l'événement : même si l'IPC vers le renderer
@@ -1243,4 +1380,11 @@ class FlightTracker extends EventEmitter {
   }
 }
 
-module.exports = { FlightTracker, nearestAirport, loadAirports, loadRunways, computeTouchdownZone, computeTakeoff, computePhases, computeLivePhases, windComponents, attitudeFromFast, crabFromPath };
+// Ce qui part vers l'interface : seulement les points ajoutés depuis le dernier envoi (« sent » : { gen, n }).
+function progressDelta(sent, d) {
+  const { path: pts, ...rest } = d, from = sent.gen === d.gen ? sent.n : 0;
+  sent.gen = d.gen; sent.n = pts.length;
+  return { ...rest, from, points: pts.slice(from) };
+}
+
+module.exports = { FlightTracker, progressDelta, nearestAirport, loadAirports, loadRunways, computeTouchdownZone, computeTakeoff, computePhases, LivePhases, windComponents, attitudeFromFast, crabFromPath };

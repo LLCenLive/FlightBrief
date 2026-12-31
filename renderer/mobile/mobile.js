@@ -122,7 +122,7 @@ function renderSyncNotice(){
   if(!box) return;
   if(!DATA || (online && !linkExpired)){ box.innerHTML = ''; return; }
   box.innerHTML = linkExpired
-    ? `<div class="sync-notice warn">Ce téléphone n'est plus autorisé à synchroniser (nouveau lien généré sur le PC). Rescanne le QR code dans <b>Admin → Application mobile</b>, puis réinstalle l'icône sur l'écran d'accueil. Tes données restent consultables en attendant.</div>`
+    ? `<div class="sync-notice warn">Ce téléphone n'est plus autorisé à synchroniser (nouveau lien généré sur le PC). Rescanne le QR code dans <b>Réglages → Application mobile</b>, puis réinstalle l'icône sur l'écran d'accueil. Tes données restent consultables en attendant.</div>`
     : `<div class="sync-notice"><span>Hors ligne — données du PC synchronisées <b>${esc(relTime(lastOkAt))}</b>.</span><button onclick="syncNow(true)">Synchroniser</button></div>`;
 }
 let _toastTimer = null;
@@ -188,8 +188,8 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden) syncN
 /* ---------------- Écran d'accueil sans données (lien invalide / jamais synchronisé) ---------------- */
 function showGate(kind){
   const msgs = {
-    notoken: ['Ouvre le lien depuis ton PC', "Dans FlightBrief sur ton PC : onglet <b>Admin → Application mobile</b>, active l'accès puis scanne le QR code avec ce téléphone."],
-    expired: ['Ce lien n\'est plus valide', "Un nouveau lien a été généré sur ton PC. Rescanne le QR code affiché dans <b>Admin → Application mobile</b>, puis réinstalle l'icône sur l'écran d'accueil."],
+    notoken: ['Ouvre le lien depuis ton PC', "Dans FlightBrief sur ton PC : onglet <b>Réglages → Application mobile</b>, active l'accès puis scanne le QR code avec ce téléphone."],
+    expired: ['Ce lien n\'est plus valide', "Un nouveau lien a été généré sur ton PC. Rescanne le QR code affiché dans <b>Réglages → Application mobile</b>, puis réinstalle l'icône sur l'écran d'accueil."],
     firstsync: ['Première synchronisation', "Pour récupérer ton logbook, ce téléphone doit être sur le <b>même Wi-Fi</b> que ton PC, avec FlightBrief ouvert et l'accès mobile activé. Ensuite, il reste consultable partout, même hors ligne."]
   };
   const [title, text] = msgs[kind] || msgs.firstsync;
@@ -265,6 +265,7 @@ function route(){
   else if(kind === 'aircraft') openAircraft(a);
   else if(kind === 'airport') openAirport(a);
   else if(kind === 'photos') openPhotos();
+  else if(kind === 'notes') openNotes();
   else { closeToTab(); } // ancre inconnue : on ne laisse jamais un écran vide/bloqué
 }
 window.addEventListener('hashchange', route);
@@ -278,6 +279,43 @@ function closeSheet(){
   $('sheet').classList.remove('open');
   if(_maps.sheet){ _maps.sheet.remove(); delete _maps.sheet; }
 }
+
+/* ---------------- v2.6 — bloc-notes manuscrit ----------------
+   Traits gardés sur cet appareil seulement, en fraction de la largeur : ils suivent une rotation d'écran. */
+// v2.6 — mode nuit : tons rouge sombre et cartes assombries, pour garder ses yeux habitués à l'obscurité.
+function setNight(on){ document.documentElement.classList.toggle('night', on); document.getElementById('nightBtn').setAttribute('aria-pressed', String(on)); }
+function toggleNight(){ const on = !document.documentElement.classList.contains('night'); setNight(on); try{ localStorage.setItem('fb-night', on ? '1' : ''); }catch(e){ /* non retenu */ } }
+try{ setNight(localStorage.getItem('fb-night') === '1'); }catch(e){ /* sans mémoire */ }
+const PAD_KEY = 'fb-notes';
+let _pad = null, _padCleared = null;
+function openNotes(){
+  openSheet('Bloc-notes', `<div class="pad-tools"><button onclick="padUndo()">Revenir en arrière</button><button onclick="padClear()">Effacer</button></div><canvas id="pad" aria-label="Page à écrire au doigt ou au stylet"></canvas><div class="note">Gardé sur cet appareil, même hors ligne.</div>`);
+  let s = []; try{ s = JSON.parse(localStorage.getItem(PAD_KEY)) || []; }catch(e){ /* page vide */ }
+  _pad = s; padSize();
+  const c = $('pad'); let cur = null, who = null;
+  const at = e => { const r = c.getBoundingClientRect(); return [+((e.clientX - r.left) / r.width).toFixed(4), +((e.clientY - r.top) / r.width).toFixed(4)]; };
+  c.onpointerdown = e => { if(who != null) return; who = e.pointerId; c.setPointerCapture(who); cur = [...at(e)]; _pad.push(cur); _padCleared = null; padDraw(); };
+  c.onpointermove = e => { if(e.pointerId !== who) return; const [x, y] = at(e), n = cur.length; if(Math.hypot(x - cur[n - 2], y - cur[n - 1]) < .002) return; cur.push(x, y); padDraw(cur); };
+  c.onpointerup = c.onpointercancel = e => { if(e.pointerId !== who) return; who = null; padSave(); };
+}
+function padSave(){ try{ localStorage.setItem(PAD_KEY, JSON.stringify(_pad)); }catch(e){ toast('Page pleine : ce trait ne sera pas gardé.', 'err'); } }
+function padSize(){
+  const c = $('pad'); if(!c) return;
+  const w = c.clientWidth, low = Math.max(0, ..._pad.map(s => s.reduce((m, v, i) => i % 2 ? Math.max(m, v) : m, 0)));
+  const h = Math.max(window.innerHeight - 190, low * w + 20), k = window.devicePixelRatio || 1;
+  c.style.height = h + 'px'; c.width = w * k; c.height = h * k; padDraw();
+}
+// Un trait en cours n'ajoute que son dernier segment.
+function padDraw(only){
+  const c = $('pad'), g = c.getContext('2d'), w = c.width;
+  g.strokeStyle = '#e7edf2'; g.lineWidth = 2.5 * (window.devicePixelRatio || 1); g.lineCap = g.lineJoin = 'round';
+  if(!only) g.clearRect(0, 0, c.width, c.height);
+  (only ? [only.slice(-4)] : _pad).forEach(s => { g.beginPath(); g.moveTo(s[0] * w, s[1] * w); if(s.length < 4) g.lineTo(s[0] * w + .1, s[1] * w); for(let i = 2; i < s.length; i += 2) g.lineTo(s[i] * w, s[i + 1] * w); g.stroke(); });
+}
+// Retire le dernier trait, ou rétablit la page qui vient d'être effacée.
+function padUndo(){ if(_padCleared){ _pad = _padCleared; _padCleared = null; } else _pad.pop(); padSave(); padSize(); }
+function padClear(){ if(!_pad.length) return; _padCleared = _pad; _pad = []; padSave(); padSize(); }
+window.addEventListener('resize', () => { if($('pad')) padSize(); });
 
 /* ---------------- Cartes Leaflet ---------------- */
 function makeMap(slot, elId){
@@ -431,14 +469,14 @@ function openFlight(id){
       ${td ? tile('Vitesse max', td.maxIasKt != null ? td.maxIasKt + ' kt' : '—') : ''}
       ${tile('Toucher', gradeHtml(lr, ac ? ac.category : null))}
       ${td ? tile('Rebonds', td.bounceCount ? td.bounceCount : 'Aucun') : ''}
-      ${td && td.fuelUsedLbs != null ? tile('Carburant', td.fuelUsedLbs.toLocaleString(FBI18N.locale()) + ' lbs') : ''}
+      ${td && td.fuelUsedLbs != null ? tile('Carburant', F.fmtFuel(td.fuelUsedLbs, ac && ac.profile && ac.profile.units)) : ''}
       ${td && td.turnStats && td.turnStats.maxBankDeg ? tile('Virage max', td.turnStats.maxBankDeg + '°') : ''}
       ${career ? tile('Carrière', esc(career.name)) : ''}
     </div>
     ${z ? `<h2 class="section">Toucher des roues</h2>${z.lengthFt ? `<div class="rwy-wrap">${F.runwayDiagramSvg(z, { width: 360, height: 96, fluid: true })}</div>` : ''}<div class="tiles">
       ${tile('Piste', esc(z.runway))}
-      ${tile('Depuis le seuil', z.distanceFromThresholdFt + ' ft (' + z.percentAlongRunway + ' %)')}
-      ${tile('Écart latéral', z.lateralOffsetFt + ' ft à ' + esc(z.side))}
+      ${tile('Depuis le seuil', F.fmtLen(z.distanceFromThresholdFt) + ' (' + z.percentAlongRunway + ' %)')}
+      ${tile('Écart latéral', F.fmtLen(z.lateralOffsetFt) + ' à ' + esc(z.side))}
       ${tile('Taux', F.fmtFpm(td.touchdown.vsFpm != null ? td.touchdown.vsFpm : lr))}
     </div>` : ''}
     ${td && td.phases && td.phases.length ? `<h2 class="section">Phases du vol</h2>
@@ -637,7 +675,7 @@ function openAircraft(id){
       ${tile('Plus dur', s.worstLanding ? gradeHtml(s.worstLanding.fpm, cat) : '—')}
       ${tile('Rebonds', s.landingCount ? s.bounceTotal : '—')}
       ${tile('Altitude max', s.maxAltFt != null ? s.maxAltFt.toLocaleString(FBI18N.locale()) + ' ft' : '—')}
-      ${tile('Conso. moyenne', s.fuelPerHourLbs != null ? Math.round(s.fuelPerHourLbs).toLocaleString(FBI18N.locale()) + ' lbs/h' : '—')}
+      ${tile('Conso. moyenne', s.fuelPerHourLbs != null ? F.fmtFuel(s.fuelPerHourLbs, ac.profile && ac.profile.units) + '/h' : '—')}
       ${tile('Premier vol', F.fmtDateFr(s.firstDate))}
       ${tile('Dernier vol', F.fmtDateFr(s.lastDate))}
     </div>
@@ -812,6 +850,7 @@ function buildLiveShell(){
       <div class="efb-atc-chips" id="efbAtcChips"></div>
     </div>
     <div id="liveBody"></div>
+    <button class="pad-open" onclick="go('notes')">✍️ Bloc-notes</button>
     <div id="efbBody">
       <section id="efbCharts"></section>
       <details class="efb-ofp" id="efbOfp"><summary>📄 Plan de vol (OFP SimBrief)</summary><div id="efbOfpBody"><div class="note">Chargement…</div></div></details>
@@ -906,6 +945,19 @@ function ensureLiveMap(){
   _atcTimer = setInterval(pollAtc, 60000);
   return _liveMap;
 }
+// v2.6 — veille long-courrier : prochain événement, et réponse au réveil depuis la tablette.
+let _beepAt = 0, _beepCtx = null;
+document.addEventListener('pointerdown', () => { try{ _beepCtx = _beepCtx || new (window.AudioContext || window.webkitAudioContext)(); _beepCtx.resume(); }catch(e){ /* sans son */ } }); // le navigateur n'autorise le son qu'après un geste
+function watchHtml(w){
+  if(!w || !w.on) return '';
+  if(w.alert && Date.now() - _beepAt > 6000){
+    _beepAt = Date.now(); if(navigator.vibrate) navigator.vibrate([400, 200, 400]);
+    if(_beepCtx && _beepCtx.state === 'running') [0, .35, .7].forEach(k => { const o = _beepCtx.createOscillator(), g = _beepCtx.createGain(), t = _beepCtx.currentTime + k; o.frequency.value = 880; g.gain.setValueAtTime(.4, t); g.gain.exponentialRampToValueAtTime(.0001, t + .3); o.connect(g); g.connect(_beepCtx.destination); o.start(t); o.stop(t + .32); });
+  }
+  const n = w.next, at = n && new Date(n.at).toLocaleTimeString(FBI18N.locale(), { hour: '2-digit', minute: '2-digit' });
+  return `<div class="watch-card ${w.alert ? 'alert' : ''}" role="status"><b>${w.alert ? esc(w.alert) : 'En veille'}</b>${w.alert ? '<button onclick="watchAck(this)">Je suis là</button>' : n ? `<span>${esc(n.text)} · ${at}${n.sim ? ` <small>(${esc(n.sim)} UTC dans le simulateur)</small>` : ''}</span>` : ''}</div>`;
+}
+async function watchAck(btn){ btn.disabled = true; await remote('watch-ack'); if(_liveData && _liveData.watch) _liveData.watch.alert = null; renderLiveView(); }
 function renderLiveView(){
   const head = $('liveHead'), body = $('liveBody');
   if(!head) return;
@@ -943,7 +995,7 @@ function renderLiveView(){
   }
   const eta = etaMin != null ? new Date(Date.now() + etaMin * 60000).toLocaleTimeString(FBI18N.locale(), { hour:'2-digit', minute:'2-digit' }) : '—';
 
-  head.innerHTML = `<div class="live-head">
+  head.innerHTML = `${watchHtml(d.watch)}<div class="live-head">
     <div class="lh-top">
       <span class="lh-status ${stale ? 'stale' : (d.tracking ? 'on' : '')}"><i></i>${stale ? 'Signal perdu' : (d.tracking ? 'En direct' : (d.ended ? 'Terminé' : 'Connecté'))}</span>
       <span class="lh-phase" style="--pc:${phaseColor}">${esc(phaseLabel)}</span>
@@ -1166,7 +1218,7 @@ function fmtClock(iso){ try{ return new Date(iso).toLocaleTimeString(FBI18N.loca
 function renderAll(){
   if(!DATA) return;
   hideGate();
-  F.setLandingThresholds(DATA.profile && DATA.profile.landingThresholds);
+  F.setLandingThresholds(DATA.profile && DATA.profile.landingThresholds); F.setUnits(DATA.profile && DATA.profile.units);
   $('appTitle').textContent = DATA.profile && DATA.profile.firstName ? 'FlightBrief · ' + DATA.profile.firstName : 'FlightBrief';
   renderLive();
   renderLogbook();

@@ -13,12 +13,13 @@
 <link rel="alternate" hreflang="en" href="https://llcenlive.github.io/FlightBrief/en/fonctionnalites.html">
 <link rel="alternate" hreflang="es" href="https://llcenlive.github.io/FlightBrief/es/fonctionnalites.html">
 <link rel="alternate" hreflang="x-default" href="https://llcenlive.github.io/FlightBrief/en/fonctionnalites.html">
-<link rel="icon" href="../icon.png">
-<link rel="apple-touch-icon" href="../icon.png">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../site.css">
+<script>document.documentElement.classList.add('js');</script>
 <script src="../i18n.js"></script>
 <script src="../translations.js"></script>
 <script>FBI18N.use("es"); FBI18N.start(document);</script>
@@ -26,15 +27,17 @@
 <body>
 <nav class="nav scrolled" id="nav">
   <div class="nav-inner">
-    <a class="brand" href="index.html"><img src="../icon.png" alt=""> FlightBrief</a>
-    <div class="nav-links">
+    <a class="brand" href="index.html"><img src="../icon-192.png" alt=""> FlightBrief</a>
+    <button class="nav-menu" id="navMenu" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Menú" onclick="this.setAttribute('aria-expanded', document.getElementById('navLinks').classList.toggle('open'))"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <div class="nav-links" id="navLinks">
       <a href="fonctionnalites.html" aria-current="page">Funciones</a>
       <a href="#simmers">Para simmers</a>
       <a href="#streamers">Para streamers</a>
       <a href="index.html#faq">FAQ</a>
     </div>
     <div class="lang-switch" data-no-i18n><a href="../fonctionnalites.html" hreflang="fr" lang="fr">FR</a><a href="../en/fonctionnalites.html" hreflang="en" lang="en">EN</a><a href="../es/fonctionnalites.html" hreflang="es" lang="es" aria-current="page">ES</a></div>
-    <a class="btn btn-main" href="index.html#telecharger">Descargar</a>
+    <a class="btn btn-ghost nav-web" href="../app/">Versión web</a>
+    <a class="btn btn-main nav-dl" href="index.html#telecharger">Descargar</a>
   </div>
 </nav>
 
@@ -82,7 +85,7 @@
 
 <footer>
   <div class="wrap">
-    <a class="brand" href="index.html"><img src="../icon.png" alt="" style="width:26px;height:26px;border-radius:8px;"> FlightBrief</a>
+    <a class="brand" href="index.html"><img src="../icon-192.png" alt="" style="width:26px;height:26px;border-radius:8px;"> FlightBrief</a>
     <div class="fl">
       <a href="index.html#telecharger">Descargar</a>
       <a href="https://github.com/LLCenLive/FlightBrief" target="_blank" rel="noopener">Código fuente</a>

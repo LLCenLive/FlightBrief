@@ -87,9 +87,9 @@ function installedVersion(community) {
 // Sous AppData ? (une appli du Microsoft Store y écrit dans un dossier privé que le simulateur ne voit pas)
 const underAppData = (p, env) => {
   env = env || process.env;
-  const n = s => String(s || '').toLowerCase().replace(/[\\/]+$/, '');
-  const home = n(path.join(env.USERPROFILE || os.homedir(), 'AppData'));
-  return n(p).startsWith(home);
+  // Chemins Windows quel que soit le système (les tests tournent aussi sous Linux) ; « \\ » final : AppData2 n'est pas AppData.
+  const n = s => path.win32.normalize(String(s || '') + '\\').toLowerCase();
+  return n(p).startsWith(n(path.win32.join(env.USERPROFILE || os.homedir(), 'AppData')));
 };
 
 module.exports = { PACKAGE, APP, packageFiles, writePackage, findCommunity, communityFromUserCfg, userCfgCandidates, installedVersion, underAppData, fileTime };

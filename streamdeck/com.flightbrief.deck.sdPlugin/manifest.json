@@ -1,7 +1,7 @@
 {
   "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
   "Name": "FlightBrief",
-  "Version": "1.0.0.0",
+  "Version": "1.1.0.0",
   "Author": "LLCenLive",
   "UUID": "com.flightbrief.deck",
   "Description": "Control FlightBrief from your Stream Deck: flight tracker, screenshot, voice copilot, live flight info on keys, and dials for volumes on Stream Deck +.",
@@ -81,6 +81,21 @@
       "States": [
         {
           "Image": "images/keys/copilot"
+        }
+      ],
+      "SupportedInMultiActions": true
+    },
+    {
+      "UUID": "com.flightbrief.deck.mini",
+      "Name": "Mini window",
+      "Tooltip": "Shows or hides the mini window above the simulator.",
+      "Icon": "images/actions/mini",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "images/keys/mini"
         }
       ],
       "SupportedInMultiActions": true

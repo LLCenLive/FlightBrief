@@ -1,4 +1,5 @@
 const { contextBridge, ipcRenderer } = require('electron');
+ipcRenderer.setMaxListeners(40); // un écouteur par module de l'interface, posé une seule fois
 
 // v1.7 — langue choisie (lue avant le premier affichage pour éviter un flash en français)
 contextBridge.exposeInMainWorld('fbLang', ipcRenderer.sendSync('i18n:getLang'));
@@ -7,6 +8,7 @@ contextBridge.exposeInMainWorld('api', {
   setLang: (l) => ipcRenderer.invoke('i18n:setLang', l),
   loadDb: () => ipcRenderer.invoke('db:load'),
   saveDb: (data) => ipcRenderer.invoke('db:save', data),
+  trackPath: (key) => ipcRenderer.sendSync('db:path', key),
   getObsPort: () => ipcRenderer.invoke('obs:getPort'),
   getLiveOverlayPort: () => ipcRenderer.invoke('obs:getLiveOverlayPort'),
   copyToClipboard: (text) => ipcRenderer.invoke('clipboard:write', text),
@@ -21,6 +23,7 @@ contextBridge.exposeInMainWorld('api', {
   onLiveOverlayServerError: (cb) => ipcRenderer.on('liveOverlay:serverError', (_, msg) => cb(msg)),
   pushLiveOverlayUpdate: (data) => ipcRenderer.send('live:updateOverlay', data),
   lookupAirport: (icao) => ipcRenderer.invoke('airport:lookup', icao),
+  airportRunways: (icao) => ipcRenderer.invoke('airport:runways', icao),
   airportIndexInfo: () => ipcRenderer.invoke('airport:indexInfo')
 });
 
@@ -46,6 +49,7 @@ contextBridge.exposeInMainWorld('updater', {
 // v2.1 — logbook : export CSV (dossier exports de l'appli) et import des vols VATSIM / IVAO
 contextBridge.exposeInMainWorld('logbookIO', {
   exportCsv: (csv) => ipcRenderer.invoke('logbook:exportCsv', { csv }),
+  exportFile: (name, text) => ipcRenderer.invoke('logbook:exportFile', { name, text }),
   openExports: () => ipcRenderer.invoke('logbook:openExports'),
   reveal: (file) => ipcRenderer.invoke('logbook:revealExport', file),
   vatsim: (cid) => ipcRenderer.invoke('netimport:vatsim', { cid }),
@@ -93,6 +97,7 @@ contextBridge.exposeInMainWorld('shots', {
   openFolder: () => ipcRenderer.invoke('shots:openFolder'),
   openFile: (name) => ipcRenderer.invoke('shots:openFile', name),
   importFiles: () => ipcRenderer.invoke('shots:import'),
+  add: (photo) => ipcRenderer.invoke('shots:add', photo),
   dataUrl: (name) => ipcRenderer.invoke('shots:dataUrl', name),
   original: (name) => ipcRenderer.invoke('shots:original', name),
   saveEdit: (name, dataUrl, edit) => ipcRenderer.invoke('shots:saveEdit', name, dataUrl, edit),
@@ -159,6 +164,10 @@ contextBridge.exposeInMainWorld('winCtl', {
   close: () => ipcRenderer.invoke('win:close'),
   isMaximized: () => ipcRenderer.invoke('win:isMaximized'),
   platform: () => ipcRenderer.invoke('win:platform'),
+  mini: (on, opt) => ipcRenderer.invoke('win:mini', !!on, !!opt), // v2.6 — mini-fenêtre au premier plan
+  keepAwake: on => ipcRenderer.send('win:keepAwake', !!on), // v2.6 — veille long-courrier
+  attention: text => ipcRenderer.send('win:attention', String(text || '')),
+  zoom: f => ipcRenderer.invoke('win:zoom', f), // sans valeur : lit la taille en cours
   onMaximizedChange: (cb) => ipcRenderer.on('win:maximized-change', (_, v) => cb(v))
 });
 
@@ -176,6 +185,9 @@ contextBridge.exposeInMainWorld('tracker', {
   onFlightLanded: (cb) => ipcRenderer.on('tracker:flight-landed', (_, d) => cb(d)),
   onFlightEnd: (cb) => ipcRenderer.on('tracker:flight-end', (_, d) => cb(d)),
   onFlightRejected: (cb) => ipcRenderer.on('tracker:flight-rejected', (_, d) => cb(d)),
+  onFlightResumed: (cb) => ipcRenderer.on('tracker:flight-resumed', (_, d) => cb(d)),
+  onGoAround: (cb) => ipcRenderer.on('tracker:go-around', (_, d) => cb(d)),
+  onTouchAndGo: (cb) => ipcRenderer.on('tracker:touch-and-go', (_, d) => cb(d)),
   onProgress: (cb) => ipcRenderer.on('tracker:progress', (_, d) => cb(d)),
   onFastAgl: (cb) => ipcRenderer.on('tracker:fastAgl', (_, d) => cb(d))
 });
@@ -195,6 +207,7 @@ contextBridge.exposeInMainWorld('efbPkg', {
 });
 
 contextBridge.exposeInMainWorld('deck', {
+  pushWatch: w => ipcRenderer.send('deck:watch', w),
   onAction: (cb) => ipcRenderer.on('deck:action', (_, a) => cb(a)),
   pushUi: (s) => ipcRenderer.send('deck:ui', s),
   install: () => ipcRenderer.invoke('deck:install'),
@@ -202,7 +215,7 @@ contextBridge.exposeInMainWorld('deck', {
 });
 
 // v2.3 — parkings, Discord (l'adresse du webhook ne revient jamais vers l'interface)
-contextBridge.exposeInMainWorld('stands', { find: (o) => ipcRenderer.invoke('stands:find', o) });
+contextBridge.exposeInMainWorld('stands', { find: (o) => ipcRenderer.invoke('stands:find', o), nearest: (o) => ipcRenderer.invoke('stands:nearest', o) });
 contextBridge.exposeInMainWorld('discord', {
   info: () => ipcRenderer.invoke('discord:info'),
   setWebhook: (url) => ipcRenderer.invoke('discord:setWebhook', url),

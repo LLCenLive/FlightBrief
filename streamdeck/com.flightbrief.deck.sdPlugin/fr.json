@@ -18,6 +18,10 @@
     "Name": "Copilote vocal",
     "Tooltip": "Active ou coupe le copilote vocal."
   },
+  "com.flightbrief.deck.mini": {
+    "Name": "Mini-fenêtre",
+    "Tooltip": "Affiche ou retire la mini-fenêtre au-dessus du simulateur."
+  },
   "com.flightbrief.deck.boarding": {
     "Name": "Embarquement (stream)",
     "Tooltip": "Ouvre ou ferme l'embarquement du chat (À bord)."

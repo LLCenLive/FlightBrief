@@ -23,6 +23,8 @@
     "predist:store": "node scripts/check-build.js && node scripts/check-store.js",
     "dist:store": "electron-builder --win --config build/electron-builder.store.js --publish never",
     "dist:flightsim": "node scripts/build-flightsim.js",
+    "site-shots": "electron -r ./scripts/site-shots.js .",
+    "site-video": "electron -r ./scripts/site-shots.js . --video",
     "test": "node --test"
   },
   "dependencies": {
@@ -46,6 +48,7 @@
       "tracker.js",
       "xplane.js",
       "backups.js",
+      "window-state.js",
       "atc.js",
       "netimport.js",
       "events.js",

@@ -21,7 +21,7 @@ function noticeCfg(){
 const TONES = { ok: [[784, 0], [1046.5, 0.13]], info: [[880, 0]], warn: [[587.3, 0], [587.3, 0.2]], err: [[659.3, 0], [440, 0.16]] };
 function noticeSound(kind){
   const c = noticeCfg();
-  if(!c.sound || !window.FBv15 || !FBv15.sfx) return;
+  if(!c.sound || !window.FBv15 || !FBv15.sfx || (window.FBWatch && FBWatch.silent())) return;
   const vol = FBv15.sfx.gain(c.volume, 0.22);
   if(vol <= 0) return;
   const ac = FBv15.sfx.ctx(); if(!ac) return;
@@ -100,6 +100,8 @@ function briefingClear(){
   state.simbriefAcIcao = ''; state.simbriefAcName = '';
   render();
 }
+FBv18.briefingSnapshot = briefingSnapshot;
+FBv18.briefingRestore = briefingRestore;
 FBv18.resetBriefing = () => {
   const snap = briefingSnapshot();
   if(!Object.values(snap.v).some(x => x && x.trim())) return;
@@ -136,7 +138,7 @@ async function fixBriefAirports(data){
 }
 
 /* ---------------- PIREP enregistré : toast + Annuler ---------------- */
-// Appelée par applyTrackedFlightToLogbook (app.js) juste avant l'enregistrement.
+// Appelée par applyTrackedFlightToLogbook (app/track-map.js) juste avant l'enregistrement.
 FBv18.beforePirep = async (tracked) => {
   const ctx = { ids: new Set(db.logbook.map(f => f.id)), tracked, brief: briefingSnapshot() };
   try{ ctx.fixed = await fixBriefAirports(tracked); }catch(e){ ctx.fixed = null; }
@@ -186,6 +188,8 @@ FBv18.onRecovered = (snapshot) => show({
 function bindTracker(){
   if(!window.tracker) return;
   if(window.tracker.onFlightRejected) window.tracker.onFlightRejected(d => {
+    setTrackerUiConnected(true, false); // pas de flight-end pour un vol trop court
+    setTrkStopVisible(false);
     if(!d || !d.result) return;
     const min = Math.floor((d.airSec || 0) / 60), sec = (d.airSec || 0) % 60;
     show({ kind: 'warn', ms: 0, key: 'rejected',
@@ -197,7 +201,6 @@ function bindTracker(){
           _lastTrackedFlight = d.result;
           updateBriefingSaveVisibility();
           renderTrkResultPanel(d.result);
-          setTrkStopVisible(false);
           scrollToResult();
         } }
       ] });
@@ -231,13 +234,13 @@ function recSub(f){
 }
 function renderRecords(){
   const box = $('pfRecords'); if(!box) return;
-  const fl = db.logbook || [];
-  if(!fl.length){ box.innerHTML = '<div class="hint" style="margin:0;">Tes records apparaîtront ici après ton premier vol.</div>'; return; }
+  const fl = window.FBv26 ? FBv26.flights() : db.logbook;
+  if(!fl.length){ box.innerHTML = `<div class="hint" style="margin:0;">${db.logbook.length ? 'Aucun vol sur cette période.' : 'Tes records apparaîtront ici après ton premier vol.'}</div>`; return; }
   const dist = f => { const t = FBShared.flightTrackedDistance(f); return t != null ? t : (f.distanceNm > 0 ? +f.distanceNm : null); };
   const recs = [];
-  const soft = bestBy(fl, f => { const r = FBShared.flightLandingRate(f); return r == null ? null : Math.abs(r); }, (a, b) => a < b);
+  const soft = bestBy(fl, f => { const r = FBShared.flightLandingRate(f); return FBShared.plausibleRate(r) ? Math.abs(r) : null; }, (a, b) => a < b);
   if(soft){ const g = FBShared.flightLandingGrade(soft.f); recs.push({ ic: '🧈', cap: 'Atterrissage le plus doux', val: `−${Math.round(soft.v)} ft/min`, color: g && g.color, f: soft.f }); }
-  const score = bestBy(fl, f => { const sc = FBShared.flightLandingScore(f); return sc ? sc.score : null; }, (a, b) => a > b);
+  const score = bestBy(fl, f => { const sc = FBShared.flightLandingScore(f); return sc && !sc.partial ? sc.score : null; }, (a, b) => a > b); // notes partielles : pas comparables
   if(score){ const sc = FBShared.flightLandingScore(score.f); recs.push({ ic: '🎯', cap: "Meilleure note d'atterrissage", val: `${sc.letter} · ${sc.score}/100`, color: sc.color, f: score.f }); }
   const longT = bestBy(fl, f => f.durationMin > 0 ? +f.durationMin : null, (a, b) => a > b);
   if(longT) recs.push({ ic: '⏱️', cap: 'Vol le plus long', val: minToHhmm(longT.v), f: longT.f });
@@ -293,8 +296,8 @@ FBv18.init = async () => {
   bindSettings();
   if(FBv18.initProfile) FBv18.initProfile();
 };
-// v1.8 : une seule initialisation, et démarrage ici si app.js a déjà fini la sienne (fichier local
-// lu très vite : app.js peut atteindre la fin de son démarrage avant que ce script soit chargé).
+// v1.8 : une seule initialisation, et démarrage ici si app/start.js a déjà fini la sienne (fichier local
+// lu très vite : app/start.js peut atteindre la fin de son démarrage avant que ce script soit chargé).
 { const run = FBv18.init; let started = false; FBv18.init = async () => { if(started) return; started = true; return run(); }; }
 if(window.__fbAppReady) FBv18.init().catch(e => console.warn('[v1.8]', e));
 })();

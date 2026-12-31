@@ -136,7 +136,7 @@ let warned = false;
 async function saveDb(data) {
   try { await write('kv', s => s.put(JSON.stringify(data), 'db')); warned = false; return true; }
   catch (e) {
-    if (!warned && window.FBNotice) FBNotice.show({ kind: 'err', title: 'Enregistrement impossible', text: 'Le stockage de ce navigateur est plein ou bloqué. Exporte tes données depuis Admin → Données.', ms: 12000 });
+    if (!warned && window.FBNotice) FBNotice.show({ kind: 'err', title: 'Enregistrement impossible', text: 'Le stockage de ce navigateur est plein ou bloqué. Exporte tes données depuis Réglages → Données.', ms: 12000 });
     warned = true; throw e;
   }
 }
@@ -191,6 +191,7 @@ window.api = {
   reload: async () => location.reload(),
   getObsPort: async () => 0, getLiveOverlayPort: async () => 0, pushLiveUpdate() {}, pushLiveOverlayUpdate() {},
   lookupAirport: async i => { await loadAir(); return lookupAirport(i); },
+  airportRunways: async i => { await loadGeo(); return runways[String(i || '').toUpperCase()] || []; },
   airportIndexInfo: async () => { try { await loadAir(); return { count: airports.size, error: null }; } catch (e) { return { count: 0, error: e.message }; } }
 };
 window.atc = {
@@ -203,7 +204,10 @@ window.atc = {
 };
 window.netEvents = { get: async force => { await loadAir(); return require('./events').fetchEvents(nativeFetch, { force: !!force, lookupAirport }); } };
 window.fly = { suggest: async o => (await fly()).suggest(o), countries: async i => (await fly()).countries(i) };
-window.logbookIO = { exportCsv: async csv => { const file = `logbook-${stamp(new Date())}.csv`; save(file, new Blob(['\ufeff' + csv], { type: 'text/csv' })); return { ok: true, file }; } };
+window.logbookIO = {
+  exportCsv: async csv => { const file = `logbook-${stamp(new Date())}.csv`; save(file, new Blob(['\ufeff' + csv], { type: 'text/csv' })); return { ok: true, file }; },
+  exportFile: async (file, text) => { save(file, new Blob([text], { type: 'application/json' })); return { ok: true, file }; }
+};
 
 const urls = {}; // nom -> adresse blob: affichée
 const info = (r, extra) => ({ name: r.name, ts: r.ts, url: urls[r.name] = urls[r.name] || URL.createObjectURL(r.blob), ...extra });
@@ -227,6 +231,14 @@ window.shots = {
     }
     if (out.length && navigator.storage && navigator.storage.persist) navigator.storage.persist();
     return out;
+  },
+  add: async ({ ts, dataUrl }) => {
+    const m = /^data:image\/(jpeg|png|webp);base64,/.exec(dataUrl || '');
+    if (!m) return null;
+    const base = 'FB_' + stamp(new Date(ts)), ext = m[1] === 'jpeg' ? '.jpg' : '.' + m[1];
+    let name = base + ext, i = 2;
+    while (await getShot(name)) name = `${base}_${i++}${ext}`;
+    try { return await putShot({ name, ts, blob: await (await nativeFetch(dataUrl)).blob() }); } catch (e) { return null; }
   },
   dataUrl: async name => { const r = await getShot(name); return r ? toDataUrl(r.blob) : null; },
   original: async name => { const r = await getShot(name); return r ? { dataUrl: await toDataUrl(r.orig || r.blob), edit: r.edit || null } : null; },
@@ -1131,7 +1143,7 @@ function parseImage(dataUrl) {
 
 // image : { type, ext, buf } ; null = message seul (test du webhook).
 async function postDiscord(fetchFn, url, text, image) {
-  if (!isWebhookUrl(url)) return { ok: false, error: "Configure d'abord ton webhook Discord (Admin → Application)." };
+  if (!isWebhookUrl(url)) return { ok: false, error: "Configure d'abord ton webhook Discord (Réglages → Application)." };
   const form = new FormData();
   // parse: [] : un indicatif ou un texte contenant @everyone ne notifie personne.
   form.append('payload_json', JSON.stringify({ username: 'FlightBrief', content: String(text || '').slice(0, 1900), allowed_mentions: { parse: [] } }));

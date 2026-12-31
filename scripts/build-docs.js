@@ -38,13 +38,32 @@ function translate(html, lang) {
   }).join('');
   html = html
     .replace('<html lang="fr">', `<html lang="${lang}">`)
-    .replace(/(\s(?:src|href)=")([^"]+)(")/g, (m, a, u, b) => a + relUrl(u) + b)
+    .replace(/(img\/(?:app-\w+|demo)-)fr\.(jpg|mp4|vtt)/g, `$1${lang}.$2`) // npm run site-shots, npm run site-video
+    .replace('srclang="fr" label="Français"', `srclang="${lang}" label="${{ en: 'English', es: 'Español' }[lang]}"`)
+    .replace(/(\s(?:src|href|poster)=")([^"]+)(")/g, (m, a, u, b) => a + relUrl(u) + b)
     .replace(/(property="og:image" content=")([^"]+)(")/, (m, a, u, b) => a + relUrl(u) + b)
     .replace(/<div class="lang-switch"[\s\S]*?<\/div>/, sw => sw.replace(/ aria-current="page"/g, '').replace(`hreflang="${lang}" lang="${lang}"`, `hreflang="${lang}" lang="${lang}" aria-current="page"`))
     // Textes ajoutés par le script de la page : traduits au chargement.
     .replace('</head>', `<script src="../i18n.js"></script>\n<script src="../translations.js"></script>\n<script>FBI18N.use(${JSON.stringify(lang)}); FBI18N.start(document);</script>\n</head>`);
   return { html, missing };
 }
+
+// État initial de la page (API GitHub injoignable, moteurs de recherche) : version de package.json
+// et ses trois premières nouveautés, avec le même code que la page.
+function stampVersion(html, version, notes) {
+  const fn = (name, ...args) => new Function(html.match(new RegExp('function ' + name + '[\\s\\S]*?\\n}\\n'))[0] + 'return ' + name + ';')()(...args);
+  const tints = JSON.parse(html.match(/const NEWS_TINTS = (\[.*?\]);/)[1].replace(/'/g, '"'));
+  const items = fn('parseReleaseNotes', notes).slice(0, 3);
+  const cards = items.map((it, i) => `      <div class="news-item reveal"><div class="ni" style="background:${tints[i]};">${it.icon}</div><div><b>${encode(it.title)}</b><p>${encode(it.text)}</p></div></div>`).join('\n');
+  return html
+    .replace(/(<a class="pill-new" id="pillNew"[^>]*>)[\s\S]*?(<\/a>)/, (m, a, z) => `${a}<b>Nouveau</b> <span data-no-i18n>v${version}</span> · <span>voir les nouveautés</span> →${z}`)
+    .replace(/(id="newsTitle">)[\s\S]*?(<\/h2>)/, (m, a, z) => `${a}La version ${version}, en bref.${z}`)
+    .replace(/(<div class="news three" id="newsGrid">)[\s\S]*?(<\/div>\n    <p class="news-all">)/, (m, a, z) => `${a}\n${cards}\n    ${z}`);
+}
+const version = require(path.join(root, 'package.json')).version;
+const home = path.join(root, 'docs', 'index.html');
+const raw = fs.readFileSync(home, 'utf-8'), eol = raw.includes('\r\n') ? '\r\n' : '\n';
+fs.writeFileSync(home, stampVersion(raw.replace(/\r\n/g, '\n'), version, fs.readFileSync(path.join(root, `RELEASE_NOTES_v${version}.md`), 'utf-8')).replace(/\n/g, eol));
 
 fs.copyFileSync(path.join(root, 'renderer', 'i18n.js'), path.join(root, 'docs', 'i18n.js'));
 let allMissing = new Set();
@@ -58,6 +77,15 @@ for (const page of PAGES) {
     console.log(`docs/${lang}/${page} générée`);
   }
 }
+// Sous-titres de la vidéo : une ligne sur chaque texte de docs/img/demo-fr.vtt.
+const vtt = fs.readFileSync(path.join(root, 'docs', 'img', 'demo-fr.vtt'), 'utf-8');
+for (const lang of ['en', 'es']) {
+  I18N.use(lang);
+  fs.writeFileSync(path.join(root, 'docs', 'img', `demo-${lang}.vtt`), vtt.split(/\r?\n/).map(l => {
+    if (!l || l === 'WEBVTT' || l.includes('-->')) return l;
+    const out = I18N.tr(l); if (out === l) allMissing.add(`[${lang}] ${l}`); return out;
+  }).join('\n'));
+}
 if (allMissing.size) { console.log(`\nSans traduction (${allMissing.size}) :`); allMissing.forEach(m => console.log('  ' + m)); }
 
 // Notes de la dernière version : sur les pages EN / ES, le « Quoi de neuf » et le badge du haut les
@@ -68,7 +96,7 @@ const notes = fs.readdirSync(root).map(f => f.match(/^RELEASE_NOTES_v(\d+)\.(\d+
   .sort((a, b) => (+b[1] - +a[1]) || (+b[2] - +a[2]) || (+b[3] - +a[3]))[0];
 if (notes) {
   const page = fs.readFileSync(path.join(root, 'docs', 'index.html'), 'utf-8');
-  const parseReleaseNotes = new Function(page.match(/function parseReleaseNotes[\s\S]*?\n}\n/)[0] + 'return parseReleaseNotes;')();
+  const parseReleaseNotes = new Function(page.match(/function parseReleaseNotes[\s\S]*?\r?\n}\r?\n/)[0] + 'return parseReleaseNotes;')();
   const items = parseReleaseNotes(fs.readFileSync(path.join(root, notes[0]), 'utf-8'));
   const left = new Set();
   for (const lang of ['en', 'es']) {

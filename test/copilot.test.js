@@ -5,7 +5,7 @@ const { create, DEFAULTS } = require('../renderer/copilot');
 
 function flight(groups, extra) {
   let clock = 0; const cp = create(() => clock), said = [];
-  const cfg = { ...DEFAULTS, enabled: true, groups: { ...DEFAULTS.groups, ...groups } };
+  const cfg = { ...DEFAULTS, vapp: 140, enabled: true, groups: { ...DEFAULTS.groups, ...groups } };
   const ctx = { cfg, airliner: true, airbus: true, cruiseAltFt: 36000, eta: '14:58', arr: 'Toulouse', todMin: null, ...extra };
   const sys = (o) => ({ gearDown: 1, flapsIdx: 2, landingLight: 1, seatbelts: 1, baroMb: 1018, ...o });
   const T = (o, s) => { clock += 1000; said.push(...cp.tick({ phase: 'airborne', onGround: false, gsKt: 250, iasKt: 250, bankDeg: 0, fuelLbs: 10000, ...o, sys: sys(s) }, ctx)); };
@@ -66,4 +66,19 @@ test('approche instable et alertes', () => {
 test('point de situation', () => {
   const cp = create();
   assert.deepStrictEqual(cp.brief({ altFt: 35000, gsKt: 452, onGround: false }, { remainingNm: 212, eta: '14:58' }), ['Niveau 350', 'vitesse sol 452 nœuds', '212 milles nautiques restants', 'arrivée prévue à 14:58']);
+});
+
+test('v2.6 : « Stabilisé » seulement si tous les critères sont connus', () => {
+  const at1000 = (t, sys, vapp, airliner) => {
+    const cp = create(() => 0), ctx = { cfg: { ...DEFAULTS, vapp, groups: { ...DEFAULTS.groups, alerts: false } }, airliner };
+    const T = agl => cp.tick({ phase: 'airborne', onGround: false, altFt: agl + 300, aglFt: agl, vsFpm: -700, iasKt: 140, ...t, sys }, ctx);
+    T(1100); return T(950)[0];
+  };
+  const ok = { gearDown: 1, flapsIdx: 3 };
+  assert.strictEqual(at1000({}, ok, 137, true), 'Mille. Stabilisé.');
+  assert.strictEqual(at1000({}, ok, 0, true), 'Mille pieds.', 'vitesse visée inconnue');
+  assert.strictEqual(at1000({}, { gearDown: 1 }, 137, true), 'Mille pieds.', 'volets inconnus');
+  assert.strictEqual(at1000({}, {}, 137, false), 'Mille pieds.', 'train inconnu');
+  assert.strictEqual(at1000({ iasKt: 175 }, ok, 137, true), 'Mille. Instable : vitesse.', 'trop rapide malgré un vario normal');
+  assert.strictEqual(at1000({ iasKt: 120 }, ok, 137, true), 'Mille. Instable : vitesse faible.');
 });

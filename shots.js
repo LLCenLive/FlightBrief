@@ -161,6 +161,18 @@ class Shots {
       return this.info(name, { ts: st.mtimeMs, reason: 'import' });
     }).filter(Boolean);
   }
+  // v2.6 — photo d'un vol partagé : { ts, dataUrl }. null si ce n'est pas une image. Rien n'est écrasé.
+  add({ ts, dataUrl }) {
+    const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+=*)$/.exec(String(dataUrl || '')), buf = m && Buffer.from(m[2], 'base64');
+    const real = buf && buf.length > 12 && { jpeg: buf.readUInt16BE(0) === 0xffd8, png: buf.readUInt32BE(0) === 0x89504e47, webp: buf.toString('latin1', 8, 12) === 'WEBP' }[m[1]];
+    if (!real) return null;
+    const ext = m[1] === 'jpeg' ? '.jpg' : '.' + m[1], base = `FB_${stamp(new Date(ts))}`;
+    if (!/^FB_\d{4}-[\d_-]+$/.test(base)) return null;
+    let name = base + ext, i = 2;
+    while (fs.existsSync(path.join(this.dir, name))) name = `${base}_${i++}${ext}`;
+    try { fs.mkdirSync(this.dir, { recursive: true }); fs.writeFileSync(path.join(this.dir, name), buf); } catch (e) { return null; }
+    return this.info(name, { ts });
+  }
   stats() {
     const l = this.list();
     let size = 0;

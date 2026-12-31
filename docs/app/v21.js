@@ -103,7 +103,7 @@ function setCollapsed(panel, on, btn){
   btn.setAttribute('aria-expanded', on ? 'false' : 'true');
   btn.title = on ? 'Déployer le panneau' : 'Réduire le panneau';
 }
-function makeCollapsible(panelId, headSel, hostSel){
+function makeCollapsible(panelId, headSel, hostSel, closed){
   const panel = $(panelId);
   if(!panel || panel.querySelector('.fb-collapse-btn')) return;
   const head = panel.querySelector(headSel);
@@ -124,7 +124,7 @@ function makeCollapsible(panelId, headSel, hostSel){
   // Clic sur le titre = même effet (plus grande cible).
   const title = head.querySelector('h3');
   if(title){ title.style.cursor = 'pointer'; title.addEventListener('click', () => btn.click()); }
-  setCollapsed(panel, !!collapsed()[panelId], btn);
+  setCollapsed(panel, collapsed()[panelId] ?? !!closed, btn);
 }
 
 /* ---------------- Logbook : export CSV ---------------- */
@@ -610,12 +610,14 @@ bindTips();
 function init(){
   wrapBriefingLoaders();
   wrapLogbookHook();
-  makeCollapsible('copilotPanel', '.cp-head');
+  makeCollapsible('copilotPanel', '.cp-head', null, true); // réglages : l'interrupteur reste visible replié
+  makeCollapsible('notesPanel', '.ops-head');
+  makeCollapsible('navPanel', '.ops-head');
   makeCollapsible('atcPanel', '.atc-head', '.atc-head-right');
   initEvents();
 }
-// Données chargées (signal fb:ready d'app.js) : on démarre sans attendre les autres modules.
-// app.js appelle aussi FBv21.init() en fin de démarrage ; tout est idempotent.
+// Données chargées (signal fb:ready d'app/start.js) : on démarre sans attendre les autres modules.
+// app/start.js appelle aussi FBv21.init() en fin de démarrage ; tout est idempotent.
 FBv21.init = async function(){ init(); };
 if(window.__fbAppReady) init();
 else window.addEventListener('fb:ready', init, { once: true });

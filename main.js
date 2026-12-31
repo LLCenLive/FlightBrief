@@ -1,11 +1,11 @@
-const { app, BrowserWindow, ipcMain, clipboard, shell, net, safeStorage, desktopCapturer, screen, globalShortcut, dialog, Notification, nativeImage } = require('electron');
+const { app, BrowserWindow, ipcMain, clipboard, shell, net, safeStorage, desktopCapturer, screen, globalShortcut, dialog, Notification, powerSaveBlocker, nativeImage } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
 const crypto = require('crypto');
 const { startServer, startLiveOverlayServer, startMobileAppServer, startMobileSetupServer, setLang: setServerLang } = require('./server');
 const { LocalTls, startMdnsResponder, localIPv4s, HOSTNAME: MOBILE_HOSTNAME } = require('./mobile-tls');
-const { FlightTracker, computeTouchdownZone, computeTakeoff, windComponents } = require('./tracker');
+const { FlightTracker, progressDelta, computeTouchdownZone, computeTakeoff, windComponents } = require('./tracker');
 const { DataStore, writeJsonSafe, readJsonSafe } = require('./backups');
 const I18N = require('./renderer/i18n.js');
 require('./renderer/i18n/translations.js');
@@ -22,7 +22,7 @@ const { GitHubPages, checkToken: checkGithubToken } = require('./github-pages');
 const { Prediction, SCOPE: PREDICTION_SCOPE } = require('./predictions');
 const { parseAirports, createFlyData } = require('./flydata');
 const { Tts } = require('./tts');
-const { findStands } = require('./stands');
+const { findStands, nearestStand } = require('./stands');
 const Discord = require('./discord');
 
 const OBS_PORT = 4813;
@@ -91,7 +91,7 @@ function lookupAirport(icao) {
    remontait telle quelle et faisait planter le process principal Electron
    avec une boîte de dialogue d'erreur générique et un stack trace technique
    au lancement ou à la fermeture. On journalise maintenant systématiquement
-   ces erreurs dans un fichier (consultable depuis Admin) au lieu de crasher
+   ces erreurs dans un fichier (consultable depuis Réglages) au lieu de crasher
    silencieusement, et on empêche les causes les plus probables (deux
    instances de l'appli en même temps, port déjà utilisé). */
 function crashLogPath() {
@@ -135,13 +135,9 @@ function dataFilePath() {
 let _store = null;
 function store() { if (!_store) _store = new DataStore(app.getPath('userData')); return _store; }
 function readDb() {
-  try { return store().read(); }
+  // v2.6 : données gardées en mémoire, trajets remplacés par un repère (store().points pour les lire).
+  try { return store().current(); }
   catch (e) { logFatalError('db-read', e); return null; }
-}
-function writeDb(data) {
-  // Si la lecture avait échoué sans sauvegarde valide, le fichier abîmé a déjà été copié de
-  // côté (flightbrief-data.corrompu-….json) : rien n'est perdu même si on réécrit ici.
-  store().write(data);
 }
 
 // Icône de la fenêtre : .ico sous Windows (toutes les tailles pour la barre des tâches et
@@ -158,12 +154,16 @@ function appIconPath() {
   return undefined;
 }
 
+const { fit } = require('./window-state');
+const MIN_SIZE = [900, 560], MINI_SIZE = [460, 118], ZOOMS = [0.9, 1, 1.1, 1.25, 1.5];
+let miniFrom = null;
 function createWindow() {
+  const prefs = readJsonSafe(prefsFile()) || {}, first = screen.getPrimaryDisplay();
+  const areas = [first, ...screen.getAllDisplays().filter(d => d.id !== first.id)].map(d => d.workArea);
   mainWindow = new BrowserWindow({
-    width: 1440,
-    height: 920,
-    minWidth: 1040,
-    minHeight: 720,
+    ...fit(prefs.window, areas, { width: 1440, height: 920 }),
+    minWidth: MIN_SIZE[0],
+    minHeight: MIN_SIZE[1],
     backgroundColor: '#0a0d11',
     icon: appIconPath(),
     frame: false,
@@ -172,9 +172,15 @@ function createWindow() {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      backgroundThrottling: false
+      backgroundThrottling: false,
+      zoomFactor: ZOOMS.includes(prefs.zoom) ? prefs.zoom : 1
     }
   });
+  if (prefs.window && prefs.window.max) mainWindow.maximize();
+  mainWindow.on('close', () => { // place et taille reprises au prochain lancement
+    try { const b = miniFrom || { ...mainWindow.getNormalBounds(), max: mainWindow.isMaximized() }; savePrefs({ window: b }); } catch (e) { /* place non retenue */ }
+  });
+  mainWindow.webContents.on('did-start-loading', () => { progressSent.gen = null; }); // interface rechargée : tout le trajet sera renvoyé
   mainWindow.loadFile(path.join(__dirname, 'renderer', 'index.html'));
 
   mainWindow.on('maximize', () => mainWindow.webContents.send('win:maximized-change', true));
@@ -184,7 +190,7 @@ function createWindow() {
   // handler IPC est appelé entre la fermeture et la fin réelle du process (cf. le
   // filet de sécurité process.exit ci-dessous, qui peut laisser une fenêtre de temps
   // avant que le process ne meure si SimConnect traîne à se libérer).
-  mainWindow.on('closed', () => { mainWindow = null; });
+  mainWindow.on('closed', () => { mainWindow = null; miniFrom = null; });
 }
 
 // Démarre le petit serveur HTTP local qui sert la source OBS. Avant : aucune gestion
@@ -237,11 +243,12 @@ function startLiveOverlayServerSafely() {
 
 /* ---- v1.7 — langue de l'appli (FR / EN / ES) : interface, overlays, mobile et messages du bot ---- */
 const prefsFile = () => path.join(app.getPath('userData'), 'prefs.json');
+const savePrefs = p => writeJsonSafe(prefsFile(), { ...(readJsonSafe(prefsFile()) || {}), ...p });
 function applyLang(l) { I18N.use(l); setServerLang(I18N.lang); }
 ipcMain.on('i18n:getLang', evt => { evt.returnValue = I18N.lang; });
 ipcMain.handle('i18n:setLang', (evt, l) => {
   applyLang(I18N.pick(l));
-  try { writeJsonSafe(prefsFile(), { ...(readJsonSafe(prefsFile()) || {}), lang: I18N.lang }); } catch (e) { /* best effort */ }
+  try { savePrefs({ lang: I18N.lang }); } catch (e) { /* best effort */ }
   return I18N.lang;
 });
 
@@ -286,7 +293,12 @@ app.on('before-quit', () => {
 });
 
 /* ---------------- Stockage local ---------------- */
-ipcMain.handle('db:load', () => fixTouchdownZones(readDb()));
+// Texte JSON sans les trajets ; l'interface les demande un par un (db:path) quand elle en a besoin.
+ipcMain.handle('db:load', () => {
+  if (!store().load()) return null;
+  return JSON.stringify(fixTouchdownZones(store().current()));
+});
+ipcMain.on('db:path', (evt, key) => { evt.returnValue = store().pathJson(String(key)); });
 
 // Correctif pistes parallèles (v1.3.3) : les vols déjà enregistrés gardaient une zone de
 // toucher calculée sur la mauvaise piste (34C au lieu de 34R…). On la recalcule à la lecture
@@ -297,13 +309,15 @@ function fixTouchdownZones(db) {
   for (const f of db.logbook) {
     // v2.2 : décollage (piste de départ, lâcher des roues) complété pour les vols déjà enregistrés.
     const tk = f && f.trackData;
-    if (tk && tk.takeoff === undefined && Array.isArray(tk.path)) {
+    if (tk && tk.takeoff === undefined && tk.path) {
       const dep = String(f.dep || (tk.depGuess && tk.depGuess.icao) || '').toUpperCase();
-      try { tk.takeoff = computeTakeoff(tk.path, dep, path.join(__dirname, 'renderer')); } catch (e) { tk.takeoff = null; }
+      try { tk.takeoff = computeTakeoff(store().points(tk.path), dep, path.join(__dirname, 'renderer')); } catch (e) { tk.takeoff = null; }
     }
     const td = f && f.trackData && f.trackData.touchdown;
     if (!td || !td.zone || td.lat == null || td.lon == null) continue;
     const arr = String(f.arr || (f.trackData.arrGuess && f.trackData.arrGuess.icao) || '').toUpperCase();
+    // Zone déjà complète et calculée pour le bon terrain : rien à refaire (évite de lire runways.json au démarrage).
+    if (td.zone.thresholdLat != null && (td.windDir == null || td.crosswindKt != null) && (!f.trackData.arrGuess || f.trackData.arrGuess.icao === arr)) continue;
     try {
       const zone = computeTouchdownZone(td, arr, path.join(__dirname, 'renderer'));
       // v1.5 : on complète aussi les zones d'avant la 1.5 (sans géométrie de piste, utile à
@@ -317,7 +331,7 @@ function fixTouchdownZones(db) {
   }
   return db;
 }
-ipcMain.handle('db:save', (evt, data) => { writeDb(data); return true; });
+ipcMain.handle('db:save', (evt, text) => store().saveText(String(text)));
 
 /* ---------------- v1.5 — sauvegardes ---------------- */
 ipcMain.handle('backups:list', () => store().list().map(b => store().summary(b)));
@@ -442,6 +456,7 @@ ipcMain.on('live:updateOverlay', (evt, data) => {
   if (data && data.telemetry) liveOverlayUpdatedAt = Date.now();
 });
 ipcMain.handle('airport:lookup', (evt, icao) => lookupAirport(icao));
+ipcMain.handle('airport:runways', (evt, icao) => runwayIndex()[String(icao || '').toUpperCase()] || []);
 ipcMain.handle('airport:indexInfo', () => { const m = loadAirportIndex(); return { count: m.size, error: airportIndexError }; });
 
 /* ---------------- Compagnon mobile (PWA sur le réseau local) ----------------
@@ -479,7 +494,14 @@ function lanAddresses() {
 
 // Données envoyées au téléphone : le logbook, les carrières/tours, le hangar et le profil,
 // avec les trajets GPS allégés (≤ 150 points par vol) pour rester léger sur mobile.
-let _mobileDbCache = { mtimeMs: -1, payloadBase: null };
+let _mobileDbCache = { rev: -1, payloadBase: null };
+const _mobilePaths = new Map(); // repère -> trajet allégé (un trajet enregistré ne change plus)
+function mobilePath(p) {
+  if (!p || !p.$ref) return downsamplePath(p, 150);
+  const k = p.$ref + '@' + store().loads;
+  if (!_mobilePaths.has(k)) _mobilePaths.set(k, downsamplePath(store().points(p), 150));
+  return _mobilePaths.get(k);
+}
 function downsamplePath(pathPts, max) {
   if (!Array.isArray(pathPts) || pathPts.length < 2) return [];
   const step = Math.max(1, Math.ceil(pathPts.length / max));
@@ -490,10 +512,10 @@ function downsamplePath(pathPts, max) {
   return out;
 }
 function buildMobilePayloadBase() {
+  const db = readDb() || {};
+  if (_mobileDbCache.payloadBase && _mobileDbCache.rev === store().rev) return _mobileDbCache.payloadBase;
   let mtimeMs = 0;
   try { mtimeMs = fs.statSync(dataFilePath()).mtimeMs; } catch (e) { mtimeMs = 0; }
-  if (_mobileDbCache.payloadBase && _mobileDbCache.mtimeMs === mtimeMs) return _mobileDbCache.payloadBase;
-  const db = readDb() || {};
   const logbook = (db.logbook || []).map(f => {
     const out = { ...f };
     if (f.trackData) {
@@ -505,7 +527,7 @@ function buildMobilePayloadBase() {
         simAircraft: td.simAircraft || null,
         touchdown: td.touchdown ? { lat: td.touchdown.lat, lon: td.touchdown.lon, vsFpm: td.touchdown.vsFpm, zone: td.touchdown.zone || null } : null,
         phases: Array.isArray(td.phases) ? td.phases.map(p => ({ phase: p.phase, durationSec: p.durationSec, distanceNm: p.distanceNm, minAltFt: p.minAltFt, maxAltFt: p.maxAltFt, avgIasKt: p.avgIasKt, maxIasKt: p.maxIasKt })) : [],
-        path: downsamplePath(td.path, 150),
+        path: mobilePath(td.path),
         screenshots: Array.isArray(td.screenshots) ? td.screenshots : [] // v1.8 : photos du vol sur le téléphone
       };
     }
@@ -519,11 +541,11 @@ function buildMobilePayloadBase() {
   const p = db.userProfile || {};
   const base = {
     appVersion: app.getVersion(),
-    profile: { firstName: p.firstName || '', network: p.network || '', homeBase: p.homeBase || '', twitchHandle: p.twitchHandle || '', landingThresholds: p.landingThresholds || null, planeIcon: db.planeIcon || 'airliner', streamer: p.twitchFeatures !== false },
+    profile: { firstName: p.firstName || '', network: p.network || '', homeBase: p.homeBase || '', twitchHandle: p.twitchHandle || '', landingThresholds: p.landingThresholds || null, planeIcon: db.planeIcon || 'airliner', units: db.units || null, streamer: p.twitchFeatures !== false },
     logbook, careers: db.careers || [], hangar: db.hangar || [], airports,
     dataUpdatedAt: mtimeMs ? new Date(mtimeMs).toISOString() : null
   };
-  _mobileDbCache = { mtimeMs, payloadBase: base };
+  _mobileDbCache = { rev: store().rev, payloadBase: base };
   return base;
 }
 function buildMobilePayload() {
@@ -551,7 +573,7 @@ function buildMobileStream() {
     remote: deckState()
   };
 }
-const MOBILE_REMOTE_ACTIONS = new Set(['tracker', 'shot', 'copilot', 'boarding', 'bets', 'alerts-mute', 'copilot-brief']);
+const MOBILE_REMOTE_ACTIONS = new Set(['tracker', 'shot', 'copilot', 'boarding', 'bets', 'alerts-mute', 'copilot-brief', 'watch', 'watch-ack']);
 function mobileRemoteAction(a) {
   if (!MOBILE_REMOTE_ACTIONS.has(a)) return { ok: false, error: 'action' };
   return deckAction(a);
@@ -681,9 +703,57 @@ ipcMain.handle('win:maximizeToggle', () => {
 ipcMain.handle('win:close', () => mainWindow && mainWindow.close());
 ipcMain.handle('win:isMaximized', () => mainWindow ? mainWindow.isMaximized() : false);
 ipcMain.handle('win:platform', () => process.platform);
+// v2.6 — taille de l'interface et mini-fenêtre. miniFrom : place de la grande fenêtre pendant la mini.
+ipcMain.handle('win:zoom', (evt, f) => {
+  if (!mainWindow) return 1;
+  if (ZOOMS.includes(f)) { mainWindow.webContents.setZoomFactor(f); try { savePrefs({ zoom: f }); } catch (e) { /* taille non retenue */ } }
+  return Math.round(mainWindow.webContents.getZoomFactor() * 100) / 100;
+});
+// Veille long-courrier : le PC ne se met pas en veille tout seul, l'écran peut s'éteindre.
+let awakeId = null;
+ipcMain.on('win:keepAwake', (evt, on) => {
+  if (awakeId != null) { powerSaveBlocker.stop(awakeId); awakeId = null; }
+  if (on) awakeId = powerSaveBlocker.start('prevent-app-suspension');
+});
+ipcMain.on('win:attention', (evt, text) => {
+  if (!mainWindow || mainWindow.isFocused()) return;
+  mainWindow.flashFrame(true);
+  try {
+    if (!Notification.isSupported()) return;
+    const n = new Notification({ title: 'FlightBrief', body: String(text).slice(0, 200), silent: true }); // le son vient de l'appli
+    n.on('click', () => { if (mainWindow) { mainWindow.show(); mainWindow.focus(); } });
+    n.show();
+  } catch (e) { /* notifications indisponibles */ }
+});
+// opt : en ouvrant, place pour les sous-titres ; en fermant, demande du Stream Deck (la fenêtre retourne d'où elle vient).
+ipcMain.handle('win:mini', async (evt, on, opt) => {
+  if (!mainWindow || !!miniFrom === on) return;
+  if (on) {
+    const min = mainWindow.isMinimized();
+    if (min) {
+      mainWindow.showInactive(); // sans prendre le clavier au simulateur
+      await new Promise(r => setTimeout(r, 250)); // Windows finit de restaurer la fenêtre, sinon il remplace la taille de la mini
+      if (!mainWindow || miniFrom) return;
+    }
+    const max = mainWindow.isMaximized(), z = mainWindow.webContents.getZoomFactor(), size = [MINI_SIZE[0], MINI_SIZE[1] + (opt ? 60 : 0)].map(v => Math.round(v * z)); // une bande en bas pour les sous-titres
+    if (max) mainWindow.unmaximize();
+    const b = mainWindow.getNormalBounds(), a = screen.getDisplayMatching(b).workArea;
+    miniFrom = { ...b, max, min };
+    mainWindow.setMinimumSize(...size);
+    mainWindow.setBounds({ x: a.x + a.width - size[0] - 16, y: a.y + 16, width: size[0], height: size[1] });
+    mainWindow.setAlwaysOnTop(true, 'screen-saver'); // au-dessus d'un simulateur en plein écran fenêtré
+  } else {
+    const { max, min, ...b } = miniFrom; miniFrom = null;
+    mainWindow.setAlwaysOnTop(false);
+    mainWindow.setBounds(b);
+    mainWindow.setMinimumSize(...MIN_SIZE);
+    if (max) mainWindow.maximize();
+    if (min && opt) mainWindow.minimize();
+  }
+});
 
 /* ---------------- Suivi de vol (SimConnect / X-Plane) ---------------- */
-// v2.5 — simulateur choisi dans Admin → Simulateur : 'auto' (MSFS ou X-Plane), 'msfs', 'xplane'.
+// v2.5 — simulateur choisi dans Réglages → Simulateur : 'auto' (MSFS ou X-Plane), 'msfs', 'xplane'.
 let simCfg = { sim: 'auto', xplaneHost: '127.0.0.1', xplanePort: 49000 };
 function trackerOpts() { return { ...simCfg }; }
 ipcMain.handle('tracker:setSimConfig', (evt, c) => {
@@ -707,7 +777,10 @@ ipcMain.handle('tracker:disconnect', () => { tracker.disconnect(); return true; 
 ipcMain.handle('tracker:isConnected', () => tracker.isConnected());
 ipcMain.handle('tracker:stopTracking', () => tracker.stopTracking());
 // Récupération après crash/fermeture inattendue : voir tracker.js _writeSnapshot/loadPendingSnapshot.
-ipcMain.handle('tracker:loadPendingFlight', () => tracker.loadPendingSnapshot());
+ipcMain.handle('tracker:loadPendingFlight', evt => {
+  if (tracker._connected) evt.sender.send('tracker:status', { connected: true, sim: tracker._simName }); // interface rechargée : elle a oublié la liaison
+  return tracker.loadPendingSnapshot();
+});
 ipcMain.handle('tracker:clearPendingFlight', () => { tracker.clearPendingSnapshot(); return true; });
 
 /* ---------------- Vol en direct pour le téléphone (/api/live) ----------------
@@ -726,7 +799,7 @@ function liveTrackPath(pathPts) {
 tracker.on('status', d => {
   liveTrack.connected = !!(d && d.connected);
   if (d && d.sim) liveTrack.sim = d.sim;
-  if (!liveTrack.connected) { liveTrack.tracking = false; liveTrack.pos = null; }
+  if (!liveTrack.connected && !d.suspended) { liveTrack.tracking = false; liveTrack.pos = null; }
   liveTrack.updatedAt = Date.now();
 });
 tracker.on('flight-start', d => {
@@ -769,7 +842,7 @@ function buildLivePayload() {
     phases: liveTrack.phases, path: liveTrack.path,
     distanceNm: liveTrack.distanceNm, durationMin: liveTrack.durationMin, maxAltFt: liveTrack.maxAltFt || null,
     progressPct: t.progressPct != null ? t.progressPct : null,
-    landed: liveTrack.landed,
+    landed: liveTrack.landed, watch: watchUi,
     // Résumé du dernier vol terminé, gardé 45 min pour l'afficher sur le téléphone.
     ended: liveTrack.ended && (Date.now() - new Date(liveTrack.ended.at)) < 45 * 60000 ? liveTrack.ended : null
   };
@@ -790,7 +863,15 @@ tracker.on('flight-rejected', data => mainWindow && mainWindow.webContents.send(
 // Phases + rapport détaillé mis à jour en direct au fil du vol (voir tracker.js) —
 // affichés désormais directement dans la page Briefing, plus seulement à la fin
 // dans la vue synthétique de l'onglet Carte du Logbook.
-tracker.on('flight-progress', data => mainWindow && mainWindow.webContents.send('tracker:progress', data));
+const progressSent = { gen: null, n: 0 }; // remis à zéro au rechargement de l'interface (createWindow)
+tracker.on('flight-progress', data => { if (mainWindow) mainWindow.webContents.send('tracker:progress', progressDelta(progressSent, data)); });
+['flight-resumed', 'go-around', 'touch-and-go'].forEach(n => tracker.on(n, data => mainWindow && mainWindow.webContents.send('tracker:' + n, data)));
+// v2.6 — Liaison perdue en vol : nouvelle tentative toutes les 15 s tant que le vol est gardé.
+let resumeTimer = null;
+tracker.on('status', d => {
+  clearInterval(resumeTimer); resumeTimer = null;
+  if (d && d.suspended) resumeTimer = setInterval(() => { if (tracker.isSuspended() && !tracker.isConnected()) tracker.connect(trackerOpts()).catch(() => {}); }, 15000);
+});
 tracker.on('error', err => logFatalError('tracker', err));
 
 
@@ -866,7 +947,7 @@ function efbOfp() {
 }
 
 /* ---- v1.7 — plugin Stream Deck : code d'appairage, état affiché sur les touches, actions ---- */
-let _deckToken = null, deckUi = {};
+let _deckToken = null, deckUi = {}, watchUi = null; // watchUi : veille long-courrier
 function deckToken() {
   if (_deckToken) return _deckToken;
   const p = readJsonSafe(prefsFile()) || {};
@@ -879,10 +960,10 @@ function deckState() {
     ok: true, lang: I18N.lang, connected: !!liveTrack.connected, flying: t.phase === 'airborne', phase: currentDetailedPhase(),
     altFt: t.altFt != null ? t.altFt : null, gsKt: t.gsKt != null ? t.gsKt : null, vsFpm: t.vsFpm != null ? t.vsFpm : null, hdg: t.headingDeg != null ? t.headingDeg : null,
     etaIso: ot.etaIso || null, todMin: ot.todMin != null ? ot.todMin : null, arr: (ot.arr || '').toUpperCase() || null,
-    bets: flightBot.betState().state, boarding: !!(cabin.flight && cabin.flight.boarding), ...deckUi
+    bets: flightBot.betState().state, boarding: !!(cabin.flight && cabin.flight.boarding), ...deckUi, watch: watchUi, mini: !!miniFrom
   };
 }
-const DECK_ACTIONS = new Set(['tracker', 'shot', 'copilot', 'copilot-vol+', 'copilot-vol-', 'alerts-vol+', 'alerts-vol-', 'alerts-mute', 'boarding', 'bets', 'copilot-brief']);
+const DECK_ACTIONS = new Set(['tracker', 'shot', 'copilot', 'copilot-vol+', 'copilot-vol-', 'alerts-vol+', 'alerts-vol-', 'alerts-mute', 'boarding', 'bets', 'copilot-brief', 'watch', 'watch-ack', 'mini']);
 function deckAction(a) {
   if (!DECK_ACTIONS.has(a)) return { ok: false, error: 'action' };
   if (mainWindow) mainWindow.webContents.send('deck:action', a); // mêmes fonctions que les boutons de l'appli
@@ -946,6 +1027,7 @@ async function efbState() {
     progressPct: ot.progressPct != null ? ot.progressPct : null,
     altFt: t.altFt != null ? t.altFt : null, gsKt: t.gsKt != null ? t.gsKt : null, vsFpm: t.vsFpm != null ? t.vsFpm : null, hdg: t.headingDeg != null ? t.headingDeg : null,
     etaIso: ot.etaIso || null, etaMin: ot.etaMin != null ? ot.etaMin : null, remainingNm: ot.remainingNm != null ? Math.round(ot.remainingNm) : null, todMin: ot.todMin != null ? ot.todMin : null,
+    watch: watchUi,
     metar: { dep: mDep || null, arr: mArr || null },
     atc: stations, friends: (friends && friends.pilots) || [],
     stream: {
@@ -966,7 +1048,8 @@ async function efbState() {
 const EFB_ACTIONS = {
   'bets-open': () => flightBot.openBets('EFB'), 'bets-lock': () => flightBot.lockBets('EFB'), 'bets-cancel': () => flightBot.cancelBets(),
   'boarding-open': () => cabin.openBoarding(true), 'boarding-close': () => cabin.closeBoarding(),
-  'turbulence': () => cabin.startTurbulence('manual'), 'shot': () => deckAction('shot')
+  'turbulence': () => cabin.startTurbulence('manual'), 'shot': () => deckAction('shot'),
+  'watch': () => deckAction('watch'), 'watch-ack': () => deckAction('watch-ack')
 };
 function efbAction(a) {
   const fn = EFB_ACTIONS[a];
@@ -979,6 +1062,10 @@ ipcMain.handle('tts:available', () => tts.available());
 ipcMain.handle('tts:speak', (evt, text, opts) => tts.speak(text, opts));
 ipcMain.on('tts:warm', () => tts.warm());
 app.on('will-quit', () => tts.stop());
+ipcMain.on('deck:watch', (evt, w) => {
+  const s = v => (v == null ? null : String(v).slice(0, 120)), n = w && w.next;
+  watchUi = w && typeof w === 'object' ? { on: !!w.on, alert: s(w.alert), next: n ? { text: s(n.text), at: s(n.at), min: +n.min || 0, sim: s(n.sim) } : null } : null;
+});
 ipcMain.on('deck:ui', (evt, s) => { if (s && typeof s === 'object') deckUi = { copilot: !!s.copilot, copilotVol: +s.copilotVol || 0, alertsVol: +s.alertsVol || 0, alertsSound: !!s.alertsSound, stream: !!s.stream }; });
 // Installation en un clic : fichier .streamDeckPlugin (zip du dossier du plugin) avec le code
 // d'appairage, puis ouverture -> le logiciel Stream Deck propose de l'installer.
@@ -1006,9 +1093,10 @@ ipcMain.handle('deck:newToken', () => { _deckToken = null; const p = readJsonSaf
 
 /* ---- v1.7 — gratte-pays et « Où voler aujourd'hui ? » (voir flydata.js) ---- */
 let _runwayIndex = null;
+function runwayIndex() { try { _runwayIndex = _runwayIndex || JSON.parse(fs.readFileSync(findDataFile('runways.json'), 'utf-8')); } catch (e) { _runwayIndex = {}; } return _runwayIndex; }
 const flyData = createFlyData({
   fetch: (u, o) => net.fetch(u, o), airports: loadAirportIndex, rendererDir: path.join(__dirname, 'renderer'),
-  runways: () => { try { _runwayIndex = _runwayIndex || JSON.parse(fs.readFileSync(findDataFile('runways.json'), 'utf-8')); } catch (e) { _runwayIndex = {}; } return _runwayIndex; },
+  runways: runwayIndex,
   fetchAtc: () => fetchAtc((u, o) => net.fetch(u, o), { networks: { vatsim: true, ivao: true }, cacheDir: path.join(app.getPath('userData'), 'atc-data'), lookupAirport })
 });
 ipcMain.handle('geo:countries', (evt, icaos) => flyData.countries(icaos));
@@ -1027,6 +1115,19 @@ ipcMain.handle('logbook:exportCsv', (evt, o) => {
     const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
     const file = path.join(dir, `logbook-${stamp}.csv`);
     fs.writeFileSync(file, '\ufeff' + String((o && o.csv) || ''), 'utf-8'); // BOM : Excel lit les accents
+    return { ok: true, file, dir };
+  } catch (e) { return { ok: false, error: e.message }; }
+});
+// v2.6 — vol ou défi à partager (contenu préparé par renderer/share.js).
+ipcMain.handle('logbook:exportFile', (evt, o) => {
+  try {
+    const m = /^([\w-]{1,90})(\.fbflight|\.fbchallenge|\.fbgroup)$/.exec(String((o && o.name) || ''));
+    if (!m) return { ok: false, error: 'nom de fichier refusé' };
+    const dir = exportsDir();
+    fs.mkdirSync(dir, { recursive: true });
+    let file = path.join(dir, m[1] + m[2]), i = 2;
+    while (fs.existsSync(file)) file = path.join(dir, `${m[1]}_${i++}${m[2]}`);
+    fs.writeFileSync(file, String(o.text || ''), 'utf-8');
     return { ok: true, file, dir };
   } catch (e) { return { ok: false, error: e.message }; }
 });
@@ -1268,6 +1369,7 @@ cabin.on('state', sendCabinState);
 twitchChat.on('message', m => { if (cabinOn()) cabin.onMessage(m); });
 let _trackerWasConnected = false;
 tracker.on('status', d => {
+  if (d && d.suspended) return; // le vol peut reprendre : ni passagers débarqués, ni paris remboursés
   const on = !!(d && d.connected);
   if (on && !_trackerWasConnected) {
     if (cabinOn() && !cabin.flight) cabin.openBoarding(false);
@@ -1322,7 +1424,7 @@ ipcMain.handle('shots:dataUrl', (evt, name) => {
   try {
     if (!name || /[\\/]/.test(name)) return null;
     const buf = fs.readFileSync(path.join(getShots().dir, name));
-    return 'data:image/' + (/\.png$/i.test(name) ? 'png' : 'jpeg') + ';base64,' + buf.toString('base64');
+    return 'data:image/' + (/\.png$/i.test(name) ? 'png' : /\.webp$/i.test(name) ? 'webp' : 'jpeg') + ';base64,' + buf.toString('base64');
   } catch (e) { return null; }
 });
 
@@ -1406,7 +1508,7 @@ ipcMain.handle('cabin:exportPublic', async (evt, opts) => {
     const dir = String((opts && opts.dir) || '');
     if (!dir) return { ok: false, error: 'Choisis d\'abord un dossier.' };
     const res = exportPublicLogbook({
-      dir, rendererDir: path.join(__dirname, 'renderer'), db: readDb() || {}, cabin: cabin.publicExport(), postcardDir: postcardDir(),
+      dir, rendererDir: path.join(__dirname, 'renderer'), db: store().full() || {}, cabin: cabin.publicExport(), postcardDir: postcardDir(),
       options: (opts && opts.options) || {}, version: app.getVersion()
     });
     return { ok: true, ...res };
@@ -1442,7 +1544,7 @@ ipcMain.handle('publish:run', async (evt, o) => {
     const dir = String(o.dir || '') || path.join(app.getPath('userData'), 'carnet-public');
     fs.mkdirSync(dir, { recursive: true });
     const res = exportPublicLogbook({
-      dir, rendererDir: path.join(__dirname, 'renderer'), db: readDb() || {}, cabin: cabin.publicExport(), postcardDir: postcardDir(),
+      dir, rendererDir: path.join(__dirname, 'renderer'), db: store().full() || {}, cabin: cabin.publicExport(), postcardDir: postcardDir(),
       options: o.options || {}, version: app.getVersion()
     });
     const last = (cabin.data.flights || [])[0];
@@ -1484,6 +1586,7 @@ ipcMain.handle('shots:import', async () => {
   if (r.canceled) return [];
   return getShots().importFiles(r.filePaths);
 });
+ipcMain.handle('shots:add', (evt, o) => getShots().add(o || {}));
 app.on('will-quit', () => { try { if (shots) shots.dispose(); globalShortcut.unregisterAll(); } catch (e) { /* ignoré */ } });
 
 // Captures automatiques : décollage (+15 s), première croisière, atterrissage (+4 s).
@@ -1612,6 +1715,7 @@ app.on('before-quit', () => { watchStop(); clearInterval(watchTimer); });
    v2.3 — Parkings et Discord
    ========================================================= */
 ipcMain.handle('stands:find', (evt, o) => findStands((u, i) => net.fetch(u, i), path.join(app.getPath('userData'), 'stands'), o || {}));
+ipcMain.handle('stands:nearest', (evt, o) => nearestStand((u, i) => net.fetch(u, i), path.join(app.getPath('userData'), 'stands'), o || {}));
 
 const discordFile = () => path.join(app.getPath('userData'), 'discord-webhook.bin');
 function discordWebhook() { try { return twitchCrypt.decrypt(fs.readFileSync(discordFile())); } catch (e) { return ''; } }

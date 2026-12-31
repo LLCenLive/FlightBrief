@@ -13,9 +13,10 @@ const G = {
   copilot: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
   boarding: '<path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/>',
   bets: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="C"/>',
+  mini: '<rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="8" width="6" height="4" rx="1" fill="C"/>',
   volume: '<path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>'
 };
-const COLORS = { tracker: '#39e88f', info: '#54d6e8', screenshot: '#54d6e8', copilot: '#a06cf5', boarding: '#39e88f', bets: '#ffd166', volume: '#54d6e8' };
+const COLORS = { tracker: '#39e88f', info: '#54d6e8', screenshot: '#54d6e8', copilot: '#a06cf5', boarding: '#39e88f', bets: '#ffd166', mini: '#54d6e8', volume: '#54d6e8' };
 const svg = (glyph, color, size, bg) => `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24">${bg ? `<rect width="24" height="24" fill="${bg}"/>` : ''}<g transform="${bg ? 'translate(4.8 4.8) scale(.6)' : ''}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${glyph.replace(/="C"/g, `="${color}"`)}</g></svg>`;
 
 function png(svgText, out, size) {

@@ -39,8 +39,9 @@ FBv23.onShot = async shot => {
       const r = await window.shots.saveEdit(shot.name, toData(FBPhoto.render(await loadImg(o.dataUrl), edit, { logo: await assets() }), shot.name), edit);
       if(r.ok) shot = { ...shot, url: r.url };
     }
+    rememberShot(shot);
     // Simulateur introuvable : la capture montre tout l'écran, elle ne part jamais toute seule.
-    if(discordCfg().autoShots && shot.from === 'window') FBv23.shareShot(shot.name, true);
+    if(discordCfg().autoShots && shot.from === 'window') autoPost('shot', await shotVars(shot.name), () => window.shots.dataUrl(shot.name));
     else if(discordCfg().autoShots) notice({ kind: 'info', title: 'Capture non publiée', text: "Elle montre tout ton écran, pas seulement le simulateur. Vérifie-la avant de l'envoyer sur Discord.", ms: 9000, actions: [{ label: 'Publier sur Discord', fn: () => FBv23.shareShot(shot.name) }] });
   }catch(e){ console.warn('[v2.3] watermark', e); }
   return shot;
@@ -164,10 +165,16 @@ function bindEditor(){
 
 /* ---------------- Discord ---------------- */
 let discordReady = false;
-function discordCfg(){ return db.discordCfg = { autoLanding: false, autoShots: false, ...(db.discordCfg || {}) }; }
+function discordCfg(){
+  const c = db.discordCfg = { autoLanding: false, autoShots: false, ...(db.discordCfg || {}) };
+  c.templates = { ...FBDiscord.DEFAULTS, ...(c.templates || {}) }; // un modèle par usage, utilisé aussi en automatique
+  if(!Array.isArray(c.saved)) c.saved = [];                        // modèles enregistrés : [{ name, text }]
+  return c;
+}
+
 async function post(text, dataUrl, quiet){
   if(!discordReady){
-    if(!quiet) notice({ kind: 'info', title: "Discord n'est pas configuré", text: 'Colle le webhook de ton salon dans Admin → Application.', ms: 9000,
+    if(!quiet) notice({ kind: 'info', title: "Discord n'est pas configuré", text: 'Colle le webhook de ton salon dans Réglages → Application.', ms: 9000,
       actions: [{ label: 'Configurer', primary: true, fn: () => { ['lightbox', 'routeModalOverlay'].forEach(id => $(id).classList.add('hidden')); switchView('admin'); adminShow('app'); $('dcWebhook').scrollIntoView({ block: 'center' }); $('dcWebhook').focus(); } }] });
     return { ok: false };
   }
@@ -175,11 +182,138 @@ async function post(text, dataUrl, quiet){
   if(r.ok) notice({ kind: 'ok', title: 'Publié sur Discord', ms: 3500, sound: !quiet, key: 'discord' }); else fail('Publication Discord impossible', r.error);
   return r;
 }
-FBv23.shareShot = async (name, quiet) => {
+
+/* v2.6 — Valeurs des variables. Le vol auquel l'image est rattachée passe d'abord ; sinon, ce qui a
+   été noté au moment de la capture. Une image sans vol connu ne reçoit jamais le briefing en cours. */
+let _tel = null, _telAt = 0, _simName = '';
+if(window.tracker){
+  window.tracker.onTelemetry(d => { _tel = d; _telAt = Date.now(); });
+  window.tracker.onStatus(d => { if(d && d.sim) _simName = d.sim; if(!d || !d.connected) _tel = null; });
+}
+const nf = v => Math.round(v).toLocaleString(FBI18N.locale());
+const hhmm = ts => new Date(ts).toLocaleTimeString(FBI18N.locale(), { hour: '2-digit', minute: '2-digit' });
+const day = ts => new Date(ts).toLocaleDateString(FBI18N.locale());
+const airlineOf = cs => (/^([A-Z]{3})\d/.exec(String(cs || '').trim().toUpperCase()) || [])[1] || ''; // shortcut: code OACI seulement, une table de noms si on veut « Air France »
+// Vol en cours, vu par le tracker (null s'il ne suit rien).
+function liveVars(ts){
+  if(!_tel || Date.now() - _telAt > 15000 || !Number.isFinite(_tel.lat)) return null;
+  const v = id => el(id).value.trim(), o = _overlayTelemetry, cs = v('callsign');
+  return { callsign: cs, airline: airlineOf(cs), aircraft: v('aircraft') || _tel.title, dep: v('depIcao').toUpperCase(), arr: v('arrIcao').toUpperCase(), departure_name: v('depName'), arrival_name: v('arrName'), route: v('routeText'),
+    altitude: nf(_tel.altFt) + ' ft', speed: nf(_tel.gsKt) + ' kt', phase: o.phase ? FBI18N.tr(phaseMeta(o.phase).label) : '', distance: o.distanceNm != null ? nf(o.distanceNm) + ' NM' : '',
+    eta: o.etaIso ? hhmm(o.etaIso) : '', date: day(ts), time: hhmm(ts), simulator: _simName };
+}
+async function flightVars(f){
+  const td = f.trackData || {}, t = td.touchdown || {}, sc = FBShared.flightLandingScore(f), fpm = FBShared.flightLandingRate(f), d = FBShared.flightDistance(f, cachedAirportLookup), h = db.hangar.find(x => x.id === f.aircraftId);
+  return { callsign: f.callsign, airline: airlineOf(f.callsign), aircraft: f.aircraft, registration: h && h.registration, dep: f.dep, arr: f.arr,
+    distance: d.nm != null ? nf(d.nm) + ' NM' : '', duration: f.durationMin ? minToHhmm(f.durationMin) : '', runway: t.zone && (t.zone.thresholdIdent || t.zone.runway),
+    fpm: fpm != null ? FBShared.fmtFpm(fpm) : '', gforce: t.gForce != null ? (+t.gForce).toFixed(2) + ' G' : '', grade: sc && sc.letter, date: f.date ? FBShared.fmtDateFr(f.date) : '', simulator: td.simulator, network: f.network };
+}
+async function withNames(v){
+  v = { ...v, pilot: pilotName() };
+  for(const [code, key] of [['dep', 'departure_name'], ['arr', 'arrival_name']]) if(v[code] && !v[key]){
+    const a = await window.api.lookupAirport(v[code]).catch(() => null);
+    if(a) v[key] = a.name;
+  }
+  return v;
+}
+function rememberShot(shot){
+  const v = liveVars(shot.ts || Date.now()); if(!v) return;
+  const all = db.shotInfo = db.shotInfo || {};
+  all[shot.name] = Object.fromEntries(Object.entries(v).filter(([, x]) => x));
+  Object.keys(all).slice(0, -300).forEach(k => delete all[k]); // les 300 dernières suffisent
+  queueSaveDb();
+}
+async function shotVars(name){
   const f = db.logbook.find(x => [...((x.trackData && x.trackData.screenshots) || []), ...(x.screenshots || [])].includes(name));
-  const now = quiet ? { callsign: el('callsign').value, dep: el('depIcao').value.toUpperCase(), arr: el('arrIcao').value.toUpperCase() } : null;
-  return post('📷 ' + flightLine(f || now || {}), await window.shots.dataUrl(name), quiet);
+  const fv = f ? Object.fromEntries(Object.entries(await flightVars(f)).filter(([, x]) => x)) : {};
+  return withNames({ ...((db.shotInfo || {})[name] || {}), ...fv });
+}
+async function cardVars(a, f){
+  const z = a.zone, base = f ? await flightVars(f) : (liveVars(Date.now()) || {});
+  return withNames({ ...base, callsign: a.callsign || base.callsign, dep: a.dep || base.dep, arr: a.arr || a.icao || base.arr, arrival_name: a.airport || '',
+    fpm: FBShared.fmtFpm(a.fpm), gforce: a.gForce != null ? (+a.gForce).toFixed(2) + ' G' : '', grade: a.letter, runway: z && (z.thresholdIdent || String(z.runway || '')) });
+}
+async function autoPost(kind, vars, image){
+  if(!discordReady) return;
+  const r = FBDiscord.auto(discordCfg().templates[kind], kind, vars);
+  if(r.shortened) notice({ kind: 'warn', title: 'Message Discord raccourci', text: 'Ton modèle dépasse 1 900 caractères une fois rempli : le message court a été envoyé.', ms: 9000 });
+  return post(r.text, await image(), true);
+}
+FBv23.shareShot = async name => openDc({ kind: 'shot', vars: await shotVars(name), image: await window.shots.dataUrl(name) });
+
+/* ---- Fenêtre de message : envoi (avec image) ou modification d'un modèle ---- */
+let DC = null; // { kind, vars, image, onSent, template, busy }
+function openDc(o){
+  if(!o.template && !discordReady) return post('', null);
+  DC = o;
+  const c = discordCfg();
+  $('dcTitle').textContent = o.template ? (o.kind === 'landing' ? 'Message des atterrissages' : 'Message des captures') : 'Publier sur Discord';
+  $('dcImg').src = o.image || ''; $('dcImg').classList.toggle('hidden', !o.image);
+  $('dcOnlyImg').classList.toggle('hidden', !o.image);
+  $('dcReset').classList.toggle('hidden', !o.template);
+  $('dcSend').textContent = o.template ? 'Enregistrer' : 'Envoyer';
+  $('dcSavedName').value = '';
+  $('dcText').value = c.templates[o.kind];
+  dcTemplates('kind:' + o.kind); dcRefresh();
+  $('dcModal').classList.remove('hidden'); $('dcText').focus();
+}
+function dcTemplates(cur){
+  const c = discordCfg(), o = (v, l) => `<option value="${esc(v)}">${esc(l)}</option>`;
+  $('dcTpl').innerHTML = o('kind:shot', FBI18N.tr('Captures')) + o('kind:landing', FBI18N.tr('Atterrissages')) + c.saved.map((s, i) => o('saved:' + i, s.name)).join('');
+  $('dcTpl').value = cur;
+  $('dcTplDel').classList.toggle('hidden', !cur.startsWith('saved:'));
+}
+function dcRefresh(){
+  if(!DC) return;
+  const src = $('dcText').value, text = FBDiscord.fill(src, DC.vars), bad = FBDiscord.unknown(src), long = text.length > FBDiscord.MAX, empty = !text && !DC.image;
+  const gone = [...new Set([...src.matchAll(/\{([a-z_]+)\}/gi)].map(m => m[1].toLowerCase()))].filter(k => FBDiscord.VARS[k] && !DC.vars[k]);
+  $('dcPreview').innerHTML = FBDiscord.preview(text) || '';
+  $('dcCount').textContent = `${nf(text.length)} / ${nf(FBDiscord.MAX)}`; $('dcCount').classList.toggle('over', long);
+  $('dcWarn').textContent = long ? 'Message trop long : raccourcis-le pour pouvoir l\'envoyer.' : bad.length ? `Variable inconnue, elle ne sera pas publiée : ${bad.join(', ')}` : gone.length && !DC.template ? `Donnée absente pour cette image, retirée du message : ${gone.join(', ')}` : '';
+  $('dcSend').disabled = DC.busy || (!DC.template && (long || empty)); $('dcOnlyImg').disabled = !!DC.busy;
+}
+FBv23.dcClose = () => { DC = null; $('dcModal').classList.add('hidden'); $('dcImg').src = ''; };
+FBv23.dcSend = async imageOnly => {
+  const d = DC; if(!d || d.busy) return;
+  if(d.template){ discordCfg().templates[d.kind] = $('dcText').value; queueSaveDb(); FBv23.dcClose(); renderDiscord(); return; }
+  d.busy = true; dcRefresh();
+  try{
+    const r = await post(imageOnly ? '' : FBDiscord.fill($('dcText').value, d.vars), d.image);
+    if(r.ok){ if(d.onSent) d.onSent(); if(DC === d) FBv23.dcClose(); }
+  } finally { d.busy = false; dcRefresh(); }
 };
+FBv23.dcReset = () => { $('dcText').value = FBDiscord.DEFAULTS[DC.kind]; dcRefresh(); };
+FBv23.dcSaveAs = () => {
+  const c = discordCfg(), name = $('dcSavedName').value.trim().slice(0, 40); if(!name){ $('dcSavedName').focus(); return; }
+  let i = c.saved.findIndex(s => s.name === name); if(i < 0) i = c.saved.push({ name, text: '' }) - 1;
+  c.saved[i].text = $('dcText').value; $('dcSavedName').value = ''; queueSaveDb(); dcTemplates('saved:' + i);
+  notice({ kind: 'ok', title: 'Modèle enregistré', text: name, ms: 3500, sound: false, key: 'dc-tpl' });
+};
+FBv23.dcDelTpl = () => { const i = +$('dcTpl').value.split(':')[1]; discordCfg().saved.splice(i, 1); queueSaveDb(); dcTemplates('kind:' + DC.kind); };
+FBv23.dcEditTemplate = async kind => {
+  const f = [...db.logbook].reverse().find(x => FBShared.flightLandingRate(x) != null) || db.logbook[db.logbook.length - 1];
+  const ex = { callsign: 'AFR23F', airline: 'AFR', aircraft: 'A320', dep: 'LFPG', arr: 'LFBO', departure_name: 'Paris Charles de Gaulle', arrival_name: 'Toulouse Blagnac', distance: '323 NM', duration: '1h15', fpm: '-142 ft/min', gforce: '1.18 G', grade: 'A' };
+  openDc({ kind, template: true, vars: await withNames(f ? await flightVars(f) : ex) });
+};
+// Insère une variable, un emoji ou une mise en forme à l'endroit du curseur.
+function dcInsert(before, after){
+  const t = $('dcText'), a = t.selectionStart, b = t.selectionEnd;
+  t.setRangeText(before + t.value.slice(a, b) + (after || ''), a, b, 'end');
+  if(after && a === b) t.selectionStart = t.selectionEnd = a + before.length;
+  t.focus(); dcRefresh();
+}
+function bindDc(){
+  $('dcVars').innerHTML = Object.entries(FBDiscord.VARS).map(([k, l]) => `<button type="button" data-ins="{${k}}" title="${esc(l)}">{${k}}</button>`).join('');
+  $('dcTools').innerHTML = [['**', '**', '<b>G</b>', 'Gras'], ['*', '*', '<i>I</i>', 'Italique'], ['__', '__', '<u>S</u>', 'Souligné'], ['> ', '', '❝', 'Citation'], ...['✈️', '🛬', '🛫', '📷', '🌍', '🌙', '🔥', '👋'].map(x => [x, '', x, 'Emoji'])]
+    .map(([a, b, h, l]) => `<button type="button" data-ins="${a}" data-after="${b}" title="${l}" aria-label="${l}">${h}</button>`).join('');
+  $('dcModal').addEventListener('click', e => { const b = e.target.closest('[data-ins]'); if(b) dcInsert(b.dataset.ins, b.dataset.after); });
+  $('dcText').addEventListener('input', dcRefresh);
+  $('dcTpl').addEventListener('change', e => {
+    const [k, v] = e.target.value.split(':'), c = discordCfg();
+    $('dcText').value = k === 'kind' ? c.templates[v] : c.saved[+v].text; $('dcTplDel').classList.toggle('hidden', k === 'kind'); dcRefresh();
+  });
+  window.addEventListener('keydown', e => { if(DC && e.key === 'Escape'){ FBv23.dcClose(); e.stopImmediatePropagation(); } }, true);
+}
 const flightLine = f => [String(f.callsign || '').trim(), f.dep && f.arr ? `${f.dep} → ${f.arr}` : (f.arr || f.icao || '')].filter(Boolean).join(' · ') || 'FlightBrief';
 
 // Carte d'atterrissage d'un vol du logbook, au même format que celle affichée au toucher.
@@ -187,7 +321,7 @@ function cardOfFlight(f){
   const td = f.trackData || {}, t = td.touchdown || {}, fpm = td.landingRateFpm ?? td.landingRate;
   if(fpm == null) return null;
   const sc = FBShared.flightLandingScore(f), g = FBShared.landingGrade(fpm, FBShared.flightCategory(f));
-  return { fpm, gForce: t.gForce, bounces: td.bounceCount || 0, score: sc && sc.score, letter: sc && sc.letter, color: sc ? sc.color : '#7c8894', gradeLabel: g && g.label.replace(/\s*\(.*\)$/, ''),
+  return { fpm, gForce: t.gForce, bounces: td.bounceCount || 0, partial: !!(sc && sc.partial), score: sc && sc.score, letter: sc && sc.letter, color: sc ? sc.color : '#7c8894', gradeLabel: g && g.label.replace(/\s*\(.*\)$/, ''),
     windDir: t.windDir, windKt: t.windKt, crosswindKt: t.crosswindKt, zone: t.zone, callsign: f.callsign, dep: f.dep, arr: f.arr, icao: f.arr, aircraft: f.aircraft };
 }
 async function landingImage(a){
@@ -200,7 +334,7 @@ async function landingImage(a){
   ctx.textAlign = 'center'; text(a.letter || '—', 160, 216, '700 88px', a.color); ctx.textAlign = 'left';
   text(flightLine(a), 300, 112, '600 34px', '#8a96a2', 840);
   text(FBShared.fmtFpm(a.fpm), 300, 204, '700 88px', '#e7edf2', 840);
-  text([a.gradeLabel && T(a.gradeLabel), a.score != null ? a.score + '/100' : ''].filter(Boolean).join(' · '), 300, 256, '600 34px', a.color, 840);
+  text([a.gradeLabel && T(a.gradeLabel), a.score != null ? a.score + '/100' : '', a.partial ? T('note partielle') : ''].filter(Boolean).join(' · '), 300, 256, '600 34px', a.color, 840);
   const stats = [['Facteur G', a.gForce != null ? (+a.gForce).toFixed(2) : '—'], ['Rebonds', String(a.bounces || 0)],
     ['Vent', a.windKt != null ? `${String(a.windDir ?? 0).padStart(3, '0')}/${a.windKt}` : '—'], ['Travers', a.crosswindKt != null ? Math.abs(a.crosswindKt) + ' kt' : '—']];
   stats.forEach(([l, v], i) => { const x = 60 + i * 275; ctx.fillStyle = 'rgba(255,255,255,.05)'; ctx.fillRect(x, 320, 255, 104); text(T(l), x + 20, 356, '600 22px', '#8a96a2'); text(v, x + 20, 402, '700 36px', '#e7edf2', 215); });
@@ -211,24 +345,22 @@ async function landingImage(a){
     ctx.fillStyle = '#2a323b'; ctx.fillRect(x, y, w, h);
     ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 3; ctx.setLineDash([28, 22]); ctx.beginPath(); ctx.moveTo(x + 30, y + h / 2); ctx.lineTo(x + w - 30, y + h / 2); ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle = '#ff5c5c'; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.arc(px, y + h / 2 + off, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    text(`${T('Piste')} ${String(z.runway).split('/')[0]} · ${Math.round(z.distanceFromThresholdFt)} ft`, x, y + h + 42, '600 26px', '#8a96a2', 600);
+    text(`${T('Piste')} ${String(z.runway).split('/')[0]} · ${FBShared.fmtLen(z.distanceFromThresholdFt)}`, x, y + h + 42, '600 26px', '#8a96a2', 600);
   }
   FBPhoto.drawWatermark(ctx, { ...FBPhoto.WATERMARK, text: pilotName(), opacity: 100 }, logo);
   return cv.toDataURL('image/png');
 }
 FBv23._landingImage = id => landingImage(cardOfFlight(db.logbook.find(x => x.id === id))); // (tests)
-async function shareCard(a, quiet){
-  return post(`🛬 ${flightLine(a)} · ${FBShared.fmtFpm(a.fpm)}${a.letter ? ' · ' + a.letter : ''}`, await landingImage(a), quiet);
-}
-FBv23.shareLanding = id => { const f = db.logbook.find(x => x.id === id), a = f && cardOfFlight(f); if(a) return shareCard(a); };
+const shareCard = async (a, f, onSent) => openDc({ kind: 'landing', vars: await cardVars(a, f), image: await landingImage(a), onSent });
+FBv23.shareLanding = id => { const f = db.logbook.find(x => x.id === id), a = f && cardOfFlight(f); if(a) return shareCard(a, f); };
 // Au toucher : bouton sur la carte affichée, ou publication directe si l'option est cochée.
 FBv23.onLanding = (a, toast) => {
   const card = { ...a, dep: el('depIcao').value.trim().toUpperCase(), arr: a.icao || el('arrIcao').value.trim().toUpperCase() };
-  if(discordCfg().autoLanding){ shareCard(card, true); return; }
+  if(discordCfg().autoLanding){ cardVars(card).then(v => autoPost('landing', v, () => landingImage(card))).catch(e => console.warn('[discord]', e)); return; }
   if(!discordReady || !toast) return;
   const b = document.createElement('button');
   b.className = 'btn small'; b.style.marginTop = '10px'; b.textContent = 'Publier sur Discord';
-  b.onclick = async () => { b.disabled = true; const r = await shareCard(card); if(r.ok) b.remove(); else b.disabled = false; };
+  b.onclick = async () => { b.disabled = true; await shareCard(card, null, () => b.remove()); b.disabled = false; };
   toast.appendChild(b);
 };
 FBv23.onRouteModal = f => {
@@ -239,6 +371,7 @@ function renderDiscord(){
   $('dcState').textContent = discordReady ? 'Salon connecté ✓' : 'Aucun salon connecté.';
   $('dcState').className = 'status-msg ' + (discordReady ? 'ok' : '');
   $('dcConnected').classList.toggle('hidden', !discordReady);
+  const c = discordCfg(); $('dcTplShot').textContent = c.templates.shot || '—'; $('dcTplLanding').textContent = c.templates.landing || '—';
 }
 FBv23.discordSave = async clear => {
   const v = $('dcWebhook').value.trim();
@@ -252,7 +385,7 @@ async function initDiscord(){
   discordReady = (await window.discord.info()).configured;
   const c = discordCfg();
   [['dcAutoLanding', 'autoLanding'], ['dcAutoShots', 'autoShots']].forEach(([id, k]) => { $(id).checked = c[k]; $(id).addEventListener('change', e => { db.discordCfg[k] = e.target.checked; queueSaveDb(); }); });
-  renderDiscord();
+  bindDc(); renderDiscord();
 }
 
 /* ---------------- Outils : trouver un parking ---------------- */

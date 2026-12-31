@@ -42,6 +42,7 @@ test('dossier Community : lu dans UserCfg.opt (Steam, puis Microsoft Store)', ()
   assert.strictEqual(f.edition, 'store');
   assert.ok(Efb.underAppData(f.community, env));
   assert.ok(!Efb.underAppData('D:\\MSFS2024\\Community', env));
+  assert.ok(Efb.underAppData('c:/u/appdata/Local/x', env) && !Efb.underAppData('C:\\U\\AppData2\\x', env));
   assert.strictEqual(Efb.findCommunity(env, () => { throw new Error('absent'); }), null);
 });
 

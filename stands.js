@@ -104,4 +104,15 @@ async function findStands(fetchFn, cacheDir, o) {
   return { ok: true, icao, airline, code, total: stands.length, list: pickStands(stands, code, airline) };
 }
 
-module.exports = { findStands, parseStands, pickStands, standCode };
+// Poste où l'avion est garé : le plus proche à moins de 50 m, sinon rien.
+async function nearestStand(fetchFn, cacheDir, o) {
+  const icao = String((o && o.icao) || '').trim().toUpperCase(), { lat, lon } = o || {};
+  if (!/^[A-Z0-9]{3,7}$/.test(icao) || !Number.isFinite(lat) || !Number.isFinite(lon)) return { ok: false };
+  let stands;
+  try { stands = await loadStands(fetchFn, cacheDir, icao); } catch (e) { return { ok: false }; }
+  const m = s => Math.hypot(s.lat - lat, (s.lon - lon) * Math.cos(lat * Math.PI / 180)) * 111320;
+  const best = stands.reduce((a, s) => !a || m(s) < m(a) ? s : a, null);
+  return { ok: true, name: best && m(best) < 50 ? best.name : null };
+}
+
+module.exports = { nearestStand, findStands, parseStands, pickStands, standCode };

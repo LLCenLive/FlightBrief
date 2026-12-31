@@ -176,7 +176,7 @@ function landingHtml(e){
       <div><span>Travers</span><b>${a.crosswindKt != null ? Math.abs(a.crosswindKt) + ' kt' : '—'}</b></div>
     </div>
     ${z ? `<div class="rwy"><div class="tdz" style="width:${tdz}%"></div><div class="thr"></div><div class="cl"></div><div class="dot" style="left:${pct}%; top:calc(50% + ${lat}px)"></div></div>
-    <div class="rwy-cap"><span>Seuil ${esc(String(z.runway).split('/')[0])}</span><span>${(z.distanceFromThresholdFt || 0).toLocaleString(FBI18N.locale())} ft après le seuil · ${z.lateralOffsetFt || 0} ft à ${esc(z.side || '')}</span></div>` : ''}` };
+    <div class="rwy-cap"><span>Seuil ${esc(String(z.runway).split('/')[0])}</span><span>${esc(z.distText || (z.distanceFromThresholdFt || 0).toLocaleString(FBI18N.locale()) + ' ft')} après le seuil · ${esc(z.offText || (z.lateralOffsetFt || 0) + ' ft')} à ${esc(z.side || '')}</span></div>` : ''}` };
 }
 function betHtml(e){
   if(e.type === 'bet-result' && e.data){

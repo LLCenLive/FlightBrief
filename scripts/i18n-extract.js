@@ -8,7 +8,7 @@ const path = require('path');
 const root = path.join(__dirname, '..');
 
 const FILES = [
-  'renderer/index.html', 'renderer/app.js', 'renderer/v15.js', 'renderer/cabin-ui.js', 'renderer/v17.js', 'renderer/v18.js', 'renderer/copilot.js', 'renderer/fb-shared.js', 'renderer/bug-ui.js', 'renderer/v21.js', 'renderer/photo.js', 'renderer/v23.js', 'renderer/changelog.js',
+  'renderer/index.html', ...fs.readdirSync(path.join(root, 'renderer/app')).map(f => 'renderer/app/' + f), 'renderer/v15.js', 'renderer/cabin-ui.js', 'renderer/v17.js', 'renderer/v18.js', 'renderer/copilot.js', 'renderer/fb-shared.js', 'renderer/bug-ui.js', 'renderer/v21.js', 'renderer/photo.js', 'renderer/v23.js', 'renderer/v26.js', 'renderer/debrief.js', 'renderer/flight-ops.js', 'renderer/ops-ui.js', 'renderer/nav-ui.js', 'renderer/hangar-ui.js', 'renderer/stage-ui.js', 'renderer/watch-ui.js', 'renderer/share.js', 'renderer/share-ui.js', 'renderer/palette.js', 'renderer/group-ui.js', 'renderer/aircraft-profile.js', 'renderer/aircraft-ui.js', 'renderer/discord-text.js', 'renderer/changelog.js',
   'renderer/alerts-overlay.html', 'renderer/cabin-overlay.html', 'renderer/live-overlay.html', 'renderer/obs.html',
   'renderer/mobile/index.html', 'renderer/mobile/mobile.js', 'renderer/mobile/setup.html',
   'renderer/public-logbook/index.html', 'renderer/public-logbook/app.js',

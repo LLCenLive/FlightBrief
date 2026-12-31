@@ -46,6 +46,19 @@ async function wavFor(text, c){
   if(cpWavCache.size > 80){ const k = cpWavCache.keys().next().value; URL.revokeObjectURL(cpWavCache.get(k)); cpWavCache.delete(k); }
   return url;
 }
+// v2.6 — sous-titres : le texte apparaît quand la voix commence et reste un instant après la fin.
+let capTimer = 0;
+function caption(text, ms){
+  if(!cpCfg().captions) return;
+  const box = $('cpCaption'); box.textContent = text; box.classList.remove('hidden');
+  document.documentElement.style.setProperty('--cap-h', box.offsetHeight + 12 + 'px'); // les pop-ups passent au-dessus
+  captionEnd(ms || 4000 + text.length * 150); // filet : la synthèse oublie parfois de signaler la fin
+}
+function captionEnd(ms){
+  clearTimeout(capTimer);
+  capTimer = setTimeout(() => { $('cpCaption').classList.add('hidden'); document.documentElement.style.removeProperty('--cap-h'); }, ms || 2000);
+}
+const readMs = text => 2000 + text.length * 60;
 function speakOnDevice(text, c){
   const wav = wavFor(text, c); // rendu lancé tout de suite, lecture dans l'ordre d'arrivée
   cpQueue = cpQueue.then(async () => {
@@ -54,10 +67,13 @@ function speakOnDevice(text, c){
     const a = new Audio(url), id = await sinkId(c);
     if(id && a.setSinkId) await a.setSinkId(id).catch(() => {});
     a.volume = Math.max(0, Math.min(1, c.volume / 100));
+    caption(text);
     await new Promise(res => { a.onended = a.onerror = res; a.play().catch(res); });
+    captionEnd();
   }).catch(() => {});
 }
 function speakDefault(text, c){
+  if(!voices().length) caption(text, readMs(text)); // aucune voix installée : le texte seul
   if(!window.speechSynthesis) return;
   const u = new SpeechSynthesisUtterance(text);
   u.lang = FBI18N.locale();
@@ -65,11 +81,15 @@ function speakDefault(text, c){
   if(v) u.voice = v;
   u.volume = Math.max(0, Math.min(1, c.volume / 100));
   u.rate = Math.max(.5, Math.min(2, c.rate || 1));
+  let begun = false;
+  u.onstart = () => { begun = true; caption(text); };
+  u.onend = () => captionEnd();
+  u.onerror = () => begun ? captionEnd() : caption(text, readMs(text));
   speechSynthesis.speak(u);
 }
 function speak(text, force){
   const c = cpCfg();
-  if(!c.enabled && !force) return;
+  if((!c.enabled || (window.FBWatch && FBWatch.silent())) && !force) return;
   text = FBI18N.tr(text);
   if(ttsOk && c.outputDevice) speakOnDevice(text, c); else speakDefault(text, c);
 }
@@ -78,18 +98,18 @@ const GRADE_WORDS = { butter: 'un vrai beurre', smooth: 'atterrissage doux', fir
 // Contexte du vol pour le moteur : type d'avion, niveau de croisière prévu, ETA, début de descente.
 function cpCtx(t){
   const s = (t && t.sys) || {}, ot = typeof _overlayTelemetry !== 'undefined' ? _overlayTelemetry : {};
-  const ac = `${(t && t.title) || ''} ${$('aircraft') ? $('aircraft').value : ''}`;
+  const ac = `${(t && t.title) || ''} ${$('aircraft') ? $('aircraft').value : ''} ${(FBAircraftUi.current() || {}).icaoType || ''}`;
   const alt = String(($('altitude') && $('altitude').value) || '').toUpperCase().replace(/\s/g, ''), m = alt.match(/^FL(\d{2,3})$/) || alt.match(/^(\d{4,5})/);
   const cruise = (db.ofp && db.ofp.cruiseAltFt) || (m ? (alt.startsWith('FL') ? +m[1] * 100 : +m[1]) : null);
   return {
-    cfg: cpCfg(), airliner: s.engines >= 2 && (s.engType === 1 || s.engType === 5), airbus: /airbus|fenix|\bA3[0-9]{2}|\bA2[01]N|\bA3[0-9]N/i.test(ac),
+    cfg: { ...cpCfg(), mute: (FBAircraftUi.profile() || {}).mute || [] }, airliner: s.engines >= 2 && (s.engType === 1 || s.engType === 5), airbus: /airbus|fenix|\bA3[0-9]{2}|\bA2[01]N|\bA3[0-9]N/i.test(ac),
     cruiseAltFt: cruise, todMin: ot.todMin, todState: ot.todState, remainingNm: ot.remainingNm,
     eta: ot.etaIso ? new Date(ot.etaIso).toLocaleTimeString(FBI18N.locale(), { hour: '2-digit', minute: '2-digit' }) : null,
     arr: ($('arrName') && $('arrName').value.trim()) || ($('arrIcao') && $('arrIcao').value.trim().toUpperCase()) || null
   };
 }
 let cpLastT = null;
-function copilotTick(t){ cpLastT = t; if(cpCfg().enabled && t) copilot.tick(t, cpCtx(t)).forEach(x => speak(x)); }
+function copilotTick(t){ cpLastT = t; if(cpCfg().enabled && t) copilot.tick(FBAircraftUi.telemetry(t), cpCtx(t)).forEach(x => speak(x)); }
 FBv17.copilotTest = () => speak('Copilote vocal prêt. Bon vol !', true);
 FBv17.copilotBrief = () => speak(copilot.brief(cpLastT, cpCtx(cpLastT)).map(x => FBI18N.tr(x)).join(', ') + '.', true);
 FBv17.copilotToggle = on => {
@@ -143,13 +163,16 @@ function bindCopilot(){
   $('cpGroups').querySelectorAll('input[data-g]').forEach(i => i.addEventListener('change', () => { cpCfg().groups[i.dataset.g] = i.checked; queueSaveDb(); }));
   const rng = (id, v, suf) => { $(id).value = v; $(id + 'Val').textContent = v + suf; updateRangeFill($(id)); };
   rng('cpVolume', c.volume, ' %'); rng('cpRate', Math.round((c.rate || 1) * 100), ' %');
-  $('cpTa').value = c.ta; $('cpMins').value = c.minimums;
+  $('cpTa').value = c.ta; $('cpMins').value = c.minimums; $('cpVapp').value = c.vapp || '';
   fillVoices(); if(window.speechSynthesis) speechSynthesis.onvoiceschanged = fillVoices;
+  $('cpCaptions').checked = c.captions;
+  $('cpCaptions').addEventListener('change', e => { cpCfg().captions = e.target.checked; queueSaveDb(); if(e.target.checked){ const x = FBI18N.tr('Copilote vocal prêt. Bon vol !'); caption(x, readMs(x)); } else captionEnd(1); });
   $('cpEnabled').addEventListener('change', e => FBv17.copilotToggle(e.target.checked));
   $('cpVoice').addEventListener('change', e => { cpCfg().voice = e.target.value; queueSaveDb(); FBv17.copilotTest(); });
   $('cpVolume').addEventListener('input', e => { cpCfg().volume = +e.target.value; $('cpVolumeVal').textContent = e.target.value + ' %'; updateRangeFill(e.target); queueSaveDb(); });
   $('cpRate').addEventListener('input', e => { cpCfg().rate = +e.target.value / 100; $('cpRateVal').textContent = e.target.value + ' %'; updateRangeFill(e.target); queueSaveDb(); });
   $('cpTa').addEventListener('change', e => { cpCfg().ta = Math.max(1000, Math.min(18000, +e.target.value || 5000)); e.target.value = cpCfg().ta; queueSaveDb(); });
+  $('cpVapp').addEventListener('change', e => { const v = Math.round(+e.target.value) || 0; cpCfg().vapp = v ? Math.max(40, Math.min(220, v)) : 0; e.target.value = cpCfg().vapp || ''; queueSaveDb(); });
   $('cpMins').addEventListener('change', e => { cpCfg().minimums = Math.max(0, Math.min(1500, +e.target.value || 0)); e.target.value = cpCfg().minimums; queueSaveDb(); });
 }
 
@@ -194,7 +217,7 @@ FBv17.flySuggest = async () => {
       <div class="fr-name">${esc(c.name)}</div>
       ${c.event ? `<div class="fr-badge ev">📅 Event VATSIM : ${esc(c.event.name)} · ${new Date(c.event.start).toISOString().slice(11, 16)}–${new Date(c.event.end).toISOString().slice(11, 16)}Z</div>` : ''}
       ${c.atc ? `<div class="fr-badge atc">🎧 ATC en ligne : ${esc(c.atc.facs.join(' '))} · ${esc(c.atc.nets.map(n => n.toUpperCase()).join(' + '))}</div>` : ''}
-      <div class="fr-facts"><span>📏 ${c.distanceNm} NM</span><span>⏱️ ≈ ${fmtMinShort(c.estMin)}</span><span>🛬 ${Math.round(c.runwayFt).toLocaleString(FBI18N.locale())} ft</span></div>
+      <div class="fr-facts"><span>📏 ${c.distanceNm} NM</span><span>⏱️ ≈ ${fmtMinShort(c.estMin)}</span><span>🛬 ${FBShared.fmtLen(c.runwayFt)}</span></div>
       <div class="fr-wx">${c.wx ? `${c.wx.cat ? `<span class="wx-cat wx-${esc(c.wx.cat)}">${esc(c.wx.cat)}</span>` : ''}${esc(wind(c.wx))}<br>${esc(c.wx.raw || '')}` : 'Pas de METAR pour ce terrain.'}</div>
       <div class="btn-row">
         <button class="btn primary small" onclick="FBv17.flyUse(${i})">Préparer ce vol</button>
@@ -358,29 +381,21 @@ FBv17.challengeGo = icao => {
 
 /* ---------------- Profil : Flight Wrapped (bilan de l'année) ---------------- */
 function wrappedYears(){
-  const ys = [...new Set((db.logbook || []).map(f => String(f.date || '').slice(0, 4)).filter(y => /^\d{4}$/.test(y)))].sort().reverse();
-  const cur = String(new Date().getFullYear());
-  if(!ys.includes(cur)) ys.unshift(cur);
-  $('wrYear').innerHTML = ys.map(y => `<option>${y}</option>`).join('');
+  const keep = $('wrYear').value;
+  $('wrYear').innerHTML = FBYear.years(db.logbook, new Date()).map(y => `<option>${y}</option>`).join('');
+  if(keep) $('wrYear').value = keep;
+  if($('wrYear').selectedIndex < 0) $('wrYear').selectedIndex = 0;
 }
+FBv17.wrappedStats = wrappedStats;
 async function wrappedStats(year){
-  const all = (db.logbook || []).slice().sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
-  const fl = all.filter(f => String(f.date || '').startsWith(year));
-  const before = new Set(flightAirports(all.filter(f => String(f.date || '') < year)));
+  const fl = FBYear.flightsIn(db.logbook, year).sort((a, b) => a.date.localeCompare(b.date));
+  const before = new Set(flightAirports(FBYear.flightsIn(db.logbook, { to: `${year - 1}-12-31` })));
   const aps = flightAirports(fl);
   // Coordonnées des terrains (distance des vols non trackés) : chargées si besoin avant le calcul.
   try{ const miss = aps.filter(k => _airportCoordCache[k] === undefined); if(miss.length) await resolveAirportCoords(miss); }catch(e){ /* distance partielle */ }
-  const min = fl.reduce((s, f) => s + (f.durationMin || 0), 0);
-  const nm = fl.reduce((s, f) => s + (FBShared.flightDistance(f, cachedAirportLookup).nm || 0), 0);
+  const { min, nm, favAc, favAp, month, longest, best } = FBYear.summary(fl, cachedAirportLookup);
   const g = await countriesOf(aps);
   const countries = [...new Set(aps.map(ic => g.byIcao[ic]).filter(Boolean))];
-  const count = (arr) => { const m = {}; arr.filter(Boolean).forEach(x => { m[x] = (m[x] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1])[0] || null; };
-  const favAc = count(fl.map(f => f.aircraft && String(f.aircraft).trim()));
-  const favAp = count(fl.flatMap(f => [f.dep, f.arr]).map(x => x && String(x).toUpperCase()));
-  const month = count(fl.map(f => String(f.date || '').slice(5, 7)));
-  const longest = fl.reduce((m, f) => (!m || (f.durationMin || 0) > (m.durationMin || 0)) ? f : m, null);
-  const landed = fl.map(f => ({ f, r: FBShared.flightLandingRate(f) })).filter(x => x.r != null && Math.abs(x.r) > 0);
-  const best = landed.sort((a, b) => Math.abs(a.r) - Math.abs(b.r))[0] || null;
   return { year, list: fl, apList: aps, flights: fl.length, min, nm, earth: nm / 21600, aps: aps.length, newAps: aps.filter(a => !before.has(a)).length, countries, names: g.names,
     favAc, favAp, month: month ? new Date(2000, +month[0] - 1, 1).toLocaleDateString(FBI18N.locale(), { month: 'long' }) : null, monthN: month ? month[1] : 0,
     longest, best };
@@ -550,6 +565,8 @@ function setRange(id, v){ const e = $(id); if(!e) return; e.value = v; e.dispatc
 async function deckAction(a){
   const al = window.FBv15 && FBv15.alertsCfg ? FBv15.alertsCfg() : null;
   if(a === 'tracker') await toggleTrackerConnection();
+  else if((a === 'watch-ack' || a === 'watch') && window.FBWatch) FBWatch.action(a);
+  else if(a === 'mini') await FBStageUi.mini(!document.body.classList.contains('mini'), true);
   else if(a === 'shot' && window.FBv15) await FBv15.takeShot();
   else if(a === 'copilot') FBv17.copilotToggle();
   else if(a === 'copilot-vol+') FBv17.copilotVolume(5);
@@ -593,7 +610,7 @@ FBv17.deckNewToken = async () => {
   const m = $('deckStatus'); m.className = 'status-msg ok'; m.textContent = 'Nouveau code créé ✓ — réinstalle le plugin pour l\'utiliser.';
 };
 
-/* ---------------- Démarrage (après le chargement des données par app.js) ---------------- */
+/* ---------------- Démarrage (après le chargement des données par app/start.js) ---------------- */
 FBv17.init = async () => {
   bindCopilot();
   ['depIcao', 'arrIcao'].forEach(id => $(id).addEventListener('input', renderChartLinks));
@@ -619,8 +636,8 @@ FBv17.init = async () => {
     deckPushUi(); setInterval(deckPushUi, 5000); // volumes réglés dans l'appli : reflétés sur le Stream Deck
   }
 };
-// v1.8 : une seule initialisation, et démarrage ici si app.js a déjà fini la sienne (fichier local
-// lu très vite : app.js peut atteindre la fin de son démarrage avant que ce script soit chargé).
+// v1.8 : une seule initialisation, et démarrage ici si app/start.js a déjà fini la sienne (fichier local
+// lu très vite : app/start.js peut atteindre la fin de son démarrage avant que ce script soit chargé).
 { const run = FBv17.init; let started = false; FBv17.init = async () => { if(started) return; started = true; return run(); }; }
 if(window.__fbAppReady) FBv17.init().catch(e => console.warn('[v1.7]', e));
 })();

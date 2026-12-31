@@ -9,9 +9,9 @@
 const CFG = window.FB_DECK || { port: 4814, token: '', lang: 'en' };
 const A = 'com.flightbrief.deck.';
 const TXT = {
-  fr: { closed: 'FlightBrief\nfermé', pair: 'Réinstaller\nle plugin', off: 'Arrêté', tracker: 'TRACKER', ground: 'Au sol', alt: 'Altitude', gs: 'Vit. sol', vs: 'Vario', eta: 'Arrivée', tod: 'Descente', left: 'restants', done: 'Terminée', copilot: 'Copilote', alerts: 'Alertes', mute: 'Muet', boarding: 'Embarq.', open: 'Ouvert', closedB: 'Fermé', bets: 'Paris', locked: 'Fermés', shot: 'Capture', now: 'Maint.', passed: 'Passé', stream: 'Live off' },
-  en: { closed: 'FlightBrief\nclosed', pair: 'Reinstall\nplugin', off: 'Stopped', tracker: 'TRACKER', ground: 'On ground', alt: 'Altitude', gs: 'Gnd speed', vs: 'Vario', eta: 'Arrival', tod: 'Descent', left: 'left', done: 'Done', copilot: 'Copilot', alerts: 'Alerts', mute: 'Muted', boarding: 'Boarding', open: 'Open', closedB: 'Closed', bets: 'Bets', locked: 'Locked', shot: 'Screenshot', now: 'Now', passed: 'Passed', stream: 'Live off' },
-  es: { closed: 'FlightBrief\ncerrado', pair: 'Reinstalar\nplugin', off: 'Detenido', tracker: 'TRACKER', ground: 'En tierra', alt: 'Altitud', gs: 'Vel. suelo', vs: 'Vario', eta: 'Llegada', tod: 'Descenso', left: 'pendientes', done: 'Hecha', copilot: 'Copiloto', alerts: 'Alertas', mute: 'Silencio', boarding: 'Embarque', open: 'Abierto', closedB: 'Cerrado', bets: 'Apuestas', locked: 'Cerradas', shot: 'Captura', now: 'Ya', passed: 'Pasado', stream: 'Live off' }
+  fr: { closed: 'FlightBrief\nfermé', pair: 'Réinstaller\nle plugin', off: 'Arrêté', tracker: 'TRACKER', ground: 'Au sol', alt: 'Altitude', gs: 'Vit. sol', vs: 'Vario', eta: 'Arrivée', tod: 'Descente', left: 'restants', done: 'Terminée', copilot: 'Copilote', alerts: 'Alertes', mute: 'Muet', boarding: 'Embarq.', open: 'Ouvert', closedB: 'Fermé', bets: 'Paris', locked: 'Fermés', shot: 'Capture', mini: 'Mini-fen.', now: 'Maint.', passed: 'Passé', ici: 'Je suis là', stream: 'Live off' },
+  en: { closed: 'FlightBrief\nclosed', pair: 'Reinstall\nplugin', off: 'Stopped', tracker: 'TRACKER', ground: 'On ground', alt: 'Altitude', gs: 'Gnd speed', vs: 'Vario', eta: 'Arrival', tod: 'Descent', left: 'left', done: 'Done', copilot: 'Copilot', alerts: 'Alerts', mute: 'Muted', boarding: 'Boarding', open: 'Open', closedB: 'Closed', bets: 'Bets', locked: 'Locked', shot: 'Screenshot', mini: 'Mini win.', now: 'Now', passed: 'Passed', ici: "I'm here", stream: 'Live off' },
+  es: { closed: 'FlightBrief\ncerrado', pair: 'Reinstalar\nplugin', off: 'Detenido', tracker: 'TRACKER', ground: 'En tierra', alt: 'Altitud', gs: 'Vel. suelo', vs: 'Vario', eta: 'Llegada', tod: 'Descenso', left: 'pendientes', done: 'Hecha', copilot: 'Copiloto', alerts: 'Alertas', mute: 'Silencio', boarding: 'Embarque', open: 'Abierto', closedB: 'Cerrado', bets: 'Apuestas', locked: 'Cerradas', shot: 'Captura', mini: 'Miniventana', now: 'Ya', passed: 'Pasado', ici: 'Estoy aquí', stream: 'Live off' }
 };
 const PHASES = {
   fr: { taxi_out: 'Roulage', liftoff: 'Décollage', initial_climb: 'Montée', climb: 'Montée', cruise: 'Croisière', descent: 'Descente', approach: 'Approche', final_approach: 'Finale', touchdown: 'Toucher', taxi_in: 'Roulage' },
@@ -70,8 +70,10 @@ function keyImage(c) {
     case A + 'tracker':
       if (!s.connected) return key([L.tracker, L.off], GREY);
       return key([(PHASES[CFG.lang] || PHASES.en)[s.phase] || (s.flying ? '' : L.ground), value('alt')], GREEN);
-    case A + 'flightinfo': { const p = PAGES[c.page % PAGES.length]; return key([L[p], value(p)], CYAN); }
+    // Veille long-courrier : pendant une alerte, la touche Infos sert à répondre.
+    case A + 'flightinfo': if (s.watch && s.watch.alert) return key([L.ici], AMBER, AMBER); { const p = PAGES[c.page % PAGES.length]; return key([L[p], value(p)], CYAN); }
     case A + 'screenshot': return key([L.shot], CYAN, null, CAMERA);
+    case A + 'mini': return key([L.mini, s.mini ? 'ON' : 'OFF'], s.mini ? GREEN : GREY);
     case A + 'copilot': return key([L.copilot, s.copilot ? 'ON' : 'OFF'], s.copilot ? GREEN : GREY);
     case A + 'boarding': return s.stream === false ? key([L.boarding, L.stream], GREY) : key([L.boarding, s.boarding ? L.open : L.closedB], s.boarding ? GREEN : GREY);
     case A + 'bets': return s.stream === false ? key([L.bets, L.stream], GREY) : key([L.bets, s.bets === 'open' ? L.open : s.bets === 'locked' ? L.locked : '—'], s.bets === 'open' ? GREEN : s.bets === 'locked' ? AMBER : GREY);
@@ -103,8 +105,9 @@ function send(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
 function onKey(c) {
   switch (c.action) {
     case A + 'tracker': return act('tracker');
-    case A + 'flightinfo': c.page++; c.last = null; return render();
+    case A + 'flightinfo': if (state && state.watch && state.watch.alert) return act('watch-ack'); c.page++; c.last = null; return render();
     case A + 'screenshot': send({ event: 'showOk', context: c.ctx }); return act('shot');
+    case A + 'mini': return act('mini');
     case A + 'copilot': return act('copilot');
     case A + 'boarding': return act('boarding');
     case A + 'bets': return act('bets');

@@ -1,7 +1,7 @@
 /* =========================================================
    FlightBrief 2.0 — « Signaler un bug » (interface)
    ---------------------------------------------------------
-   Chargé avant app.js pour noter dès le démarrage les erreurs de l'interface.
+   Chargé avant app/core.js pour noter dès le démarrage les erreurs de l'interface.
    La fenêtre montre TOUT ce qui sera joint (infos techniques, dernières erreurs nettoyées) :
    le pilote coche ce qu'il veut partager, puis ouvre l'issue GitHub pré-remplie ou copie
    le rapport. Rien n'est envoyé automatiquement.

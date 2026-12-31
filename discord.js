@@ -15,7 +15,7 @@ function parseImage(dataUrl) {
 
 // image : { type, ext, buf } ; null = message seul (test du webhook).
 async function postDiscord(fetchFn, url, text, image) {
-  if (!isWebhookUrl(url)) return { ok: false, error: "Configure d'abord ton webhook Discord (Admin → Application)." };
+  if (!isWebhookUrl(url)) return { ok: false, error: "Configure d'abord ton webhook Discord (Réglages → Application)." };
   const form = new FormData();
   // parse: [] : un indicatif ou un texte contenant @everyone ne notifie personne.
   form.append('payload_json', JSON.stringify({ username: 'FlightBrief', content: String(text || '').slice(0, 1900), allowed_mentions: { parse: [] } }));

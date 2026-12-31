@@ -59,7 +59,9 @@ const DATAREFS = [
   ['speedbrake', 'sim/cockpit2/controls/speedbrake_ratio', 1],
   ['apServos', 'sim/cockpit2/autopilot/servos_on', 1],
   ['seatbelts', 'sim/cockpit/switches/fasten_seat_belts', 1],
-  ['xpdrMode', 'sim/cockpit2/radios/actuators/transponder_mode', 1]
+  ['xpdrMode', 'sim/cockpit2/radios/actuators/transponder_mode', 1],
+  ['zuluSec', 'sim/time/zulu_time_sec', 1],
+  ['simRate', 'sim/time/sim_speed', 1]
 ];
 // Nom de l'avion : chaînes d'octets, lues caractère par caractère (RREF ne renvoie que des nombres).
 const STRING_REFS = [
@@ -236,7 +238,8 @@ class XPlaneConnection extends EventEmitter {
       baroMb: g('baroInHg') != null ? g('baroInHg') * HPA_PER_INHG : null,
       spoilersArmed: sb == null ? null : (sb < -0.01 ? 1 : 0), // X-Plane : -0.5 = armés
       apMaster: b(g('apServos')), seatbelts: b(g('seatbelts')),
-      xpdrState: xp == null ? null : (XPDR_MAP[Math.round(xp)] ?? null)
+      xpdrState: xp == null ? null : (XPDR_MAP[Math.round(xp)] ?? null),
+      zuluSec: g('zuluSec'), simRate: g('simRate')
     };
   }
 

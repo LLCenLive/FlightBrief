@@ -136,7 +136,7 @@ activées	on	activadas
 Actualisation impossible ({0}) — affichage de la dernière copie enregistrée.	Couldn't refresh ({0}) — showing the last saved copy.	No se pudo actualizar ({0}) — se muestra la última copia guardada.
 Actualiser	Refresh	Actualizar
 Adapte les couleurs, les polices et la disposition de la carte de briefing à ton identité de chaîne.	Match the briefing card's colours, fonts and layout to your channel's identity.	Adapta los colores, las fuentes y la disposición de la tarjeta de briefing a la identidad de tu canal.
-Admin	Admin	Admin
+Réglages	Settings	Ajustes
 Adresse de la source navigateur	Browser source address	Dirección de la fuente de navegador
 Adresse du site une fois publié	Site address once published	Dirección del sitio una vez publicado
 Adresse à ouvrir sur le téléphone	Address to open on the phone	Dirección que abrir en el teléfono
@@ -278,7 +278,7 @@ Aucune donnée pour ce code — vérifie qu'il s'agit bien d'un aéroport avec s
 Aucune image récupérée (écran verrouillé ou autorisation refusée).	No image captured (screen locked or permission denied).	No se obtuvo ninguna imagen (pantalla bloqueada o permiso denegado).
 Aucune note particulière.	No particular notes.	Sin notas particulares.
 Aucune sauvegarde pour l'instant — la première sera faite à ta prochaine modification.	No backups yet — the first one will be made at your next change.	Aún no hay copias de seguridad — la primera se hará en tu próxima modificación.
-Aucune sauvegarde valide n'a été trouvée. Le fichier abîmé a été copié dans le dossier de données (Admin → Données) : ne le supprime pas.	No valid backup was found. The damaged file was copied to the data folder (Admin → Data): don't delete it.	No se encontró ninguna copia válida. El archivo dañado se copió en la carpeta de datos (Admin → Datos): no lo borres.
+Aucune sauvegarde valide n'a été trouvée. Le fichier abîmé a été copié dans le dossier de données (Réglages → Données) : ne le supprime pas.	No valid backup was found. The damaged file was copied to the data folder (Settings → Data): don't delete it.	No se encontró ninguna copia válida. El archivo dañado se copió en la carpeta de datos (Ajustes → Datos): no lo borres.
 Aucune version plus récente trouvée dans la Release.	No newer version found in the Release.	No se encontró ninguna versión más reciente en la Release.
 Auto (d'après le nom)	Auto (from the name)	Auto (según el nombre)
 Auto (d'après les mots-clés)	Auto (from keywords)	Auto (según las palabras clave)
@@ -363,7 +363,7 @@ Captures du vol	Flight screenshots	Capturas del vuelo
 Carburant	Fuel	Combustible
 Carburant nécessaire	Fuel required	Combustible necesario
 Carburant nécessaire (vol + réserve) :	Fuel required (trip + reserve):	Combustible necesario (vuelo + reserva):
-Carburant utilisé : {0} lbs	Fuel used: {0} lbs	Combustible usado: {0} lbs
+Carburant utilisé : {0}	Fuel used: {0}	Combustible usado: {0}
 Carburant à bord	Fuel on board	Combustible a bordo
 Carnet	Logbook	Diario
 Carnet de vol	Logbook	Diario de vuelo
@@ -846,7 +846,7 @@ Lien	Link	Enlace
 Lien copié ✓	Link copied ✓	Enlace copiado ✓
 Lien copié ✓ — envoie-le sur ton téléphone ou scanne le QR code.	Link copied ✓ — send it to your phone or scan the QR code.	Enlace copiado ✓ — envíalo a tu teléfono o escanea el código QR.
 Lien copié ✓ — OBS → Source → Navigateur → URL, 1920 × 1080.	Link copied ✓ — OBS → Source → Browser → URL, 1920 × 1080.	Enlace copiado ✓ — OBS → Fuente → Navegador → URL, 1920 × 1080.
-Lien incomplet ou expiré. Rescanne le QR code affiché dans FlightBrief sur ton PC (Admin → Application mobile).	Incomplete or expired link. Rescan the QR code shown in FlightBrief on your PC (Admin → Mobile app).	Enlace incompleto o caducado. Vuelve a escanear el código QR que muestra FlightBrief en tu PC (Admin → Aplicación móvil).
+Lien incomplet ou expiré. Rescanne le QR code affiché dans FlightBrief sur ton PC (Réglages → Application mobile).	Incomplete or expired link. Rescan the QR code shown in FlightBrief on your PC (Settings → Mobile app).	Enlace incompleto o caducado. Vuelve a escanear el código QR que muestra FlightBrief en tu PC (Ajustes → Aplicación móvil).
 Lien pour OBS	Link for OBS	Enlace para OBS
 Lien refusé par le PC : rescanne le QR code.	Link rejected by the PC: rescan the QR code.	Enlace rechazado por el PC: vuelve a escanear el código QR.
 Light	Light	Ligero
@@ -1174,7 +1174,6 @@ Récupéré	Fetched	Obtenido
 Réduire	Minimise	Minimizar
 Réessayer	Try again	Reintentar
 Régionaux & moyen-courriers	Regional & medium-haul	Regionales y medio radio
-Réglages	Settings	Ajustes
 Réglages des captures	Screenshot settings	Ajustes de capturas
 Réglages des captures (raccourci, captures auto, son)	Screenshot settings (shortcut, auto screenshots, sound)	Ajustes de capturas (atajo, capturas auto, sonido)
 Réglages du vol	Flight settings	Ajustes del vuelo
@@ -1358,7 +1357,7 @@ Touche un aéroport pour voir ses départs et arrivées.	Tap an airport to see i
 Touche une étape pour voir le vol correspondant.{0}	Tap a leg to see the matching flight.{0}	Toca una etapa para ver el vuelo correspondiente.{0}
 Touche « {0} » non prise en charge : essaie une lettre, un chiffre ou une touche F.	Key “{0}” not supported: try a letter, a digit or an F key.	Tecla «{0}» no compatible: prueba una letra, una cifra o una tecla F.
 Toucher	Touchdown	Toma
-Toucher : piste {0}, {1} ft après le seuil, {2} ft à {3}	Touchdown: runway {0}, {1} ft past the threshold, {2} ft {3}	Toma: pista {0}, {1} ft tras el umbral, {2} ft a la {3}
+Toucher : piste {0}, {1} après le seuil, {2} à {3}	Touchdown: runway {0}, {1} past the threshold, {2} {3}	Toma: pista {0}, {1} tras el umbral, {2} a la {3}
 Toucher avec un facteur de charge ≤ 1,10 G.	Touch down with a load factor ≤ 1.10 G.	Tomar tierra con un factor de carga ≤ 1,10 G.
 Toucher des roues	Touchdown	Toma de contacto
 Toucher des roues :	Touchdown:	Toma de contacto:
@@ -1527,7 +1526,7 @@ Vérifier les mises à jour	Check for updates	Buscar actualizaciones
 {0} ({1}e vol d'affilée)	{0} (flight #{1} in a row)	{0} ({1}.º vuelo seguido)
 {0} : {1} L'ancien raccourci est conservé.	{0}: {1} The previous shortcut is kept.	{0}: {1} Se conserva el atajo anterior.
 {0} départ{1}/arrivée{2} · {3} destination{4}	{0} departure{1}/arrival{2} · {3} destination{4}	{0} salida{1}/llegada{2} · {3} destino{4}
-{0} ft après le seuil · {1} ft à {2}	{0} ft past the threshold · {1} ft {2}	{0} ft tras el umbral · {1} ft a la {2}
+{0} après le seuil · {1} à {2}	{0} past the threshold · {1} {2}	{0} tras el umbral · {1} a la {2}
 {0} injoignable ({1})	{0} unreachable ({1})	{0} inaccesible ({1})
 {0} Nouveau pays sous nos ailes : {1} !	{0} New country beneath our wings: {1}!	{0} ¡Nuevo país bajo nuestras alas: {1}!
 {0} passager{1} à bord	{0} passenger{1} on board	{0} pasajero{1} a bordo
@@ -1856,7 +1855,7 @@ Installation impossible.	Installation failed.	No se pudo instalar.
 Installer le plugin Stream Deck	Install the Stream Deck plugin	Instalar el plugin de Stream Deck
 Nouveau code créé ✓ — réinstalle le plugin pour l'utiliser.	New code created ✓ — reinstall the plugin to use it.	Código nuevo creado ✓ — reinstala el plugin para usarlo.
 Nouveau code d'appairage	New pairing code	Nuevo código de emparejamiento
-Pilote FlightBrief depuis ton Stream Deck : tracker, capture, checklist, copilote vocal, infos de vol sur les touches, molettes du Stream Deck + pour les volumes. Le plugin s'installe d'un clic, déjà appairé avec ce PC.	Control FlightBrief from your Stream Deck: tracker, screenshot, checklist, voice copilot, flight info on the keys, Stream Deck + dials for volumes. The plugin installs in one click, already paired with this PC.	Controla FlightBrief desde tu Stream Deck: seguimiento, captura, checklist, copiloto de voz, datos de vuelo en las teclas, diales del Stream Deck + para los volúmenes. El plugin se instala con un clic, ya emparejado con este PC.
+Pilote FlightBrief depuis ton Stream Deck : tracker, capture, copilote vocal, mini-fenêtre, infos de vol sur les touches, molettes du Stream Deck + pour les volumes. Le plugin s'installe d'un clic, déjà appairé avec ce PC.	Control FlightBrief from your Stream Deck: tracker, screenshot, voice copilot, mini window, flight info on the keys, Stream Deck + dials for volumes. The plugin installs in one click, already paired with this PC.	Controla FlightBrief desde tu Stream Deck: seguimiento, captura, copiloto de voz, miniventana, datos de vuelo en las teclas, diales del Stream Deck + para los volúmenes. El plugin se instala con un clic, ya emparejado con este PC.
 Plugin prêt ✓ — le Stream Deck propose de l'installer. Sinon, double-clique sur le fichier dans le dossier qui s'est ouvert.	Plugin ready ✓ — Stream Deck offers to install it. Otherwise, double-click the file in the folder that opened.	Plugin listo ✓ — Stream Deck propone instalarlo. Si no, haz doble clic en el archivo de la carpeta que se ha abierto.
 Préparation du plugin…	Preparing the plugin…	Preparando el plugin…
 Checklists dynamiques : de la mise en route au parking, elles se cochent toutes seules en lisant l'avion dans le simulateur (Briefing, et sur la tablette).	Dynamic checklists: from start-up to parking, they tick themselves by reading the aircraft in the simulator (Briefing, and on the tablet).	Checklists dinámicas: del arranque al estacionamiento, se marcan solas leyendo el avión en el simulador (Briefing y en la tableta).
@@ -2634,7 +2633,7 @@ ATC en ligne VATSIM et IVAO sur la carte du Briefing : secteurs des centres, cer
 Animations de croisière : vue du hublot (ville et pays survolés), annonce de chaque nouveau pays, quiz du hublot (!rep) et pronostic de l'heure d'arrivée (!arrivee 21:47).	Cruise animations: window view (city and country overflown), announcement of each new country, window quiz (!answer) and arrival time guess (!arrival 21:47).	Animaciones de crucero: vista de la ventanilla (ciudad y país sobrevolados), anuncio de cada nuevo país, quiz de la ventanilla (!resp) y pronóstico de la hora de llegada (!llegada 21:47).
 Appli plus réactive : les sauvegardes du logbook se font en arrière-plan au lieu de bloquer l'interface à chaque clic, et l'aperçu de l'overlay n'est plus recalculé quand l'onglet Outil Live est fermé.	More responsive app: logbook saves happen in the background instead of blocking the interface on every click, and the overlay preview is no longer recalculated when the Live tool tab is closed.	App más fluida: los guardados del logbook se hacen en segundo plano en lugar de bloquear la interfaz en cada clic, y la vista previa del overlay ya no se recalcula cuando la pestaña Herramienta Live está cerrada.
 Approche finale rejouée en 3D dans le détail de chaque vol, comparée au plan de descente de 3°, avec plusieurs vues et un relief accentué.	Final approach replayed in 3D in each flight's details, compared with the 3° glide path, with several views and exaggerated terrain.	Aproximación final repetida en 3D en el detalle de cada vuelo, comparada con la senda de 3°, con varias vistas y relieve acentuado.
-Barre de navigation rangée par usage (Vol · Carnet · Stream), avec des icônes, Profil et Admin à droite, et les raccourcis Ctrl+1 à Ctrl+9.	Navigation bar grouped by use (Flight · Logbook · Stream), with icons, Profile and Admin on the right, and Ctrl+1 to Ctrl+9 shortcuts.	Barra de navegación ordenada por uso (Vuelo · Diario · Stream), con iconos, Perfil y Admin a la derecha, y los atajos Ctrl+1 a Ctrl+9.
+Barre de navigation rangée par usage (Vol · Carnet · Stream), avec des icônes, Profil et Réglages à droite, et les raccourcis Ctrl+1 à Ctrl+9.	Navigation bar grouped by use (Flight · Logbook · Stream), with icons, Profile and Settings on the right, and Ctrl+1 to Ctrl+9 shortcuts.	Barra de navegación ordenada por uso (Vuelo · Diario · Stream), con iconos, Perfil y Ajustes a la derecha, y los atajos Ctrl+1 a Ctrl+9.
 Captures d'écran de tes vols : bouton dans le Briefing, raccourci clavier global (Ctrl+Alt+F12 par défaut, utilisable pendant que le simulateur a le focus) et captures automatiques au décollage, en croisière et à l'atterrissage. Elles sont rattachées au vol enregistré : galerie depuis le logbook (📷) et dans le détail du trajet.	Screenshots of your flights: button in the Briefing, global keyboard shortcut (Ctrl+Alt+F12 by default, usable while the simulator has focus) and automatic captures at takeoff, in cruise and at landing. They're attached to the saved flight: gallery from the logbook (📷) and in the route details.	Capturas de pantalla de tus vuelos: botón en el Briefing, atajo de teclado global (Ctrl+Alt+F12 por defecto, utilizable mientras el simulador tiene el foco) y capturas automáticas en el despegue, en crucero y en el aterrizaje. Se vinculan al vuelo guardado: galería desde el logbook (📷) y en el detalle del trayecto.
 Carnet de vol public : un mini-site statique (vols, carte, passagers, passeports, cartes postales) à publier sur GitHub Pages. Aucune connexion vers ton PC, pas de ville de viewer publiée, et !passeport cacher pour se retirer.	Public logbook: a small static site (flights, map, passengers, passports, postcards) to publish on GitHub Pages. No connection to your PC, no viewer city published, and !passport hide to opt out.	Diario de vuelo público: un minisitio estático (vuelos, mapa, pasajeros, pasaportes, postales) para publicar en GitHub Pages. Ninguna conexión a tu PC, ninguna ciudad de viewer publicada, y !pasaporte ocultar para retirarse.
 Carte du Briefing : route prévue avec départ, arrivée, TOC et TOD, bouton « Vol entier », plein écran, bandeau de vol sur la carte (phase, altitude, vitesse, TOD, ETA), zoom plus fin, légende ATC et raccourcis F / V / P.	Briefing map: planned route with departure, arrival, TOC and TOD, "Whole flight" button, full screen, flight strip on the map (phase, altitude, speed, TOD, ETA), finer zoom, ATC legend and F / V / P shortcuts.	Mapa del Briefing: ruta prevista con salida, llegada, TOC y TOD, botón «Vuelo completo», pantalla completa, banda de vuelo en el mapa (fase, altitud, velocidad, TOD, ETA), zoom más fino, leyenda ATC y atajos F / V / P.
@@ -2648,7 +2647,7 @@ Correspondances : enchaîne les vols sans en rater un pour cumuler un bonus de m
 Design des alertes du bot (succès, paris, atterrissage…) entièrement personnalisable : 5 thèmes, couleurs, police, largeur, arrondis, animation, ombre, flou, son, avec un aperçu en direct.	Fully customisable design for the bot alerts (achievements, bets, landing…): 5 themes, colours, font, width, corner radius, animation, shadow, blur, sound, with a live preview.	Diseño de las alertas del bot (logros, apuestas, aterrizaje…) totalmente personalizable: 5 temas, colores, fuente, ancho, redondeos, animación, sombra, desenfoque, sonido, con vista previa en directo.
 Début de descente (TOD) et heure d'arrivée (ETA) en direct, calculés le long de la route de l'OFP SimBrief. Ils s'affichent dans le Briefing et peuvent être ajoutés à l'overlay live.	Live top of descent (TOD) and arrival time (ETA), calculated along the SimBrief OFP route. They show in the Briefing and can be added to the live overlay.	Inicio del descenso (TOD) y hora de llegada (ETA) en directo, calculados a lo largo de la ruta del OFP de SimBrief. Se muestran en el Briefing y se pueden añadir al overlay en directo.
 Enregistrer un raccourci comme Ctrl+1 ne change plus d'onglet, et l'ancien raccourci ne bloque plus l'enregistrement du nouveau.	Recording a shortcut such as Ctrl+1 no longer switches tabs, and the old shortcut no longer blocks recording the new one.	Grabar un atajo como Ctrl+1 ya no cambia de pestaña, y el atajo anterior ya no bloquea la grabación del nuevo.
-Fenêtre « Quoi de neuf » au premier lancement après une mise à jour (et consultable à tout moment depuis Admin → À propos).	"What's new" window on first launch after an update (and available any time from Admin → About).	Ventana «Novedades» en el primer arranque tras una actualización (y disponible en cualquier momento desde Admin → Acerca de).
+Fenêtre « Quoi de neuf » au premier lancement après une mise à jour (et consultable à tout moment depuis Réglages → À propos).	"What's new" window on first launch after an update (and available any time from Settings → About).	Ventana «Novedades» en el primer arranque tras una actualización (y disponible en cualquier momento desde Ajustes → Acerca de).
 Lancement plus rapide et 100 % hors ligne : les moteurs carte et 3D sont désormais inclus dans l'appli (plus de téléchargement au démarrage).	Faster and 100% offline startup: the map and 3D engines are now bundled with the app (no more download at startup).	Arranque más rápido y 100 % sin conexión: los motores de mapa y 3D ahora vienen incluidos en la app (ya no se descargan al arrancar).
 Les curseurs de volume fonctionnent enfin à chaque réglage (alerte du tracker, son de capture, alertes OBS) : avant, seul le premier changement était pris en compte.	Volume sliders finally work on every change (tracker alert, screenshot sound, OBS alerts): before, only the first change was taken into account.	Los controles de volumen por fin funcionan en cada ajuste (alerta del tracker, sonido de captura, alertas de OBS): antes solo se tenía en cuenta el primer cambio.
 Logbook : colonne « Atterro » avec la note de chaque vol, et la colonne Durée est de nouveau alignée.	Logbook: "Landing" column with each flight's grade, and the Duration column is aligned again.	Logbook: columna «Aterrizaje» con la nota de cada vuelo, y la columna Duración vuelve a estar alineada.
@@ -2659,7 +2658,7 @@ Nouveau son de capture : un petit « tic » doux à la place du bruit qui faisai
 Nouveau son pour le rappel « tracker non lancé » : un carillon doux façon appel cabine, à la place des bips stridents.	New sound for the "tracker not started" reminder: a soft cabin-call style chime instead of the shrill beeps.	Nuevo sonido para el aviso «tracker no iniciado»: un carillón suave tipo llamada de cabina, en lugar de los pitidos estridentes.
 Nouvel onglet Twitch : un bot répond dans ton chat à !eta, !route, !metar, !avion, !alt, !landing et !fb, avec le nom que tu lui donnes. Chaque streamer utilise sa propre application Twitch, déclarée en 2 minutes grâce à un assistant intégré. Sans compte connecté, le bot lit le chat et répond sur l'overlay.	New Twitch tab: a bot replies in your chat to !eta, !route, !metar, !plane, !alt, !landing and !fb, with the name you give it. Each streamer uses their own Twitch application, registered in 2 minutes with a built-in wizard. Without a connected account, the bot reads the chat and replies on the overlay.	Nueva pestaña Twitch: un bot responde en tu chat a !eta, !ruta, !metar, !avion, !alt, !landing y !fb, con el nombre que le pongas. Cada streamer usa su propia aplicación de Twitch, registrada en 2 minutos con un asistente integrado. Sin cuenta conectada, el bot lee el chat y responde en el overlay.
 Nouvel onglet « À bord » : les viewers montent à bord de tes vols avec !embarquer et gagnent des miles tant qu'ils sont actifs dans le chat. Statuts Membre, Argent, Or, Platine et Légende, et classement des fidèles.	New "On board" tab: viewers board your flights with !board and earn miles as long as they're active in the chat. Member, Silver, Gold, Platinum and Legend statuses, and a loyalty leaderboard.	Nueva pestaña «A bordo»: los viewers suben a tus vuelos con !embarcar y ganan millas mientras estén activos en el chat. Estatus Miembro, Plata, Oro, Platino y Leyenda, y clasificación de fieles.
-Nouvelles icônes d'avion sur les cartes (PC et téléphone), au choix dans Admin : avion de ligne, silhouette, aviation légère ou flèche.	New aircraft icons on the maps (PC and phone), selectable in Admin: airliner, silhouette, light aircraft or arrow.	Nuevos iconos de avión en los mapas (PC y teléfono), a elegir en Admin: avión de línea, silueta, aviación ligera o flecha.
+Nouvelles icônes d'avion sur les cartes (PC et téléphone), au choix dans Réglages : avion de ligne, silhouette, aviation légère ou flèche.	New aircraft icons on the maps (PC and phone), selectable in Settings: airliner, silhouette, light aircraft or arrow.	Nuevos iconos de avión en los mapas (PC y teléfono), a elegir en Ajustes: avión de línea, silueta, aviación ligera o flecha.
 Onglet Profil : ton prénom (ou ton pseudo Twitch) et l'icône de ton rang, au lieu du chiffre qui ressemblait à une notification.	Profile tab: your first name (or Twitch username) and your rank icon, instead of the number that looked like a notification.	Pestaña Perfil: tu nombre (o tu usuario de Twitch) y el icono de tu rango, en lugar del número que parecía una notificación.
 Option « Assortir à mon overlay live » : les alertes reprennent les couleurs, la police, les arrondis, la bordure, l'ombre et le flou de ton overlay, et suivent ses changements.	"Match my live overlay" option: alerts reuse your overlay's colours, font, corner radius, border, shadow and blur, and follow its changes.	Opción «Combinar con mi overlay en directo»: las alertas toman los colores, la fuente, los redondeos, el borde, la sombra y el desenfoque de tu overlay, y siguen sus cambios.
 Outil Live : réordonne les blocs de l'overlay par glisser-déposer, choisis le coin de l'écran où il s'affiche, ou passe en mode « Libre » pour placer chaque bloc où tu veux sur une scène 1920×1080, avec magnétisme et guides.	Live tool: reorder the overlay blocks by drag and drop, choose the screen corner where it appears, or switch to "Free" mode to place each block wherever you like on a 1920×1080 scene, with snapping and guides.	Herramienta Live: reordena los bloques del overlay arrastrando y soltando, elige la esquina de la pantalla donde aparece, o pasa al modo «Libre» para colocar cada bloque donde quieras en una escena de 1920×1080, con imantación y guías.
@@ -2668,10 +2667,10 @@ Paris d'atterrissage : le chat devine ton taux au toucher avec !pari 180. Ouvert
 Passeport : chaque atterrissage tamponne le passeport des passagers (aéroport, ville, pays). !passeport pour le consulter, !miles pour son statut.	Passport: every landing stamps the passengers' passports (airport, city, country). !passport to view it, !miles for your status.	Pasaporte: cada aterrizaje sella el pasaporte de los pasajeros (aeropuerto, ciudad, país). !pasaporte para consultarlo, !millas para ver su estatus.
 Pop-up quand une nouvelle version de FlightBrief est disponible, avec lien vers la page de téléchargement.	Pop-up when a new version of FlightBrief is available, with a link to the download page.	Ventana emergente cuando hay una nueva versión de FlightBrief, con enlace a la página de descarga.
 Rangs FlightBrief : chaque succès et chaque vol rapporte de l'XP, avec 9 rangs de « Élève pilote » à « Légende de l'air ». Ton niveau s'affiche à côté de l'onglet Profil.	FlightBrief ranks: every achievement and every flight earns XP, with 9 ranks from "Student pilot" to "Legend of the skies". Your level shows next to the Profile tab.	Rangos de FlightBrief: cada logro y cada vuelo da XP, con 9 rangos de «Alumno piloto» a «Leyenda del aire». Tu nivel aparece junto a la pestaña Perfil.
-Rappel « tracker non lancé » : si l'avion roule ou vole alors que le suivi est arrêté, une alerte sonore et un bandeau te préviennent, avec un bouton pour le lancer. Le tracker peut aussi démarrer tout seul (Admin).	"Tracker not started" reminder: if the aircraft is taxiing or flying while tracking is stopped, a sound alert and a banner warn you, with a button to start it. The tracker can also start on its own (Admin).	Aviso «tracker no iniciado»: si el avión rueda o vuela con el seguimiento parado, una alerta sonora y un banner te avisan, con un botón para iniciarlo. El tracker también puede arrancar solo (Admin).
+Rappel « tracker non lancé » : si l'avion roule ou vole alors que le suivi est arrêté, une alerte sonore et un bandeau te préviennent, avec un bouton pour le lancer. Le tracker peut aussi démarrer tout seul (Réglages).	"Tracker not started" reminder: if the aircraft is taxiing or flying while tracking is stopped, a sound alert and a banner warn you, with a button to start it. The tracker can also start on its own (Settings).	Aviso «tracker no iniciado»: si el avión rueda o vuela con el seguimiento parado, una alerta sonora y un banner te avisan, con un botón para iniciarlo. El tracker también puede arrancar solo (Ajustes).
 Récupération de l'OFP du plan de vol actif SimBrief, lisible directement dans l'appli (copie locale consultable hors ligne, PDF, copie du texte).	Fetches the OFP of the active SimBrief flight plan, readable right in the app (local copy available offline, PDF, text copy).	Recuperación del OFP del plan de vuelo activo de SimBrief, legible directamente en la app (copia local consultable sin conexión, PDF, copia del texto).
-Réglages des captures dans une fenêtre dédiée (⚙ à côté du bouton de capture, ou Admin) : nouveau raccourci en une touche avec un vrai enregistreur, retour au raccourci par défaut, captures automatiques activables d'un clic (bouton « Auto » dans le Briefing).	Screenshot settings in a dedicated window (⚙ next to the screenshot button, or Admin): new one-key shortcut with a real recorder, reset to the default shortcut, automatic captures toggled in one click ("Auto" button in the Briefing).	Ajustes de capturas en una ventana dedicada (⚙ junto al botón de captura, o Admin): nuevo atajo de una tecla con un grabador de verdad, vuelta al atajo por defecto, capturas automáticas activables con un clic (botón «Auto» en el Briefing).
-Sauvegardes automatiques : une copie par jour, les 7 dernières gardées, restauration automatique si le fichier de données devient illisible (Admin → Sauvegardes).	Automatic backups: one copy a day, the last 7 kept, automatic restore if the data file becomes unreadable (Admin → Backups).	Copias de seguridad automáticas: una copia al día, se guardan las 7 últimas, restauración automática si el archivo de datos se vuelve ilegible (Admin → Copias de seguridad).
+Réglages des captures dans une fenêtre dédiée (⚙ à côté du bouton de capture, ou Réglages) : nouveau raccourci en une touche avec un vrai enregistreur, retour au raccourci par défaut, captures automatiques activables d'un clic (bouton « Auto » dans le Briefing).	Screenshot settings in a dedicated window (⚙ next to the screenshot button, or Settings): new one-key shortcut with a real recorder, reset to the default shortcut, automatic captures toggled in one click ("Auto" button in the Briefing).	Ajustes de capturas en una ventana dedicada (⚙ junto al botón de captura, o Ajustes): nuevo atajo de una tecla con un grabador de verdad, vuelta al atajo por defecto, capturas automáticas activables con un clic (botón «Auto» en el Briefing).
+Sauvegardes automatiques : une copie par jour, les 7 dernières gardées, restauration automatique si le fichier de données devient illisible (Réglages → Sauvegardes).	Automatic backups: one copy a day, the last 7 kept, automatic restore if the data file becomes unreadable (Settings → Backups).	Copias de seguridad automáticas: una copia al día, se guardan las 7 últimas, restauración automática si el archivo de datos se vuelve ilegible (Ajustes → Copias de seguridad).
 Schéma de piste du rapport de vol : marquages de seuil, zone de toucher (TDZ) et point de visée à l'échelle, aussi affiché sur le compagnon mobile.	Runway diagram in the flight report: threshold markings, touchdown zone (TDZ) and aiming point to scale, also shown on the mobile companion.	Esquema de pista del informe de vuelo: marcas de umbral, zona de toma (TDZ) y punto de visada a escala, también en el compañero móvil.
 Survol de chez les viewers : chacun donne sa ville (!maville Lyon). L'appli annonce au décollage les survols prévus, prévient quelques minutes avant, puis « On survole chez Kéro ! » sur l'overlay et dans le chat.	Flying over viewers' homes: each one gives their city (!mycity London). The app announces the planned flyovers at takeoff, warns a few minutes before, then "Flying over Kéro's home!" on the overlay and in the chat.	Sobrevuelo de las casas de los viewers: cada uno da su ciudad (!miciudad Madrid). La app anuncia al despegar los sobrevuelos previstos, avisa unos minutos antes y luego «¡Sobrevolamos la casa de Kéro!» en el overlay y en el chat.
 Titre du stream proposé au lancement du vol, à partir de ton briefing. Tu le modifies, et rien n'est envoyé à Twitch sans ta validation.	Stream title suggested when the flight starts, based on your briefing. You edit it, and nothing is sent to Twitch without your approval.	Título del stream propuesto al iniciar el vuelo, a partir de tu briefing. Tú lo modificas, y no se envía nada a Twitch sin tu confirmación.
@@ -2682,7 +2681,7 @@ Zoom fluide sur le globe du Profil et sur l'approche 3D : la molette glisse en d
 (arrivée)	(arrival)	(llegada)
 Aucun vol trouvé : aucun plan de vol récent sur ce compte.	No flights found: no recent flight plan on this account.	No se encontró ningún vuelo: ningún plan de vuelo reciente en esta cuenta.
 Anglais et espagnol : les derniers textes restés en français sont traduits (À bord, carte postale, Hangar, Carrière, Live, historique des nouveautés).	English and Spanish: the last texts still in French are now translated (On board, postcard, Hangar, Career, Live, what's new history).	Inglés y español: se traducen los últimos textos que seguían en francés (A bordo, postal, Hangar, Carrera, Live, historial de novedades).
-# v2.2 — rejeu 3D du décollage, récap décollage / atterrissage, infobulles, Admin rangé
+# v2.2 — rejeu 3D du décollage, récap décollage / atterrissage, infobulles, Réglages rangé
 0 = automatique selon le contenu. Sinon, le contenu qui dépasse est masqué (pour caler exactement la source OBS).	0 = automatic, based on content. Otherwise, overflowing content is hidden (to fit the OBS source exactly).	0 = automático según el contenido. Si no, lo que sobresale se oculta (para ajustar exactamente la fuente de OBS).
 0 kt	0 kt	0 kt
 3 destinations adaptées à ton temps et à ton avion (distance, longueur de piste), avec la météo réelle, l'ATC en ligne VATSIM / IVAO et les events à ton heure d'arrivée.	3 destinations suited to your time and aircraft (distance, runway length), with real weather, online VATSIM / IVAO ATC and events at your arrival time.	3 destinos adaptados a tu tiempo y a tu avión (distancia, longitud de pista), con meteo real, ATC en línea VATSIM / IVAO y los eventos a tu hora de llegada.
@@ -2753,12 +2752,12 @@ lâcher des roues). {0} Glisser pour tourner, molette pour zoomer.	wheels off). 
 Dimensions & style	Size & style	Tamaño y estilo
 {depart} / {arrivee} : villes, {dep} / {arr} : codes OACI. Rien n'est envoyé à Twitch sans ta validation.	{depart} / {arrivee}: cities, {dep} / {arr}: ICAO codes. Nothing is sent to Twitch without your approval.	{depart} / {arrivee}: ciudades, {dep} / {arr}: códigos OACI. No se envía nada a Twitch sin tu validación.
 # v2.2 — journal des nouveautés
-Décollage en 3D, PFD plus réaliste, Admin et logbook mieux rangés	3D takeoff, more realistic PFD, tidier Admin and logbook	Despegue en 3D, PFD más realista, Admin y logbook más ordenados
+Décollage en 3D, PFD plus réaliste, Réglages et logbook mieux rangés	3D takeoff, more realistic PFD, tidier settings and logbook	Despegue en 3D, PFD más realista, Ajustes y logbook más ordenados
 Rejeu 3D du décollage : course au décollage et montée initiale rejouées en 3D avec le PFD, comme l'approche (menu « Approche / Décollage »). Les nouveaux vols sont enregistrés à un point par seconde au décollage.	3D takeoff replay: takeoff roll and initial climb replayed in 3D with the PFD, like the approach (“Approach / Takeoff” menu). New flights are recorded at one point per second during takeoff.	Repetición 3D del despegue: carrera de despegue y ascenso inicial repetidos en 3D con el PFD, como la aproximación (menú «Aproximación / Despegue»). Los vuelos nuevos se graban a un punto por segundo durante el despegue.
 Logbook : le décollage est mesuré (piste de départ, vitesse et assiette au lâcher des roues, distance depuis le seuil), y compris pour tes vols déjà enregistrés.	Logbook: takeoff is now measured (departure runway, speed and pitch at wheels-off, distance from threshold), including for flights already saved.	Logbook: ahora se mide el despegue (pista de salida, velocidad y cabeceo al despegar las ruedas, distancia desde el umbral), también para los vuelos ya guardados.
 PFD : le vario fonctionne comme sur un vrai PFD (aiguille partant de la droite, vers le bas à gauche en descente) et la piste + distance DME sont en bas à gauche. Merci aux pilotes qui l'ont signalé !	PFD: the vertical speed indicator now works like a real PFD (needle pivoting from the right, down-left when descending) and the runway + DME distance sit bottom-left. Thanks to the pilots who reported it!	PFD: el variómetro funciona como en un PFD real (aguja que parte de la derecha, hacia abajo a la izquierda en descenso) y la pista + distancia DME están abajo a la izquierda. ¡Gracias a los pilotos que lo señalaron!
 Logbook : récap décollage / atterrissage rangé en cartes lisibles (Atterrissage, Vent, Décollage, Virages).	Logbook: takeoff / landing summary laid out in clear cards (Landing, Wind, Takeoff, Turns).	Logbook: resumen de despegue / aterrizaje ordenado en tarjetas legibles (Aterrizaje, Viento, Despegue, Virajes).
-Admin rangé en 4 onglets : Carte de briefing, Application, Mobile, Données.	Admin organised into 4 tabs: Briefing card, App, Mobile, Data.	Admin ordenado en 4 pestañas: Tarjeta de briefing, Aplicación, Móvil, Datos.
+Réglages rangés en 4 onglets : Carte de briefing, Application, Mobile, Données.	Settings organised into 4 tabs: Briefing card, App, Mobile, Data.	Ajustes ordenados en 4 pestañas: Tarjeta de briefing, Aplicación, Móvil, Datos.
 Twitch, À bord et Outils : textes explicatifs remplacés par de petits (i) qui s'affichent au survol.	Twitch, On board and Tools: explanatory texts replaced by small (i) tooltips shown on hover.	Twitch, A bordo y Herramientas: los textos explicativos se sustituyen por pequeños (i) que aparecen al pasar el ratón.
 # v2.5 — quiz manuel, X-Plane, dons
 ). Les majuscules, accents et une petite faute de frappe sont tolérés. Type « Nombre » : le plus proche gagne. Les champs laissés vides prennent les réglages ci-dessus.	). Capitals, accents and a small typo are tolerated. "Number" type: the closest answer wins. Empty fields use the settings above.	). Se toleran mayúsculas, acentos y una pequeña errata. Tipo «Número»: gana el más cercano. Los campos vacíos usan los ajustes de arriba.
@@ -2813,7 +2812,7 @@ déjà posée ce vol	already asked this flight	ya hecha en este vuelo
 ft, NM, kg…	ft, NM, kg…	ft, NM, kg…
 # v2.5 — nouveautés, visite guidée, derniers textes
 X-Plane 11 et 12, quiz du hublot à ta main, logbook rangé par avion du Hangar	X-Plane 11 and 12, window quiz your way, logbook sorted by Hangar aircraft	X-Plane 11 y 12, quiz de la ventanilla a tu manera, logbook ordenado por avión del Hangar
-FlightBrief fonctionne avec X-Plane 11 et 12 : tracker, rapport de vol, atterrissage mesuré, copilote vocal et rappel « tracker non lancé ». Rien à installer dans X-Plane. Choix du simulateur dans Admin → Simulateur (automatique par défaut).	FlightBrief works with X-Plane 11 and 12: tracker, flight report, measured landing, voice copilot and the "tracker not started" reminder. Nothing to install in X-Plane. Pick your simulator in Admin → Simulator (automatic by default).	FlightBrief funciona con X-Plane 11 y 12: tracker, informe de vuelo, aterrizaje medido, copiloto de voz y aviso «tracker no iniciado». Nada que instalar en X-Plane. Elige el simulador en Admin → Simulador (automático por defecto).
+FlightBrief fonctionne avec X-Plane 11 et 12 : tracker, rapport de vol, atterrissage mesuré, copilote vocal et rappel « tracker non lancé ». Rien à installer dans X-Plane. Choix du simulateur dans Réglages → Simulateur (automatique par défaut).	FlightBrief works with X-Plane 11 and 12: tracker, flight report, measured landing, voice copilot and the "tracker not started" reminder. Nothing to install in X-Plane. Pick your simulator in Settings → Simulator (automatic by default).	FlightBrief funciona con X-Plane 11 y 12: tracker, informe de vuelo, aterrizaje medido, copiloto de voz y aviso «tracker no iniciado». Nada que instalar en X-Plane. Elige el simulador en Ajustes → Simulador (automático por defecto).
 Quiz du hublot : mode Automatique ou Manuel. En manuel, tu écris tes questions (plusieurs bonnes réponses possibles, texte ou nombre), leur moment d'apparition après le décollage, leur temps de réponse et leurs miles. Bouton « Quiz ! » pour en lancer un tout de suite.	Window quiz: Automatic or Manual mode. In manual mode you write your own questions (several correct answers allowed, text or number), when they appear after takeoff, their answer time and their miles. "Quiz!" button to start one right away.	Quiz de la ventanilla: modo Automático o Manual. En manual escribes tus preguntas (varias respuestas correctas posibles, texto o número), su momento de aparición tras el despegue, su tiempo de respuesta y sus millas. Botón «¡Quiz!» para lanzar uno al instante.
 Bouton ❤ « Don » à côté de « Bug » pour soutenir FlightBrief sur PayPal.	❤ "Donate" button next to "Bug" to support FlightBrief on PayPal.	Botón ❤ «Donar» junto a «Bug» para apoyar FlightBrief en PayPal.
 Logbook : l'appareil enregistré est le nom de ton avion du Hangar (ex. A320-200) et plus son code OACI (A320). Les heures de vol par avion se rangent enfin au bon endroit, y compris pour tes anciens vols.	Logbook: the saved aircraft is now the name of your Hangar aircraft (e.g. A320-200) instead of its ICAO code (A320). Flight hours per aircraft finally land in the right place, including for your older flights.	Logbook: el avión guardado es ahora el nombre de tu avión del Hangar (p. ej. A320-200) y ya no su código OACI (A320). Las horas de vuelo por avión por fin se guardan en el sitio correcto, también para tus vuelos anteriores.
@@ -2823,7 +2822,7 @@ Aéroports d'Ouzbékistan sous leurs nouveaux codes OACI (UZTT Tachkent, UZSS Sa
 Carrière : la fenêtre « Détails » d'un tour s'ouvre en haut, et plus au milieu du défilement.	Career: a tour's "Details" window now opens at the top instead of halfway down.	Carrera: la ventana «Detalles» de un tour se abre arriba, y ya no a mitad del desplazamiento.
 Anglais et espagnol : tous les textes restés en français sont traduits.	English and Spanish: every text still left in French is now translated.	Inglés y español: todos los textos que quedaban en francés están traducidos.
 Ton simulateur	Your simulator	Tu simulador
-FlightBrief suit tes vols sur Microsoft Flight Simulator 2020 / 2024 et sur X-Plane 11 / 12. Choisis le tien (Automatique : FlightBrief se connecte à celui qui est lancé). Tu pourras changer ça dans Admin → Simulateur.	FlightBrief tracks your flights in Microsoft Flight Simulator 2020 / 2024 and in X-Plane 11 / 12. Choose yours (Automatic: FlightBrief connects to whichever one is running). You can change this later in Admin → Simulator.	FlightBrief sigue tus vuelos en Microsoft Flight Simulator 2020 / 2024 y en X-Plane 11 / 12. Elige el tuyo (Automático: FlightBrief se conecta al que esté abierto). Podrás cambiarlo en Admin → Simulador.
+FlightBrief suit tes vols sur Microsoft Flight Simulator 2020 / 2024 et sur X-Plane 11 / 12. Choisis le tien (Automatique : FlightBrief se connecte à celui qui est lancé). Tu pourras changer ça dans Réglages → Simulateur.	FlightBrief tracks your flights in Microsoft Flight Simulator 2020 / 2024 and in X-Plane 11 / 12. Choose yours (Automatic: FlightBrief connects to whichever one is running). You can change this later in Settings → Simulator.	FlightBrief sigue tus vuelos en Microsoft Flight Simulator 2020 / 2024 y en X-Plane 11 / 12. Elige el tuyo (Automático: FlightBrief se conecta al que esté abierto). Podrás cambiarlo en Ajustes → Simulador.
 {0} étape	{0} leg	{0} etapa
 {0} étape · {1}	{0} leg · {1}	{0} etapa · {1}
 {0} étapes · {1}	{0} legs · {1}	{0} etapas · {1}
@@ -2867,7 +2866,7 @@ Importer une sauvegarde	Import a backup	Importar una copia de seguridad
 J'ai déjà FlightBrief : importer mes données	I already have FlightBrief: import my data	Ya tengo FlightBrief: importar mis datos
 La capture d'écran demande l'appli Windows.	Screenshots require the Windows app.	Las capturas requieren la aplicación de Windows.
 Le stockage de ce navigateur est plein ou bloqué.	This browser's storage is full or blocked.	El almacenamiento de este navegador está lleno o bloqueado.
-Le stockage de ce navigateur est plein ou bloqué. Exporte tes données depuis Admin → Données.	This browser's storage is full or blocked. Export your data from Admin → Data.	El almacenamiento de este navegador está lleno o bloqueado. Exporta tus datos desde Admin → Datos.
+Le stockage de ce navigateur est plein ou bloqué. Exporte tes données depuis Réglages → Données.	This browser's storage is full or blocked. Export your data from Settings → Data.	El almacenamiento de este navegador está lleno o bloqueado. Exporta tus datos desde Ajustes → Datos.
 Les captures prises pendant un vol suivi sont rattachées automatiquement à son PIREP (onglet Screens).	Screenshots taken during a tracked flight are attached automatically to its PIREP (Screens tab).	Las capturas tomadas durante un vuelo seguido se adjuntan automáticamente a su PIREP (pestaña Screens).
 Les images que tu ajoutes maintenant seront rattachées à ce vol.	Images you add now will be attached to this flight.	Las imágenes que añadas ahora se adjuntarán a este vuelo.
 Mes données	My data	Mis datos
@@ -2875,7 +2874,7 @@ Mes données	My data	Mis datos
 Navigateur	Browser	Navegador
 Nouvel onglet Screens, à côté du Hangar : consulte toutes tes captures, ajoute tes images et rattache-les à un vol. Il remplace les anciens accès du Logbook et du rapport de vol.	New Screens tab, next to the Hangar: view all your screenshots, add your images and attach them to a flight. It replaces the former buttons in the Logbook and flight report.	Nueva pestaña Screens, junto al Hangar: consulta todas tus capturas, añade tus imágenes y adjúntalas a un vuelo. Sustituye los antiguos accesos del Logbook y del informe de vuelo.
 Ouvrir la version en ligne	Open the online version	Abrir la versión en línea
-Pour reprendre ton logbook de l'appli : Admin → Données → « Ouvrir le dossier » des sauvegardes, puis importe ici le fichier flightbrief-data-….json le plus récent. Les images ne sont pas dans ce fichier.	To bring over your logbook from the app: Admin → Data → “Open folder” under backups, then import the most recent flightbrief-data-….json file here. Images are not in this file.	Para traer tu logbook de la aplicación: Admin → Datos → «Abrir la carpeta» de las copias, y luego importa aquí el archivo flightbrief-data-….json más reciente. Las imágenes no están en ese archivo.
+Pour reprendre ton logbook de l'appli : Réglages → Données → « Ouvrir le dossier » des sauvegardes, puis importe ici le fichier flightbrief-data-….json le plus récent. Les images ne sont pas dans ce fichier.	To bring over your logbook from the app: Settings → Data → “Open folder” under backups, then import the most recent flightbrief-data-….json file here. Images are not in this file.	Para traer tu logbook de la aplicación: Ajustes → Datos → «Abrir la carpeta» de las copias, y luego importa aquí el archivo flightbrief-data-….json más reciente. Las imágenes no están en ese archivo.
 Prends une capture depuis le Briefing, ou ajoute des images avec le bouton en haut.	Take a screenshot from the Briefing, or add images with the button at the top.	Haz una captura desde el Briefing o añade imágenes con el botón de arriba.
 Recharger la page	Reload the page	Recargar la página
 Remplacer les {0} vols de ce navigateur par les {1} vols du fichier ?	Replace the {0} flights in this browser with the {1} flights in the file?	¿Reemplazar los {0} vuelos de este navegador por los {1} vuelos del archivo?
@@ -2903,9 +2902,9 @@ Capture introuvable.	Screenshot not found.	Captura no encontrada.
 Ce n'est pas une adresse de webhook Discord (https://discord.com/api/webhooks/…).	This is not a Discord webhook address (https://discord.com/api/webhooks/…).	No es una dirección de webhook de Discord (https://discord.com/api/webhooks/…).
 Ce webhook n'existe plus : crée-en un nouveau dans Discord.	This webhook no longer exists: create a new one in Discord.	Este webhook ya no existe: crea uno nuevo en Discord.
 Cinéma	Cinema	Cine
-Colle le webhook de ton salon dans Admin → Application.	Paste your channel's webhook in Admin → App.	Pega el webhook de tu canal en Admin → Aplicación.
+Colle le webhook de ton salon dans Réglages → Application.	Paste your channel's webhook in Settings → App.	Pega el webhook de tu canal en Ajustes → Aplicación.
 Compagnie (OACI, facultatif)	Airline (ICAO, optional)	Compañía (OACI, opcional)
-Configure d'abord ton webhook Discord (Admin → Application).	Set up your Discord webhook first (Admin → App).	Configura primero tu webhook de Discord (Admin → Aplicación).
+Configure d'abord ton webhook Discord (Réglages → Application).	Set up your Discord webhook first (Settings → App).	Configura primero tu webhook de Discord (Ajustes → Aplicación).
 Configurer	Set up	Configurar
 Contraste	Contrast	Contraste
 Discord a répondu HTTP {0}	Discord replied HTTP {0}	Discord respondió HTTP {0}
@@ -2968,6 +2967,659 @@ Logo	Logo	Logo
 Opacité	Opacity	Opacidad
 Retouche photo dans l'appli : filtres, recadrage, exposition, contraste, saturation, température, ombres et vignettage. L'image d'origine est toujours gardée.	Photo editing in the app: filters, cropping, exposure, contrast, saturation, temperature, shadows and vignette. The original image is always kept.	Edición de fotos en la aplicación: filtros, recorte, exposición, contraste, saturación, temperatura, sombras y viñeteado. La imagen original siempre se conserva.
 Watermark sur les nouvelles captures : logo, ton nom et FlightBrief, chaque élément se retire dans la retouche. À couper dans les réglages des captures.	Watermark on new screenshots: logo, your name and FlightBrief, each can be removed in the editor. Turn it off in the screenshot settings.	Marca de agua en las nuevas capturas: logo, tu nombre y FlightBrief, cada elemento se quita en el editor. Se desactiva en los ajustes de capturas.
-Discord : publie tes captures et tes cartes d'atterrissage dans ton salon, d'un clic ou automatiquement (Admin → Application).	Discord: post your screenshots and landing cards to your channel, in one click or automatically (Admin → App).	Discord: publica tus capturas y tarjetas de aterrizaje en tu canal, con un clic o automáticamente (Admin → Aplicación).
+Discord : publie tes captures et tes cartes d'atterrissage dans ton salon, d'un clic ou automatiquement (Réglages → Application).	Discord: post your screenshots and landing cards to your channel, in one click or automatically (Settings → App).	Discord: publica tus capturas y tarjetas de aterrizaje en tu canal, con un clic o automáticamente (Ajustes → Aplicación).
 Outils : trouve un parking à la taille de ton avion, en priorité ceux que ta compagnie utilise dans la réalité, avec la carte.	Tools: find a stand that fits your aircraft, first among those your airline uses in real life, with a map.	Herramientas: encuentra un estacionamiento del tamaño de tu avión, con prioridad a los que tu compañía usa en la realidad, con mapa.
+# v2.6
+(en ligne)	(online)	(en línea)
+1 remise de gaz	1 go-around	1 motor y al aire
+Afficher la suite ({0})	Show more ({0})	Mostrar más ({0})
+Année à comparer	Year to compare	Año que comparar
+Aperçu	Preview	Vista previa
+Aucun vol sur cette période.	No flights in this period.	Ningún vuelo en este período.
+Briefing remplacé par le plan SimBrief	Briefing replaced with the SimBrief plan	Briefing sustituido por el plan de SimBrief
+Captures	Screenshots	Capturas
+Citation	Quote	Cita
+Comparer avec	Compare with	Comparar con
+Contact peu après le décollage : à vérifier	Contact shortly after take-off: please check	Contacto poco después del despegue: por comprobar
+Donnée absente pour cette image, retirée du message : {0}	No data for this image, removed from the message: {0}	Dato ausente para esta imagen, retirado del mensaje: {0}
+Enregistrer comme modèle	Save as template	Guardar como plantilla
+Envoyer	Send	Enviar
+Gras	Bold	Negrita
+Image seule	Image only	Solo imagen
+Image à publier	Image to post	Imagen que publicar
+Import annulé	Import cancelled	Importación cancelada
+Import annulé : le briefing n’a pas changé.	Import cancelled: the briefing has not changed.	Importación cancelada: el briefing no ha cambiado.
+Italique	Italic	Cursiva
+Liaison avec le simulateur perdue : le vol reprend tout seul si elle revient dans les 30 minutes.	Simulator link lost: the flight resumes on its own if it comes back within 30 minutes.	Conexión con el simulador perdida: el vuelo se reanuda solo si vuelve en 30 minutos.
+Liaison perdue — vol gardé en mémoire	Link lost — flight kept in memory	Conexión perdida — vuelo guardado en memoria
+Liaison rétablie : le vol continue.	Link restored: the flight continues.	Conexión restablecida: el vuelo continúa.
+Message	Message	Mensaje
+Message Discord raccourci	Discord message shortened	Mensaje de Discord acortado
+Message des atterrissages	Landing message	Mensaje de los aterrizajes
+Message des captures	Screenshot message	Mensaje de las capturas
+Message trop long : raccourcis-le pour pouvoir l'envoyer.	Message too long: shorten it to send it.	Mensaje demasiado largo: acórtalo para poder enviarlo.
+Mille pieds.	One thousand feet.	Mil pies.
+Mille. Instable : {0}, {1}.	One thousand. Unstable: {0}, {1}.	Mil. Inestable: {0}, {1}.
+Mille. Instable : {0}, {1}, {2}.	One thousand. Unstable: {0}, {1}, {2}.	Mil. Inestable: {0}, {1}, {2}.
+Mille. Instable : {0}, {1}, {2}, {3}.	One thousand. Unstable: {0}, {1}, {2}, {3}.	Mil. Inestable: {0}, {1}, {2}, {3}.
+vitesse	speed	velocidad
+vitesse faible	low speed	velocidad baja
+train	gear	tren
+volets	flaps	flaps
+Modèle enregistré	Template saved	Plantilla guardada
+Nom du modèle	Template name	Nombre de la plantilla
+Pas de connexion à SimBrief	No connection to SimBrief	Sin conexión con SimBrief
+Pause exclue de la durée : {0} min	Pause excluded from the duration: {0} min	Pausa excluida de la duración: {0} min
+Piste restante	Runway remaining	Pista restante
+Plan de vol incomplet : départ ou arrivée manquant.	Incomplete flight plan: departure or arrival missing.	Plan de vuelo incompleto: falta la salida o la llegada.
+Position inconnue	Position unknown	Posición desconocida
+Douceur {0}/100	Softness {0}/100	Suavidad {0}/100
+Précision {0}/100	Precision {0}/100	Precisión {0}/100
+Période	Period	Período
+Remise de gaz	Go-around	Motor y al aire
+Remises de gaz : {0}	Go-arounds: {0}	Motor y al aire: {0}
+Rétablir le message d'origine	Restore the original message	Restablecer el mensaje original
+Sauvegarde impossible	Could not save	No se pudo guardar
+SimBrief ne répond pas	SimBrief is not responding	SimBrief no responde
+Souligné	Underline	Subrayado
+Temps accéléré : {0} simulées	Accelerated time: {0} simulated	Tiempo acelerado: {0} simuladas
+Tes champs précédents sont encore récupérables.	Your previous fields can still be restored.	Tus campos anteriores aún se pueden recuperar.
+Tes dernières modifications ne sont pas encore enregistrées sur le disque.	Your latest changes are not saved to disk yet.	Tus últimos cambios aún no están guardados en el disco.
+Ton modèle dépasse 1 900 caractères une fois rempli : le message court a été envoyé.	Your template exceeds 1,900 characters once filled in: the short message was sent.	Tu plantilla supera los 1900 caracteres una vez rellenada: se envió el mensaje corto.
+Variable inconnue, elle ne sera pas publiée : {0}	Unknown variable, it will not be posted: {0}	Variable desconocida, no se publicará: {0}
+Vitesse d'approche (kt)	Approach speed (kt)	Velocidad de aproximación (kt)
+Vitesse indiquée visée en finale. Sans elle, le copilote annonce la hauteur à 1 000 ft mais jamais « Stabilisé » : il manquerait un critère.	Target indicated speed on final. Without it, the copilot calls the height at 1,000 ft but never “Stable”: one criterion would be missing.	Velocidad indicada prevista en final. Sin ella, el copiloto anuncia la altura a 1000 ft pero nunca «Estabilizado»: faltaría un criterio.
+ex : 137	e.g. 137	ej.: 137
+facteur de charge	load factor	factor de carga
+rebonds	bounces	rebotes
+note partielle	partial score	nota parcial
+note {0}/100 (partielle)	score {0}/100 (partial)	nota {0}/100 (parcial)
+position sur la piste	position on the runway	posición en la pista
+Note partielle, non mesuré : {0}	Partial score, not measured: {0}	Nota parcial, no medido: {0}
+{0} atterrissages dont {1} touch-and-go	{0} landings including {1} touch-and-go	{0} aterrizajes, de ellos {1} touch-and-go
+{0} coupure(s) de liaison pendant le vol	{0} link interruption(s) during the flight	{0} corte(s) de conexión durante el vuelo
+{0} remises de gaz	{0} go-arounds	{0} motor y al aire
+{0} · hauteur minimale {1} ft. Le suivi continue.	{0} · lowest height {1} ft. Tracking continues.	{0} · altura mínima {1} ft. El seguimiento continúa.
+Échec de l'import ({0}). Le briefing précédent est conservé.	Import failed ({0}). The previous briefing is kept.	Error al importar ({0}). Se conserva el briefing anterior.
+(en cours)	(in progress)	(en curso)
+Cette année	This year	Este año
+Année précédente	Previous year	Año anterior
+Depuis toujours	All time	Desde siempre
+Période au choix…	Custom period…	Período a elegir…
+Bonne année !	Happy New Year!	¡Feliz año nuevo!
+Bonne année {0} !	Happy New Year, {0}!	¡Feliz año nuevo, {0}!
+Bons vols en {0} !	Happy flying in {0}!	¡Buenos vuelos en {0}!
+Commencer ma nouvelle année	Start my new year	Empezar mi nuevo año
+Consulter mon bilan	See my review	Ver mi balance
+Me le rappeler plus tard	Remind me later	Recordármelo más tarde
+Ne plus me le proposer cette année	Don't ask again this year	No volver a proponérmelo este año
+Le Profil affiche maintenant ta nouvelle année. « Depuis toujours » reste à un clic.	Your Profile now shows your new year. “All time” is still one click away.	El Perfil muestra ahora tu nuevo año. «Desde siempre» sigue a un clic.
+Pas encore de vol en {0} : une page blanche t'attend.	No flights in {0} yet: a blank page awaits you.	Aún no hay vuelos en {0}: te espera una página en blanco.
+Tes vols et ton cumul restent intacts : seules les statistiques affichées passent à la nouvelle année.	Your flights and totals stay intact: only the displayed statistics move to the new year.	Tus vuelos y totales quedan intactos: solo las estadísticas mostradas pasan al nuevo año.
+Ton année {0} en quelques chiffres	Your {0} in a few numbers	Tu {0} en cifras
+Date à compléter : {0} vol(s), compté(s) seulement dans « Depuis toujours ».	Date missing: {0} flight(s), counted only in “All time”.	Fecha por completar: {0} vuelo(s), contados solo en «Desde siempre».
+Compagnie (code OACI)	Airline (ICAO code)	Compañía (código OACI)
+Heure	Time	Hora
+Heure d'arrivée estimée	Estimated time of arrival	Hora estimada de llegada
+Immatriculation	Registration	Matrícula
+Nom de l'arrivée	Arrival name	Nombre de la llegada
+Nom du départ	Departure name	Nombre de la salida
+Route	Route	Ruta
+Écart	Difference	Diferencia
+Du	From	Desde
+Au	To	Hasta
+# v2.6 — débrief
+Débrief	Debrief	Debrief
+Point fort	Strength	Punto fuerte
+À travailler	To work on	Por mejorar
+Prochain vol	Next flight	Próximo vuelo
+Revoir ce moment ({0} s avant le toucher)	Replay this moment ({0} s before touchdown)	Ver este momento ({0} s antes del toque)
+Aucun écart marqué sur les mesures disponibles.	No notable deviation in the available measurements.	Ninguna desviación destacada en las medidas disponibles.
+Hauteur selon la distance au seuil	Height by distance to the threshold	Altura según la distancia al umbral
+Ce vol	This flight	Este vuelo
+Plan de 3°	3° glide path	Senda de 3°
+{0} approches précédentes, même piste et même avion	{0} previous approaches, same runway and aircraft	{0} aproximaciones anteriores, misma pista y mismo avión
+Approche précédente, même piste et même avion	Previous approach, same runway and aircraft	Aproximación anterior, misma pista y mismo avión
+Sur {0} approches précédentes : toucher à {1} du seuil, {2} de l'axe et {3} ft/min (médianes).	Over {0} previous approaches: touchdown {1} from the threshold, {2} off centreline and {3} ft/min (medians).	En {0} aproximaciones anteriores: toque a {1} del umbral, {2} del eje y {3} ft/min (medianas).
+Repères généraux, pour la simulation uniquement : une approche spéciale peut s'en écarter volontairement.	General reference values, for simulation only: a special approach may deviate from them on purpose.	Referencias generales, solo para simulación: una aproximación especial puede apartarse de ellas a propósito.
+{0} ft/min de descente vers {1} ft	{0} ft/min descent around {1} ft	{0} ft/min de descenso hacia {1} ft
+Commence à ralentir et à sortir les volets plus tôt, pour arriver à 1 000 ft avec un vario stable.	Slow down and extend flaps earlier, to reach 1,000 ft with a steady descent rate.	Empieza antes a reducir velocidad y sacar flaps, para llegar a 1000 ft con un variómetro estable.
+Vario tenu sous 1 100 ft/min dans les derniers 1 000 ft	Descent rate kept below 1,100 ft/min in the last 1,000 ft	Variómetro por debajo de 1100 ft/min en los últimos 1000 ft
+{0} ft au-dessus du plan de 3° en passant 500 ft	{0} ft above the 3° path passing 500 ft	{0} ft por encima de la senda de 3° al pasar 500 ft
+{0} ft au-dessous du plan de 3° en passant 500 ft	{0} ft below the 3° path passing 500 ft	{0} ft por debajo de la senda de 3° al pasar 500 ft
+Commence ta descente finale un peu plus tôt : 3 NM avant le seuil, vise environ 1 000 ft.	Start your final descent a little earlier: 3 NM before the threshold, aim for about 1,000 ft.	Empieza el descenso final un poco antes: a 3 NM del umbral, apunta a unos 1000 ft.
+Garde ton palier un peu plus longtemps : 3 NM avant le seuil, vise environ 1 000 ft.	Stay level a little longer: 3 NM before the threshold, aim for about 1,000 ft.	Mantén el nivel un poco más: a 3 NM del umbral, apunta a unos 1000 ft.
+Sur le plan de 3° en passant 500 ft	On the 3° path passing 500 ft	En la senda de 3° al pasar 500 ft
+{0} ft à droite de l'axe en passant 500 ft	{0} ft right of centreline passing 500 ft	{0} ft a la derecha del eje al pasar 500 ft
+{0} ft à gauche de l'axe en passant 500 ft	{0} ft left of centreline passing 500 ft	{0} ft a la izquierda del eje al pasar 500 ft
+Aligne-toi plus loin de la piste, et corrige par petits virages de moins de 5°.	Line up further from the runway, and correct with small turns under 5°.	Alinéate más lejos de la pista y corrige con virajes pequeños de menos de 5°.
+Dans l'axe en passant 500 ft	On centreline passing 500 ft	En el eje al pasar 500 ft
+{0} kt perdus entre 1 000 et 500 ft	{0} kt lost between 1,000 and 500 ft	{0} kt perdidos entre 1000 y 500 ft
+Stabilise ta vitesse d'approche avant 1 000 ft.	Stabilise your approach speed before 1,000 ft.	Estabiliza tu velocidad de aproximación antes de 1000 ft.
+Toucher à {0} du seuil	Touchdown {0} from the threshold	Toque a {0} del umbral
+Réduis la puissance au passage du seuil et n'allonge pas l'arrondi.	Reduce power over the threshold and do not stretch the flare.	Reduce potencia al pasar el umbral y no alargues la recogida.
+Vise un point un peu plus loin sur la piste.	Aim for a point slightly further down the runway.	Apunta a un punto un poco más adelante en la pista.
+Toucher dans la zone visée	Touchdown in the target zone	Toque en la zona prevista
+Toucher à {0} de l'axe	Touchdown {0} off centreline	Toque a {0} del eje
+Garde les yeux au bout de la piste pendant l'arrondi pour tenir l'axe.	Look at the far end of the runway during the flare to hold the centreline.	Mira al final de la pista durante la recogida para mantener el eje.
+Toucher à {0} ft/min	Touchdown at {0} ft/min	Toque a {0} ft/min
+Commence l'arrondi un peu plus tôt et garde un vario constant jusque-là.	Start the flare a little earlier and keep a steady descent rate until then.	Empieza la recogida un poco antes y mantén un variómetro constante hasta entonces.
+Toucher doux	Smooth touchdown	Toque suave
+# v2.6.0 — nouveautés
+Nouvelle année, débrief d'approche, messages Discord et appli bien plus rapide	New year, approach debrief, Discord messages and a much faster app	Año nuevo, debrief de aproximación, mensajes de Discord y una app mucho más rápida
+Nouvelle année : au premier lancement de l'année, une fenêtre présente ton bilan et te propose de repartir sur une nouvelle année, sans rien effacer.	New year: on the first launch of the year, a window shows your review and offers to start a new year, without erasing anything.	Año nuevo: en el primer inicio del año, una ventana muestra tu balance y te propone empezar un nuevo año, sin borrar nada.
+Profil par période : cette année, l'année précédente, depuis toujours ou des dates au choix, et comparaison entre deux années.	Profile by period: this year, last year, all time or dates of your choice, and a comparison between two years.	Perfil por período: este año, el año anterior, desde siempre o las fechas que elijas, y comparación entre dos años.
+Débrief de l'approche : un point fort, un écart à travailler avec le rejeu 3D au bon moment, un conseil, et tes approches précédentes sur la même piste (Logbook → Trajet).	Approach debrief: one strength, one deviation to work on with the 3D replay at the right moment, one tip, and your previous approaches to the same runway (Logbook → Route).	Debrief de la aproximación: un punto fuerte, una desviación por mejorar con la repetición 3D en el momento justo, un consejo, y tus aproximaciones anteriores a la misma pista (Logbook → Trayecto).
+Messages Discord : écris le texte de tes publications avec aperçu, variables et modèles ; une donnée absente n'est jamais publiée.	Discord messages: write the text of your posts with preview, variables and templates; missing data is never posted.	Mensajes de Discord: escribe el texto de tus publicaciones con vista previa, variables y plantillas; un dato ausente nunca se publica.
+Remises de gaz et touch-and-go : chaque toucher et chaque remise de gaz est noté dans le vol.	Go-arounds and touch-and-go: every touchdown and every go-around is recorded in the flight.	Motor y al aire y touch-and-go: cada toque y cada motor y al aire queda anotado en el vuelo.
+Rapidité : démarrage, enregistrement et import SimBrief nettement plus rapides avec un gros logbook, long-courriers compris.	Speed: startup, saving and SimBrief import much faster with a large logbook, long hauls included.	Rapidez: inicio, guardado e importación de SimBrief mucho más rápidos con un libro de vuelo grande, incluidos los vuelos largos.
+Import SimBrief : annulable, avec un message clair en cas de problème, et ton briefing précédent se récupère d'un clic.	SimBrief import: can be cancelled, with a clear message if something goes wrong, and your previous briefing can be restored in one click.	Importación de SimBrief: se puede cancelar, con un mensaje claro si algo falla, y tu briefing anterior se recupera con un clic.
+Note d'atterrissage : elle tient compte de la longueur de la piste, sépare douceur et précision, et signale les notes partielles (elles ne comptent plus dans le record).	Landing score: it takes runway length into account, separates softness and precision, and flags partial scores (they no longer count towards the record).	Nota de aterrizaje: tiene en cuenta la longitud de la pista, separa suavidad y precisión, y señala las notas parciales (ya no cuentan para el récord).
+Liaison perdue avec le simulateur : le vol est gardé 30 minutes et reprend tout seul si le simulateur revient.	Lost simulator link: the flight is kept for 30 minutes and resumes on its own if the simulator comes back.	Conexión perdida con el simulador: el vuelo se conserva 30 minutos y se reanuda solo si el simulador vuelve.
+Durée du vol : les pauses du simulateur ne sont plus comptées.	Flight duration: simulator pauses are no longer counted.	Duración del vuelo: las pausas del simulador ya no se cuentan.
+Copilote vocal : « Stabilisé » n'est annoncé que si ta vitesse d'approche est réglée et que tous les critères sont vérifiés ; sinon il annonce « Mille pieds ».	Voice copilot: “Stable” is only called if your approach speed is set and every criterion is checked; otherwise it calls “One thousand feet”.	Copiloto de voz: «Estabilizado» solo se anuncia si tu velocidad de aproximación está configurada y se comprueban todos los criterios; si no, anuncia «Mil pies».
+({0} kt de face, {1} kt de travers)	({0} kt headwind, {1} kt crosswind)	({0} kt de frente, {1} kt cruzado)
+({0} kt de face, {1} kt de travers) ·	({0} kt headwind, {1} kt crosswind) ·	({0} kt de frente, {1} kt cruzado) ·
+5 min avant	5 min before	5 min antes
+10 min avant	10 min before	10 min antes
+20 min avant	20 min before	20 min antes
+30 min avant	30 min before	30 min antes
+Actualisation impossible : dernière observation reçue.	Could not refresh: last observation received.	No se pudo actualizar: última observación recibida.
+Alerte avant la descente	Alert before descent	Alerta antes del descenso
+Arrivée à	Arrival at	Llegada a
+Au moment du plan	When planned	Al hacer el plan
+Aucun écart trouvé avec le plan.	No difference found with the plan.	Ninguna diferencia con el plan.
+Aucune séance. Crée-en une ici, ou depuis le débrief d'un vol.	No session yet. Create one here, or from a flight's debrief.	Ninguna sesión. Crea una aquí o desde el análisis de un vuelo.
+Avion (facultatif)	Aircraft (optional)	Avión (opcional)
+Avion chargé : {0}. Avion du plan : {1}	Loaded aircraft: {0}. Planned aircraft: {1}	Avión cargado: {0}. Avión del plan: {1}
+Aéroport {0} inconnu : la destination n'a pas changé.	Unknown airport {0}: the destination has not changed.	Aeropuerto {0} desconocido: el destino no ha cambiado.
+C'est déjà ta destination.	This is already your destination.	Ya es tu destino.
+Calage	Altimeter setting	Reglaje altimétrico
+Carburant / plan	Fuel vs plan	Combustible / plan
+Temps / plan	Time vs plan	Tiempo / plan
+Carburant ajouté en vol : les écarts au plan en tiennent compte.	Fuel was added in flight: differences with the plan include it.	Combustible añadido en vuelo: las diferencias con el plan lo incluyen.
+Carburant estimé à l'arrivée	Estimated fuel on arrival	Combustible estimado a la llegada
+Carburant à bord : {0}, plus que les {1} du plan	Fuel on board: {0}, more than the planned {1}	Combustible a bordo: {0}, más que los {1} del plan
+Carburant à bord : {0}. Le plan prévoit {1}	Fuel on board: {0}. The plan calls for {1}	Combustible a bordo: {0}. El plan prevé {1}
+Commencer une séance	Start a session	Empezar una sesión
+Corriger les touchers et remises de gaz	Correct touchdowns and go-arounds	Corregir tomas y motor y al aire
+Dans {0} min.	In {0} min.	En {0} min.
+Début de descente bientôt	Top of descent soon	Inicio del descenso pronto
+Déroutement vers {0}. Destination prévue : {1}.	Diverting to {0}. Planned destination: {1}.	Desvío a {0}. Destino previsto: {1}.
+Déroutement, destination prévue : {0}	Diversion, planned destination: {0}	Desvío, destino previsto: {0}
+Dérouter	Divert	Desviar
+Essai	Attempt	Intento
+{0}/{1} essais	{0}/{1} attempts	{0}/{1} intentos
+Estimation du carburant après 20 NM de croisière stable.	Fuel estimate available after 20 NM of steady cruise.	Estimación de combustible tras 20 NM de crucero estable.
+Estimé avec ta consommation des 60 derniers NM.	Estimated from your fuel burn over the last 60 NM.	Estimado con tu consumo de las últimas 60 NM.
+Face au vent	Into the wind	Cara al viento
+Fiche arrivée	Arrival sheet	Ficha de llegada
+Fréquences	Frequencies	Frecuencias
+Indicatif {0} dans le plan, {1} dans le briefing	Callsign {0} in the plan, {1} in the briefing	Indicativo {0} en el plan, {1} en el briefing
+La piste réellement assignée est celle donnée par le contrôle. Pour la simulation uniquement.	Your assigned runway is the one ATC gives you. For simulation only.	La pista asignada es la que te da el control. Solo para simulación.
+Le carburant estimé à l'arrivée passe sous la réserve : pense à une escale ou à un déroutement.	Estimated fuel on arrival is below reserve: consider a stop or a diversion.	El combustible estimado a la llegada queda por debajo de la reserva: piensa en una escala o un desvío.
+Le plan SimBrief est un {0} → {1}, ton briefing un {2} → {3}	The SimBrief plan is {0} → {1}, your briefing is {2} → {3}	El plan de SimBrief es {0} → {1}, tu briefing es {2} → {3}
+Notes pour ce terrain (remise de gaz, roulage…)	Notes for this airfield (go-around, taxi…)	Notas para este aeropuerto (motor y al aire, rodaje…)
+Pas de METAR disponible : vérifie le calage et le vent autrement.	No METAR available: check altimeter setting and wind another way.	No hay METAR disponible: comprueba el reglaje y el viento de otra forma.
+Piste (facultatif)	Runway (optional)	Pista (opcional)
+Piste du plan	Planned runway	Pista del plan
+Plan généré il y a {0} jour(s) : météo et vents ont changé	Plan generated {0} day(s) ago: weather and winds have changed	Plan generado hace {0} día(s): la meteo y los vientos han cambiado
+Point passé	Waypoint passed	Punto pasado
+Pose-toi sur cette piste : tes prochains atterrissages enregistrés comptent, touch-and-go compris.	Land on this runway: your next recorded landings count, touch-and-goes included.	Aterriza en esta pista: cuentan tus próximos aterrizajes registrados, incluidas las tomas y despegues.
+Prévu	Planned	Previsto
+Réel	Actual	Real
+Prêt	Ready	Listo
+Rebonds de l'atterrissage final	Bounces on the final landing	Rebotes del aterrizaje final
+Refaire cette séance	Repeat this session	Repetir esta sesión
+Reprendre la destination prévue	Return to planned destination	Volver al destino previsto
+Revenir aux mesures du tracker	Restore tracker measurements	Volver a las medidas del tracker
+Régulier	Consistent	Regular
+S'entraîner sur cette piste (3 essais)	Practise on this runway (3 attempts)	Entrenar en esta pista (3 intentos)
+Se dérouter vers	Divert to	Desviarse a
+Suivi du plan	Plan tracking	Seguimiento del plan
+Séance retirée	Session removed	Sesión eliminada
+Ta note sur cette séance	Your note on this session	Tu nota sobre esta sesión
+Temps	Time	Tiempo
+Tes trois essais se ressemblent.	Your three attempts are alike.	Tus tres intentos se parecen.
+Tes vols restent dans le logbook.	Your flights stay in the logbook.	Tus vuelos siguen en el logbook.
+Ton approche	Your approach	Tu aproximación
+Ton avion est à {0} NM de {1}	Your aircraft is {0} NM from {1}	Tu avión está a {0} NM de {1}
+Trois atterrissages sur la même piste, puis leur régularité. FlightBrief compte tes atterrissages enregistrés. Il ne replace pas l'avion dans le simulateur.	Three landings on the same runway, then how consistent they are. FlightBrief counts your recorded landings. It does not reposition the aircraft in the simulator.	Tres aterrizajes en la misma pista y luego su regularidad. FlightBrief cuenta tus aterrizajes registrados. No recoloca el avión en el simulador.
+Tu es à plus de 30 NM de la route du plan : l'estimation suit ta consommation observée.	You are more than 30 NM off the planned route: the estimate follows your observed fuel burn.	Estás a más de 30 NM de la ruta del plan: la estimación sigue tu consumo observado.
+Vent faible, variable ou piste inconnue : pas de préférence.	Light or variable wind, or unknown runway: no preference.	Viento flojo o variable, o pista desconocida: sin preferencia.
+atterrissage final	final landing	aterrizaje final
+le point de toucher	touchdown point	el punto de toma
+l'axe	the centreline	el eje
+le taux au toucher	touchdown rate	la tasa en la toma
+observée il y a {0} min	observed {0} min ago	observada hace {0} min
+{0} · Remise de gaz	{0} · Go-around	{0} · Motor y al aire
+À noter	Note	A tener en cuenta
+À régulariser	To make consistent	A regularizar
+À vérifier	Check	A comprobar
+Écart entre tes essais : {0} en distance, {1} sur l'axe, {2} ft/min au toucher.	Spread between your attempts: {0} in distance, {1} on the centreline, {2} ft/min at touchdown.	Diferencia entre tus intentos: {0} en distancia, {1} en el eje, {2} ft/min en la toma.
+🎯 Entraînement	🎯 Practice	🎯 Entrenamiento
+Suivi du plan SimBrief : avant le départ, les écarts avec le simulateur (avion, position, carburant) ; en vol, carburant et temps par rapport au plan.	SimBrief plan tracking: before departure, differences with the simulator (aircraft, position, fuel); in flight, fuel and time against the plan.	Seguimiento del plan SimBrief: antes de salir, las diferencias con el simulador (avión, posición, combustible); en vuelo, combustible y tiempo respecto al plan.
+Fiche arrivée : météo du moment, calage, pistes face au vent, minimums, vitesse d'approche et tes notes pour le terrain, avec une alerte réglable avant la descente.	Arrival sheet: current weather, altimeter setting, runways into the wind, minimums, approach speed and your notes for the airfield, with an adjustable alert before descent.	Ficha de llegada: meteo actual, reglaje, pistas cara al viento, mínimos, velocidad de aproximación y tus notas del aeropuerto, con una alerta configurable antes del descenso.
+Déroutement en un geste depuis le Briefing : distance et arrivée recalculées, destination prévue gardée dans le PIREP.	Divert in one step from the Briefing: distance and arrival recalculated, planned destination kept in the PIREP.	Desvío en un gesto desde el Briefing: distancia y llegada recalculadas, destino previsto guardado en el PIREP.
+Entraînement : trois atterrissages sur la même piste et leur régularité (Outils, ou depuis un débrief).	Practice: three landings on the same runway and how consistent they are (Tools, or from a debrief).	Entrenamiento: tres aterrizajes en la misma pista y su regularidad (Herramientas, o desde un análisis).
+Rebonds, touchers et remises de gaz se corrigent à la main dans Logbook → Trajet, avec retour possible aux mesures.	Bounces, touchdowns and go-arounds can be corrected by hand in Logbook → Route, and restored to the measured values.	Rebotes, tomas y motor y al aire se corrigen a mano en Logbook → Trayecto, y se puede volver a las medidas.
+Ajouter un repère gardé	Add a saved waypoint	Añadir un punto guardado
+Ajouter un repère gardé…	Add a saved waypoint…	Añadir un punto guardado…
+Altitude autorisée	Cleared altitude	Altitud autorizada
+Bloc-notes ATC	ATC notepad	Bloc de notas ATC
+Bloc-notes	Notepad	Bloc de notas
+✍️ Bloc-notes	✍️ Notepad	✍️ Bloc de notas
+Bloc-notes effacé	Notepad cleared	Bloc de notas borrado
+Cap magnétique	Magnetic heading	Rumbo magnético
+Cap vrai	True heading	Rumbo verdadero
+Clique sur la carte pour ajouter un repère, fais-le glisser pour le déplacer. Tes repères sont gardés pour ce trajet.	Click the map to add a waypoint, drag it to move it. Your waypoints are kept for this route.	Haz clic en el mapa para añadir un punto y arrástralo para moverlo. Tus puntos se guardan para este trayecto.
+Cumul	Running total	Acumulado
+Distance restante calculée le long de tes repères, début de descente estimé sur une pente de 3°.	Distance to go measured along your waypoints, top of descent estimated on a 3° path.	Distancia restante calculada a lo largo de tus puntos, inicio del descenso estimado con una pendiente de 3°.
+Déclinaison (°, est positive)	Magnetic variation (°, east positive)	Declinación (°, este positivo)
+Départ ou arrivée	Departure or arrival	Salida o llegada
+Effacer	Clear	Borrar
+Effacer les repères	Clear waypoints	Borrar los puntos
+Force du vent (kt)	Wind speed (kt)	Fuerza del viento (kt)
+Fréquence	Frequency	Frecuencia
+Garder ce repère pour d'autres vols	Keep this waypoint for other flights	Guardar este punto para otros vuelos
+Gardé sur ce PC jusqu'à ce que tu l'effaces. Sur tablette, une page à écrire au doigt ou au stylet est dans « En vol ».	Kept on this PC until you clear it. On a tablet, a page to write on with a finger or stylus is under “In flight”.	Se guarda en este PC hasta que lo borres. En la tableta, hay una página para escribir con el dedo o el lápiz en «En vuelo».
+Gardé sur cet appareil, même hors ligne.	Kept on this device, even offline.	Se guarda en este dispositivo, incluso sin conexión.
+Imprimer	Print	Imprimir
+Journal de navigation VFR	VFR navigation log	Diario de navegación VFR
+Le relief et les espaces aériens ne sont pas vérifiés. Pour la simulation uniquement.	Terrain and airspace are not checked. For simulation only.	No se comprueban el relieve ni los espacios aéreos. Solo para simulación.
+Le vent est trop fort pour ta vitesse sur au moins une branche.	The wind is too strong for your speed on at least one leg.	El viento es demasiado fuerte para tu velocidad en al menos un tramo.
+Lue sur ta carte VFR. Avec elle, les caps sont magnétiques ; sans elle, ils sont vrais.	Read it from your VFR chart. With it, headings are magnetic; without it, they are true.	Léela en tu carta VFR. Con ella, los rumbos son magnéticos; sin ella, verdaderos.
+Nom du repère	Waypoint name	Nombre del punto
+Notes libres	Free notes	Notas libres
+Nuit à l'arrivée	Night at arrival	Noche en la llegada
+Page pleine : ce trait ne sera pas gardé.	Page full: this stroke will not be kept.	Página llena: este trazo no se guardará.
+Page à écrire au doigt ou au stylet	Page to write on with a finger or stylus	Página para escribir con el dedo o el lápiz
+Poser des repères sur la carte	Place waypoints on the map	Colocar puntos en el mapa
+Pour la simulation uniquement.	For simulation only.	Solo para simulación.
+Prochain repère	Next waypoint	Próximo punto
+Repère	Waypoint	Punto
+Repères effacés	Waypoints cleared	Puntos borrados
+Retirer ce repère	Remove this waypoint	Quitar este punto
+Route magnétique	Magnetic track	Ruta magnética
+Route vraie	True track	Ruta verdadera
+Réserve (min)	Reserve (min)	Reserva (min)
+TAS {0} kt	TAS {0} kt	TAS {0} kt
+Total	Total	Total
+Transpondeur	Squawk	Transpondedor
+Un transpondeur a 4 chiffres, de 0 à 7.	A squawk code has 4 digits, 0 to 7.	Un código de transpondedor tiene 4 cifras, de 0 a 7.
+Vent venant de (° vrais)	Wind from (° true)	Viento de (° verdaderos)
+Vers	To	Hacia
+Vitesse propre (kt)	True airspeed (kt)	Velocidad verdadera (kt)
+{0} (heure réelle de ton PC)	{0} (your PC's real time)	{0} (hora real de tu PC)
+{0} repères au maximum	{0} waypoints maximum	{0} puntos como máximo
+· {0} de carburant, réserve comprise	· {0} of fuel, reserve included	· {0} de combustible, reserva incluida
+{0} NM · {1} · {2} de carburant, réserve comprise	{0} NM · {1} · {2} of fuel, reserve included	{0} NM · {1} · {2} de combustible, reserva incluida
+Journal de navigation VFR : pose tes repères sur la carte ; caps, distances, temps et carburant se calculent avec le vent, et le journal s'imprime.	VFR navigation log: place your waypoints on the map; headings, distances, times and fuel are worked out with the wind, and the log can be printed.	Diario de navegación VFR: coloca tus puntos en el mapa; rumbos, distancias, tiempos y combustible se calculan con el viento, y el diario se imprime.
+Bloc-notes ATC dans le Briefing, et une page à écrire au doigt ou au stylet sur tablette.	ATC notepad in the Briefing, and a page to write on with a finger or stylus on tablet.	Bloc de notas ATC en el Briefing, y una página para escribir con el dedo o el lápiz en la tableta.
+Revenir en arrière	Undo	Deshacer
+(base X-Plane)	(X-Plane database)	(base de X-Plane)
+Carburant restant	Fuel remaining	Combustible restante
+Carburant restant : {0}	Fuel remaining: {0}	Combustible restante: {0}
+Départ de {0}	Departing from {0}	Salida de {0}
+Déplacé à	Moved to	Movido a
+Laissé à	Left at	Dejado en
+Le placer à	Place it at	Colocarlo en
+Le placer à {0}	Place it at {0}	Colocarlo en {0}
+Où il se trouve	Where it is	Dónde está
+Pas encore connu : enregistre un vol avec cet avion, ou indique son terrain.	Not known yet: save a flight with this aircraft, or enter its airfield.	Aún no se sabe: guarda un vuelo con este avión o indica su aeropuerto.
+Placer	Place	Colocar
+Poste {0}	Stand {0}	Puesto {0}
+Préparer cette étape	Prepare this leg	Preparar esta etapa
+Repartir d'ici	Depart from here	Salir de aquí
+{0} est bien à {1}.	{0} is at {1}.	{0} está en {1}.
+{0} est maintenant à {1}	{0} is now at {1}	{0} está ahora en {1}
+{0} est resté à {1}.	{0} was left at {1}.	{0} se quedó en {1}.
+Continuité du hangar : chaque avion garde le terrain, le poste et le carburant de son dernier vol, et le Briefing propose d'en repartir.	Hangar continuity: each aircraft keeps the airfield, stand and fuel from its last flight, and the Briefing offers to depart from there.	Continuidad del hangar: cada avión conserva el aeropuerto, el puesto y el combustible de su último vuelo, y el Briefing propone salir de ahí.
++ Ajouter un vol	+ Add a flight	+ Añadir un vuelo
+Affichage	Display	Visualización
+Agrandir	Enlarge	Ampliar
+Agrandit les textes et les boutons de FlightBrief. Les sources OBS ne changent pas.	Makes FlightBrief's text and buttons larger. OBS sources do not change.	Agranda los textos y botones de FlightBrief. Las fuentes de OBS no cambian.
+Changer de vol	Change flight	Cambiar de vuelo
+Continuer le tour : {0} → {1}	Continue the tour: {0} → {1}	Continuar el tour: {0} → {1}
+Débriefing	Debriefing	Debriefing
+Envoyer le PIREP	Send the PIREP	Enviar el PIREP
+Étapes du vol	Flight stages	Etapas del vuelo
+Importe un plan SimBrief, remplis le départ et l'arrivée, ou pars sans plan.	Import a SimBrief plan, fill in departure and arrival, or set off without a plan.	Importa un plan de SimBrief, rellena la salida y la llegada, o sal sin plan.
+Importer SimBrief	Import SimBrief	Importar SimBrief
+Le suivi est lancé. Il enregistre dès que l'avion roule.	Tracking is on. It records as soon as the aircraft moves.	El seguimiento está activo. Graba en cuanto el avión rueda.
+Mesure affichée	Value shown	Dato mostrado
+Mini-fenêtre	Mini window	Miniventana
+Mode nuit	Night mode	Modo nocturno
+Modifier les réglages du vol	Edit flight settings	Modificar los ajustes del vuelo
+Navigation principale	Main navigation	Navegación principal
+Où vas-tu aujourd'hui ?	Where are you flying today?	¿Adónde vuelas hoy?
+Préparation	Preparation	Preparación
+Prêt au départ	Ready for departure	Listo para salir
+Relis ton vol ci-dessous, puis enregistre-le dans ton carnet.	Review your flight below, then save it to your logbook.	Revisa tu vuelo abajo y guárdalo en tu diario.
+Reste à parcourir	Distance to go	Distancia restante
+Roule jusqu'au parking : le vol se clôture tout seul une fois l'avion garé.	Taxi to the stand: the flight closes by itself once the aircraft is parked.	Rueda hasta el puesto: el vuelo se cierra solo cuando el avión está aparcado.
+Réglages — Ctrl+9	Settings — Ctrl+9	Ajustes — Ctrl+9
+Taille de l'interface	Interface size	Tamaño de la interfaz
+Une idée de vol	Suggest a flight	Una idea de vuelo
+Vol libre	Free flight	Vuelo libre
+Vol libre : le suivi enregistre dès que l'avion roule, et reconnaît les terrains tout seul.	Free flight: tracking records as soon as the aircraft moves, and recognises the airfields by itself.	Vuelo libre: el seguimiento graba en cuanto el avión rueda y reconoce los aeródromos solo.
+Vol préparé	Flight ready	Vuelo preparado
+Le Briefing suit ton vol : préparation, départ, en vol, approche, arrivée, débriefing. L'action utile et les chiffres du moment restent en haut, avec « Vol libre » pour partir sans plan et l'étape suivante de ton tour.	The Briefing follows your flight: preparation, departure, in flight, approach, arrival, debriefing. The useful action and the figures of the moment stay at the top, with "Free flight" to set off without a plan and the next leg of your tour.	El Briefing sigue tu vuelo: preparación, salida, en vuelo, aproximación, llegada, debriefing. La acción útil y los datos del momento quedan arriba, con «Vuelo libre» para salir sin plan y la siguiente etapa de tu tour.
+Mini-fenêtre au-dessus du simulateur, avec trois mesures au choix.	Mini window on top of the simulator, with three values of your choice.	Miniventana por encima del simulador, con tres datos a elegir.
+Taille de l'interface réglable de 90 à 150 %, textes secondaires plus lisibles, navigation au clavier dans toutes les fenêtres, mode nuit sur tablette.	Interface size adjustable from 90 to 150%, more readable secondary text, keyboard navigation in every window, night mode on tablet.	Tamaño de la interfaz ajustable del 90 al 150 %, textos secundarios más legibles, navegación por teclado en todas las ventanas, modo nocturno en tableta.
+La fenêtre rouvre à sa place, sur le bon écran. Le logbook montre l'historique en premier, et « Admin » s'appelle maintenant « Réglages ».	The window reopens where you left it, on the right screen. The logbook shows the history first, and "Admin" is now called "Settings".	La ventana se vuelve a abrir en su sitio, en la pantalla correcta. El diario muestra primero el historial, y «Admin» ahora se llama «Ajustes».
+Veille long-courrier	Long-haul watch	Vigilancia de largo radio
+Lancer la veille	Start the watch	Iniciar la vigilancia
+Arrêter la veille	Stop the watch	Detener la vigilancia
+Réglages de la veille	Watch settings	Ajustes de la vigilancia
+Me prévenir	Alert me	Avisarme
+2 min avant	2 min before	2 min antes
+15 min avant	15 min before	15 min antes
+Volume du réveil	Alarm volume	Volumen de la alarma
+Aux changements de niveau du plan	At the plan's level changes	En los cambios de nivel del plan
+À l'entrée dans un nouveau secteur de contrôle	On entering a new control sector	Al entrar en un nuevo sector de control
+Tester le réveil	Test the alarm	Probar la alarma
+La veille coupe le copilote et sonne avant la descente, si la liaison se perd, si le pilote automatique se coupe ou si l'avion quitte son niveau. Elle répète jusqu'à ta réponse. Garde le son du PC allumé.	The watch mutes the copilot and rings before the descent, if the connection is lost, if the autopilot disconnects or if the aircraft leaves its level. It repeats until you answer. Keep the PC sound on.	La vigilancia silencia al copiloto y suena antes del descenso, si se pierde la conexión, si se desconecta el piloto automático o si el avión abandona su nivel. Se repite hasta que respondas. Deja encendido el sonido del PC.
+Changement de niveau à {0} : {1}	Level change at {0}: {1}	Cambio de nivel en {0}: {1}
+Entrée dans le secteur {0}	Entering sector {0}	Entrada en el sector {0}
+Liaison avec le simulateur perdue	Connection to the simulator lost	Conexión con el simulador perdida
+Pilote automatique coupé	Autopilot disconnected	Piloto automático desconectado
+L'avion change d'altitude sans que ce soit prévu	The aircraft is changing altitude unexpectedly	El avión cambia de altitud sin estar previsto
+Carburant sous la réserve à l'arrivée	Fuel below reserve at arrival	Combustible por debajo de la reserva a la llegada
+Dans {0}.	In {0}.	En {0}.
+Je suis là	I'm here	Estoy aquí
+À toi	Your turn	Te toca
+En veille	On watch	En vigilancia
+Le copilote et les sons sont coupés. Seule la veille peut sonner.	The copilot and sounds are off. Only the watch can ring.	El copiloto y los sonidos están apagados. Solo la vigilancia puede sonar.
+À venir	Coming up	Próximamente
+Dans	In	En
+Heure réelle	Real time	Hora real
+Heure du simulateur	Simulator time	Hora del simulador
+Temps accéléré × {0} : les durées en tiennent compte.	Time accelerated × {0}: durations take it into account.	Tiempo acelerado × {0}: las duraciones lo tienen en cuenta.
+({0} UTC dans le simulateur)	({0} UTC in the simulator)	({0} UTC en el simulador)
+Ton déroutement vers {0} était en cours	Your diversion to {0} was in progress	Tu desvío a {0} estaba en curso
+{0} → {1}, dérouté vers {2}.	{0} → {1}, diverted to {2}.	{0} → {1}, desviado a {2}.
+Reprendre	Resume	Reanudar
+Oublier	Forget	Olvidar
+Veille long-courrier : le copilote se tait, et un réveil te rappelle avant la descente ou un changement de niveau, si le pilote automatique se coupe ou si la liaison se perd. Tu réponds depuis le PC, la tablette ou le Stream Deck.	Long-haul watch: the copilot goes quiet, and an alarm calls you back before the descent or a level change, if the autopilot disconnects or if the connection is lost. You answer from the PC, the tablet or the Stream Deck.	Vigilancia de largo radio: el copiloto se calla y una alarma te avisa antes del descenso o de un cambio de nivel, si se desconecta el piloto automático o si se pierde la conexión. Respondes desde el PC, la tableta o el Stream Deck.
+Heure d'arrivée juste en temps accéléré, et un déroutement en cours se reprend si l'appli redémarre.	Correct arrival time when time is accelerated, and a diversion in progress can be resumed if the app restarts.	Hora de llegada correcta con el tiempo acelerado, y un desvío en curso se puede reanudar si la aplicación se reinicia.
+Visite guidée : le choix du simulateur (MSFS ou X-Plane) est maintenant pris en compte.	Guided tour: your simulator choice (MSFS or X-Plane) is now applied.	Visita guiada: la elección del simulador (MSFS o X-Plane) ahora se tiene en cuenta.
+1 000 et 500 pieds	1,000 and 500 feet	1.000 y 500 pies
+100, 50, 40, 30, 20, 10 et « Retard »	100, 50, 40, 30, 20, 10 and "Retard"	100, 50, 40, 30, 20, 10 y «Retard»
+80 nœuds au décollage, 60 nœuds après le toucher	80 knots on takeoff, 60 knots after touchdown	80 nudos en el despegue, 60 nudos tras la toma
+Alertes de proximité du sol	Ground proximity alerts	Alertas de proximidad al suelo
+Annonces laissées à l'avion	Callouts left to the aircraft	Avisos que hace el avión
+Annonces laissées à l'avion : {0}	Callouts left to the aircraft: {0}	Avisos que hace el avión: {0}
+Approche des minimums, puis minimums	Approaching minimums, then minimums	Aproximando mínimos, luego mínimos
+Aucun profil. Avec « Modifier », indique ses unités, sa vitesse d'approche et les annonces qu'il fait déjà.	No profile. Use "Edit" to set its units, its approach speed and the callouts it already makes.	Sin perfil. Con «Editar», indica sus unidades, su velocidad de aproximación y los avisos que ya hace.
+Calage altimétrique	Altimeter setting	Reglaje altimétrico
+Carburant en	Fuel in	Combustible en
+Cet avion n'a pas de fiche dans ton Hangar.	This aircraft has no entry in your Hangar.	Este avión no tiene ficha en tu Hangar.
+Coche ce que tu entends déjà dans le cockpit : le copilote de FlightBrief ne le répétera pas.	Tick what you already hear in the cockpit: the FlightBrief copilot won't repeat it.	Marca lo que ya oyes en la cabina: el copiloto de FlightBrief no lo repetirá.
+Cocher les annonces d'un avion de ligne	Tick an airliner's callouts	Marcar los avisos de un avión comercial
+Comme le plan SimBrief	Same as the SimBrief plan	Como el plan SimBrief
+Créer sa fiche	Create its entry	Crear su ficha
+Créer son profil	Create its profile	Crear su perfil
+Fixe	Fixed	Fijo
+Hauteurs en finale	Heights on final	Alturas en final
+Jet d'affaires	Business jet	Jet privado
+L'avion annonce déjà	The aircraft already calls	El avión ya anuncia
+L'avion ou un autre outil parle déjà aux passagers	The aircraft or another tool already talks to the passengers	El avión u otra herramienta ya habla a los pasajeros
+Mille pieds avant le niveau	One thousand to go	Mil pies antes del nivel
+Minimums	Minimums	Mínimos
+Notes	Notes	Notas
+Partir d'un modèle :	Start from a template:	Partir de un modelo:
+Phares et ceintures	Lights and seatbelts	Luces y cinturones
+Profil de vol	Flight profile	Perfil de vuelo
+Profil utilisé : {0}	Profile in use: {0}	Perfil en uso: {0}
+Taux de descente, inclinaison, train non sorti	Sink rate, bank angle, gear not down	Régimen de descenso, alabeo, tren no extendido
+Ton avion a déjà une alerte d'altitude	Your aircraft already has an altitude alert	Tu avión ya tiene una alerta de altitud
+Train	Gear	Tren
+Train fixe	Fixed gear	Tren fijo
+Une approche instable reste annoncée	An unstable approach is still called	Una aproximación inestable se sigue anunciando
+Utilisé dès que cet avion est reconnu dans le Briefing ou le simulateur.	Used as soon as this aircraft is recognised in the Briefing or the simulator.	Se usa en cuanto se reconoce este avión en el Briefing o el simulador.
+Vitesse d'approche	Approach speed	Velocidad de aproximación
+Vitesse d'approche habituelle (kt)	Usual approach speed (kt)	Velocidad de aproximación habitual (kt)
+Vitesses au sol	Ground speeds	Velocidades en tierra
+Volets	Flaps	Flaps
+ex : F-HBNA	e.g. F-HBNA	ej.: F-HBNA
+ex : vitesses du manuel de l'éditeur, version 2.1	e.g. speeds from the developer's manual, version 2.1	ej.: velocidades del manual del editor, versión 2.1
+{0} n'a pas encore de profil.	{0} has no profile yet.	{0} aún no tiene perfil.
+À cocher si une alerte se trompe, par exemple « train non sorti » alors qu'il est sorti. FlightBrief n'utilisera plus cet état.	Tick if an alert is wrong, for example "gear not down" when it is down. FlightBrief will stop using that state.	Márcalo si una alerta se equivoca, por ejemplo «tren no extendido» cuando sí lo está. FlightBrief dejará de usar ese estado.
+Écouter cette annonce	Listen to this callout	Escuchar este aviso
+États mal transmis par l'add-on	States the add-on reports incorrectly	Estados que el add-on transmite mal
+États non utilisés	States not used	Estados no usados
+Profil par avion dans le Hangar : unités de carburant, vitesse d'approche, immatriculation, et les annonces que ton add-on fait déjà, pour que le copilote ne les répète pas.	Profile per aircraft in the Hangar: fuel units, approach speed, registration, and the callouts your add-on already makes, so the copilot doesn't repeat them.	Perfil por avión en el Hangar: unidades de combustible, velocidad de aproximación, matrícula y los avisos que tu add-on ya hace, para que el copiloto no los repita.
+# v2.6 — partage
+1 essai	1 attempt	1 intento
+Ajouter quand même	Add anyway	Añadir de todos modos
+Ajouter à mon carnet	Add to my logbook	Añadir a mi libro de vuelo
+Ajouté au carnet, ce vol compte dans tes heures et tes statistiques. Si c'est le vol de quelqu'un d'autre, regarde-le sans l'ajouter.	Once in your logbook, this flight counts towards your hours and statistics. If it is someone else's flight, view it without adding it.	Una vez en tu libro, este vuelo cuenta en tus horas y estadísticas. Si es el vuelo de otra persona, míralo sin añadirlo.
+Approche de {0}	Approach to {0}	Aproximación a {0}
+Au sol avant le départ	On the ground before departure	En tierra antes de la salida
+Au sol à {0}	On the ground at {0}	En tierra en {0}
+Aucun défi pour le moment.	No challenges yet.	Ningún desafío por ahora.
+Aucun essai	No attempts	Ningún intento
+Avion proposé (facultatif)	Suggested aircraft (optional)	Avión propuesto (opcional)
+Avion proposé :	Suggested aircraft:	Avión propuesto:
+Capture : {0}	Screenshot: {0}	Captura: {0}
+Capture du vol	Flight screenshot	Captura del vuelo
+Carburant utilisé	Fuel used	Combustible usado
+Ce défi n'indique pas de terrain d'arrivée.	This challenge has no arrival airfield.	Este desafío no indica aeródromo de llegada.
+Ce fichier est trop volumineux.	This file is too large.	Este archivo es demasiado grande.
+Ce fichier n'est pas un vol ou un défi FlightBrief.	This file is not a FlightBrief flight or challenge.	Este archivo no es un vuelo ni un desafío de FlightBrief.
+Ce fichier ne contient pas de vol lisible.	This file contains no readable flight.	Este archivo no contiene ningún vuelo legible.
+Ce fichier vient d'une version plus récente de FlightBrief. Mets l'appli à jour pour l'ouvrir.	This file comes from a newer version of FlightBrief. Update the app to open it.	Este archivo viene de una versión más reciente de FlightBrief. Actualiza la aplicación para abrirlo.
+Ce vol est déjà dans ton carnet.	This flight is already in your logbook.	Este vuelo ya está en tu libro.
+Chapitres copiés	Chapters copied	Capítulos copiados
+Chapitres vidéo	Video chapters	Capítulos de vídeo
+Choisis {0} photos au plus.	Choose {0} photos at most.	Elige {0} fotos como máximo.
+Coche les photos à joindre. Une photo peut montrer un indicatif ou un pseudo : vérifie-la.	Tick the photos to include. A photo may show a callsign or a username: check it.	Marca las fotos que quieras incluir. Una foto puede mostrar un indicativo o un nombre de usuario: revísala.
+Conducteur de montage : ajouter les captures et les moments marquants	Editing rundown: add screenshots and highlights	Guion de montaje: añadir las capturas y los momentos destacados
+Consigne (facultatif)	Instructions (optional)	Instrucciones (opcional)
+Copie impossible	Copy failed	No se pudo copiar
+Copier le PIREP	Copy PIREP	Copiar el PIREP
+Copier les chapitres	Copy chapters	Copiar los capítulos
+Créer le fichier	Create file	Crear el archivo
+Créer un défi	Create a challenge	Crear un desafío
+Dans ton carnet	In your logbook	En tu libro
+Distance du seuil, au plus (ft)	Distance from threshold, at most (ft)	Distancia al umbral, como máximo (ft)
+Début de la descente	Top of descent	Inicio del descenso
+Défi partagé	Shared challenge	Desafío compartido
+Défi prêt à partager	Challenge ready to share	Desafío listo para compartir
+Défi retiré	Challenge removed	Desafío eliminado
+Départ (facultatif)	Departure (optional)	Salida (opcional)
+En faire un défi	Turn into a challenge	Convertir en desafío
+Fichier du vol	Flight file	Archivo del vuelo
+Fichier non créé	File not created	Archivo no creado
+Fichier non ouvert	File not opened	Archivo no abierto
+Fichier trop volumineux	File too large	Archivo demasiado grande
+Fin du roulage	End of taxi	Fin del rodaje
+FlightBrief comparera tes prochains atterrissages enregistrés à ces critères.	FlightBrief will compare your next recorded landings with these criteria.	FlightBrief comparará tus próximos aterrizajes registrados con estos criterios.
+Indique le code OACI du terrain d'arrivée (ex : LFPG).	Enter the ICAO code of the arrival airfield (e.g. LFPG).	Indica el código OACI del aeródromo de llegada (ej.: LFPG).
+Introduction	Introduction	Introducción
+Joindre l'indicatif	Include the callsign	Incluir el indicativo
+Joindre les remarques	Include the remarks	Incluir las observaciones
+Joins moins de photos.	Include fewer photos.	Incluye menos fotos.
+L'indicatif et les remarques suivent les cases cochées ci-dessus.	Callsign and remarks follow the boxes ticked above.	El indicativo y las observaciones dependen de las casillas marcadas arriba.
+Le code OACI du départ doit avoir 4 caractères.	The departure ICAO code must have 4 characters.	El código OACI de salida debe tener 4 caracteres.
+Le dernier vol ne permet pas de tout mesurer	The last flight does not allow everything to be measured	El último vuelo no permite medirlo todo
+Le toucher des roues est dans la vidéo à	Touchdown is in the video at	La toma de contacto está en el vídeo en
+Les roues quittent le sol dans la vidéo à	The wheels leave the ground in the video at	Las ruedas dejan el suelo en el vídeo en
+Nom du défi (facultatif)	Challenge name (optional)	Nombre del desafío (opcional)
+Non	No	No
+Oui	Yes	Sí
+PIREP copié	PIREP copied	PIREP copiado
+PIREP à copier	PIREP to copy	PIREP para copiar
+Partager ce vol	Share this flight	Compartir este vuelo
+Pas encore	Not yet	Todavía no
+Photo jointe	Included photo	Foto incluida
+Photo non jointe	Photo not included	Foto no incluida
+Point le plus haut : {0} ft	Highest point: {0} ft	Punto más alto: {0} ft
+Points de trace	Track points	Puntos de la traza
+Pour une vidéo continue. Si tu coupes un passage au montage, les temps suivants se décalent.	For an uncut video. If you cut a section when editing, the following times shift.	Para un vídeo sin cortes. Si cortas una parte al editar, los tiempos siguientes se desplazan.
+Préparer le vol	Prepare the flight	Preparar el vuelo
+Remises de gaz	Go-arounds	Motor y al aire
+Réussi	Completed	Superado
+Se poser sur le terrain	Land at the airfield	Aterrizar en el aeródromo
+Sélectionne le texte et copie-le à la main.	Select the text and copy it manually.	Selecciona el texto y cópialo a mano.
+Solo / hors-ligne	Solo / offline	Solo / sin conexión
+Taux au toucher	Touchdown rate	Régimen en la toma
+Taux au toucher, au plus (ft/min)	Touchdown rate, at most (ft/min)	Régimen en la toma, como máximo (ft/min)
+Ton carnet contient déjà un vol du même jour sur ce trajet.	Your logbook already has a flight on this route that day.	Tu libro ya contiene un vuelo de ese día en esta ruta.
+Trace	Track	Traza
+Trace, phases, toucher et photos choisies, dans un seul fichier. Il se rouvre dans FlightBrief, sur n'importe quel PC. Les pseudos des passagers, ta carrière et ton hangar n'y sont jamais.	Track, phases, touchdown and chosen photos in a single file. It opens in FlightBrief on any PC. Passenger usernames, your career and your hangar are never included.	Traza, fases, toma de contacto y fotos elegidas en un solo archivo. Se abre en FlightBrief en cualquier PC. Los nombres de los pasajeros, tu carrera y tu hangar nunca se incluyen.
+Trop de photos	Too many photos	Demasiadas fotos
+Un objectif est hors des valeurs possibles.	A goal is outside the possible values.	Un objetivo está fuera de los valores posibles.
+Un petit fichier à envoyer à qui tu veux : trajet, avion proposé et critères. Chacun le relève chez soi, sans compte.	A small file to send to anyone: route, suggested aircraft and criteria. Everyone takes it on at home, with no account.	Un pequeño archivo para enviar a quien quieras: ruta, avión propuesto y criterios. Cada uno lo afronta en casa, sin cuenta.
+Virage le plus serré : {0}°	Steepest turn: {0}°	Viraje más cerrado: {0}°
+Vol ajouté au carnet	Flight added to the logbook	Vuelo añadido al libro
+Vol partagé	Shared flight	Vuelo compartido
+Vol prêt à partager	Flight ready to share	Vuelo listo para compartir
+YouTube demande au moins trois chapitres.	YouTube needs at least three chapters.	YouTube exige al menos tres capítulos.
+autre piste	different runway	otra pista
+image illisible	unreadable image	imagen ilegible
+nom de fichier refusé	file name rejected	nombre de archivo rechazado
+toucher trop ferme	touchdown too firm	toma demasiado dura
+trop loin de l'axe	too far from the centreline	demasiado lejos del eje
+trop loin du seuil	too far from the threshold	demasiado lejos del umbral
+{0} photo(s) illisible(s), laissée(s) de côté.	{0} unreadable photo(s) left out.	{0} foto(s) ilegible(s) omitida(s).
+{0} photo(s) n'ont pas pu être enregistrée(s).	{0} photo(s) could not be saved.	No se pudieron guardar {0} foto(s).
+Écart à l'axe, au plus (ft)	Distance from centreline, at most (ft)	Distancia al eje, como máximo (ft)
+Écris la piste comme 25 ou 25L.	Write the runway as 25 or 25L.	Escribe la pista como 25 o 25L.
+Écris le temps comme sur le lecteur vidéo, par exemple 1:02:30 ou 12:30.	Write the time as shown in the video player, e.g. 1:02:30 or 12:30.	Escribe el tiempo como en el reproductor de vídeo, por ejemplo 1:02:30 o 12:30.
+🏁 Défis à partager	🏁 Challenges to share	🏁 Desafíos para compartir
+📂 Ouvrir un défi reçu	📂 Open a received challenge	📂 Abrir un desafío recibido
+📂 Ouvrir un fichier partagé	📂 Open a shared file	📂 Abrir un archivo compartido
+{0} à {1}, piste {2}	{0} at {1}, runway {2}	{0} en {1}, pista {2}
+Décollage à {0}, piste {1}	Takeoff at {0}, runway {1}	Despegue en {0}, pista {1}
+Atterrissage à {0}, piste {1}	Landing at {0}, runway {1}	Aterrizaje en {0}, pista {1}
+Toucher à {0}, piste {1}	Touchdown at {0}, runway {1}	Toma en {0}, pista {1}
+Décollage à {0}	Takeoff at {0}	Despegue en {0}
+Atterrissage à {0}	Landing at {0}	Aterrizaje en {0}
+Remise de gaz à {0}	Go-around at {0}	Motor y al aire en {0}
+piste {0}	runway {0}	pista {0}
+Partager un vol : trace, phases, toucher et photos choisies dans un seul fichier, à rouvrir dans FlightBrief avec un aperçu et la détection des doublons ; l'indicatif et les remarques ne partent que si tu les joins.	Share a flight: track, phases, touchdown and chosen photos in a single file, opened in FlightBrief with a preview and duplicate detection; callsign and remarks are only sent if you include them.	Compartir un vuelo: traza, fases, toma de contacto y fotos elegidas en un solo archivo, que se abre en FlightBrief con vista previa y detección de duplicados; el indicativo y las observaciones solo se envían si los incluyes.
+PIREP à copier et chapitres YouTube tirés du vol, calés sur ta vidéo, avec un conducteur de montage.	PIREP to copy and YouTube chapters taken from the flight, lined up with your video, plus an editing rundown.	PIREP para copiar y capítulos de YouTube sacados del vuelo, ajustados a tu vídeo, con un guion de montaje.
+Défis à partager : un petit fichier avec trajet, avion proposé et critères, comparés à tes atterrissages (Outils, ou depuis un vol).	Challenges to share: a small file with route, suggested aircraft and criteria, compared with your landings (Tools, or from a flight).	Desafíos para compartir: un pequeño archivo con ruta, avión propuesto y criterios, comparados con tus aterrizajes (Herramientas, o desde un vuelo).
+# v2.6 — recherche de commande
+Rechercher une commande — Ctrl+K	Search for a command — Ctrl+K	Buscar un comando — Ctrl+K
+Rechercher une commande	Search for a command	Buscar un comando
+Recherche	Search	Buscar
+Action, panneau ou réglage…	Action, panel or setting…	Acción, panel o ajuste…
+Résultats	Results	Resultados
+Rien ne correspond. Certains panneaux du Briefing ne se montrent qu'à leur étape du vol.	Nothing matches. Some Briefing panels only appear at their stage of the flight.	Nada coincide. Algunos paneles del Briefing solo aparecen en su etapa del vuelo.
+Lancer	Run	Ejecutar
+Onglet	Tab	Pestaña
+Aller à	Go to	Ir a
+Mini-fenêtre au-dessus du simulateur	Mini window above the simulator	Miniventana sobre el simulador
+Ouvrir le dossier des captures	Open the screenshots folder	Abrir la carpeta de capturas
+Copier le lien OBS du briefing	Copy the briefing OBS link	Copiar el enlace OBS del briefing
+Copier le lien OBS de l'overlay live	Copy the live overlay OBS link	Copiar el enlace OBS del overlay en directo
+Copier le lien OBS des alertes	Copy the alerts OBS link	Copiar el enlace OBS de las alertas
+Gratte-pays	Scratch map	Mapa para rascar
+Défis aéroports	Airport challenges	Desafíos de aeropuertos
+Recherche de commande : Ctrl+K ouvre une recherche qui mène à un panneau, à un réglage ou lance une action courante, au clavier.	Command search: Ctrl+K opens a search that takes you to a panel or a setting, or runs a common action, from the keyboard.	Búsqueda de comandos: Ctrl+K abre una búsqueda que te lleva a un panel o a un ajuste, o ejecuta una acción habitual, con el teclado.
+Outils — Ctrl+2	Tools — Ctrl+2	Herramientas — Ctrl+2
+Outil Live — Ctrl+6	Live tool — Ctrl+6	Herramienta Live — Ctrl+6
+🛟 Sauvegardes automatiques	🛟 Automatic backups	🛟 Copias de seguridad automáticas
+# v2.6 — unités
+Unités	Units	Unidades
+Le profil d'un avion du Hangar passe avant le réglage du carburant. Les altitudes, les vitesses et les distances de vol restent en pieds, en nœuds et en milles nautiques.	A Hangar aircraft's profile takes priority over the fuel setting. Altitudes, speeds and flight distances stay in feet, knots and nautical miles.	El perfil de un avión del Hangar tiene prioridad sobre el ajuste de combustible. Las altitudes, las velocidades y las distancias de vuelo siguen en pies, nudos y millas náuticas.
+Comme dans les Réglages	Same as in Settings	Como en los Ajustes
+Longueurs de piste et toucher	Runway lengths and touchdown	Longitudes de pista y toma
+Pieds (ft)	Feet (ft)	Pies (ft)
+Mètres (m)	Metres (m)	Metros (m)
+hPa et inHg	hPa and inHg	hPa e inHg
+Milles (SM)	Miles (SM)	Millas (SM)
+Kilomètres (km)	Kilometres (km)	Kilómetros (km)
+Ne dépend pas de la langue. Seul l'affichage change : tes vols enregistrés ne sont pas modifiés.	Does not depend on the language. Only the display changes: your saved flights are not modified.	No depende del idioma. Solo cambia la visualización: tus vuelos guardados no se modifican.
+Distance du seuil, au plus (m)	Distance from threshold, at most (m)	Distancia al umbral, como máximo (m)
+Écart à l'axe, au plus (m)	Centreline offset, at most (m)	Desvío del eje, como máximo (m)
+Unités au choix, quelle que soit la langue : kg ou lbs, pieds ou mètres pour les pistes, hPa ou inHg, milles ou kilomètres de visibilité.	Choose your units, whatever the language: kg or lbs, feet or metres for runways, hPa or inHg, miles or kilometres of visibility.	Unidades a elegir, sea cual sea el idioma: kg o lbs, pies o metros para las pistas, hPa o inHg, millas o kilómetros de visibilidad.
+{0} m à droite de l'axe en passant 500 ft	{0} m right of centreline passing 500 ft	{0} m a la derecha del eje al pasar 500 ft
+{0} m à gauche de l'axe en passant 500 ft	{0} m left of centreline passing 500 ft	{0} m a la izquierda del eje al pasar 500 ft
+🛩️ Simulateur	🛩️ Simulator	🛩️ Simulador
+# v2.6 — sous-titres
+Sous-titres des annonces	Callout subtitles	Subtítulos de los avisos
+Affiche chaque annonce en bas de FlightBrief pendant que le copilote la dit, et dans la mini-fenêtre. Fonctionne aussi avec le volume à zéro.	Shows each callout at the bottom of FlightBrief while the copilot says it, and in the mini window. Also works with the volume at zero.	Muestra cada aviso en la parte inferior de FlightBrief mientras el copiloto lo dice, y en la miniventana. También funciona con el volumen a cero.
+Sous-titres du copilote : chaque annonce peut s'afficher pendant qu'il la dit, aussi dans la mini-fenêtre.	Copilot subtitles: each callout can be shown while it is spoken, in the mini window too.	Subtítulos del copiloto: cada aviso puede mostrarse mientras lo dice, también en la miniventana.
+Stream Deck : une touche affiche ou retire la mini-fenêtre, même quand FlightBrief est réduit (réinstalle le plugin pour l'avoir).	Stream Deck: a key shows or hides the mini window, even when FlightBrief is minimised (reinstall the plugin to get it).	Stream Deck: una tecla muestra u oculta la miniventana, incluso con FlightBrief minimizado (reinstala el plugin para tenerla).
+# v2.6 — vol de groupe
+Ajoute ton CID VATSIM ou ton VID IVAO dans le Profil, et tes amis dans le Briefing, pour les proposer ici.	Add your VATSIM CID or IVAO VID in the Profile, and your friends in the Briefing, to offer them here.	Añade tu CID de VATSIM o tu VID de IVAO en el Perfil, y a tus amigos en el Briefing, para proponerlos aquí.
+Ajouter un point	Add a point	Añadir un punto
+Ajouter à mes amis les pilotes que je n'ai pas encore ({0}), pour les voir sur la carte	Add to my friends the pilots I don't have yet ({0}), to see them on the map	Añadir a mis amigos los pilotos que aún no tengo ({0}), para verlos en el mapa
+Aucun pilote dans ce vol. Coche-les en modifiant le vol de groupe.	No pilots in this flight. Tick them by editing the group flight.	Ningún piloto en este vuelo. Márcalos modificando el vuelo en grupo.
+Aucun vol de groupe pour le moment.	No group flight yet.	Ningún vuelo en grupo por ahora.
+Aérodrome {0} introuvable.	Airfield {0} not found.	Aeródromo {0} no encontrado.
+Ce vol de groupe n'indique pas au moins deux points.	This group flight does not have at least two points.	Este vuelo en grupo no indica al menos dos puntos.
+Créer le vol de groupe	Create the group flight	Crear el vuelo en grupo
+Créer un vol de groupe	Create a group flight	Crear un vuelo en grupo
+Nom du vol (facultatif)	Flight name (optional)	Nombre del vuelo (opcional)
+Départ, heure de ton PC (facultatif)	Departure, your PC's time (optional)	Salida, hora de tu PC (opcional)
+Envoie le fichier aux autres pilotes.	Send the file to the other pilots.	Envía el archivo a los demás pilotos.
+Heure prévue	Planned time	Hora prevista
+Heures estimées en ligne droite, à la vitesse actuelle de chacun. Les autres pilotes doivent être connectés à VATSIM ou IVAO.	Times estimated in a straight line, at each pilot's current speed. The other pilots must be connected to VATSIM or IVAO.	Horas estimadas en línea recta, a la velocidad actual de cada uno. Los demás pilotos deben estar conectados a VATSIM o IVAO.
+Indique la date et l'heure de départ : les autres heures en dépendent.	Enter the departure date and time: the other times depend on it.	Indica la fecha y la hora de salida: las demás horas dependen de ellas.
+Le nom et l'identifiant réseau des pilotes cochés seront lisibles dans le fichier. Demande-leur avant.	The name and network ID of the ticked pilots will be readable in the file. Ask them first.	El nombre y el identificador de red de los pilotos marcados se podrán leer en el archivo. Pregúntales antes.
+Les amis sont masqués sur la carte : réactive-les pour voir leur position.	Friends are hidden on the map: turn them back on to see their position.	Los amigos están ocultos en el mapa: vuelve a activarlos para ver su posición.
+Mettre à jour	Update	Actualizar
+Nom du point	Point name	Nombre del punto
+Ouvre un vol (.fbflight), un défi (.fbchallenge) ou un vol de groupe (.fbgroup) reçu. Un aperçu s'affiche avant tout ajout.	Opens a flight (.fbflight), a challenge (.fbchallenge) or a group flight (.fbgroup) you received. A preview is shown before anything is added.	Abre un vuelo (.fbflight), un desafío (.fbchallenge) o un vuelo en grupo (.fbgroup) recibido. Se muestra una vista previa antes de añadir nada.
+Pilotes :	Pilots:	Pilotos:
+Pilotes à joindre au fichier	Pilots to include in the file	Pilotos que incluir en el archivo
+Point	Point	Punto
+Point de départ	Starting point	Punto de salida
+Point précédent	Previous point	Punto anterior
+Point suivant	Next point	Punto siguiente
+Point {0} : écris un code OACI (LFPG) ou des coordonnées (48.8566, 2.3522).	Point {0}: enter an ICAO code (LFPG) or coordinates (48.8566, 2.3522).	Punto {0}: escribe un código OACI (LFPG) o unas coordenadas (48.8566, 2.3522).
+Points, dans l'ordre	Points, in order	Puntos, en orden
+Prochain rendez-vous	Next rendezvous	Próximo encuentro
+Prépare des étapes et des rendez-vous, puis envoie le fichier aux autres. En vol, chacun voit où en est le groupe.	Plan legs and rendezvous points, then send the file to the others. In flight, everyone sees how the group is doing.	Prepara etapas y puntos de encuentro, y envía el archivo a los demás. En vuelo, cada uno ve cómo va el grupo.
+Étape préparée	Leg prepared	Etapa preparada
+Rendez-vous	Rendezvous	Encuentro
+Rendez-vous en vol	In-flight rendezvous	Encuentro en vuelo
+Retirer ce point	Remove this point	Quitar este punto
+Suivi	Following	En seguimiento
+Suivi non lancé	Tracker not started	Seguimiento no iniciado
+Suivre ce vol	Follow this flight	Seguir este vuelo
+Ne plus suivre	Stop following	Dejar de seguir
+Garder et suivre ce vol	Keep and follow this flight	Guardar y seguir este vuelo
+Sur place	On the spot	En el punto
+Au sol ou trop lent	On the ground or too slow	En tierra o demasiado lento
+Moi	Me	Yo
+maintenant	now	ahora
+heure passée	time has passed	hora pasada
+{0} min d'avance	{0} min early	{0} min de adelanto
+{0} min de retard	{0} min late	{0} min de retraso
+À l'heure	On time	A tiempo
+Positions reçues il y a {0} min.	Positions received {0} min ago.	Posiciones recibidas hace {0} min.
+Tu as déjà ce vol : cette version remplacera la tienne.	You already have this flight: this version will replace yours.	Ya tienes este vuelo: esta versión reemplazará la tuya.
+Un code OACI est une étape où l'on se pose. Des coordonnées (48.8566, 2.3522) sont un rendez-vous en vol. Tes repères VFR gardés sont proposés. Chaque pilote verra les heures dans son fuseau.	An ICAO code is a leg where you land. Coordinates (48.8566, 2.3522) are an in-flight rendezvous. Your saved VFR landmarks are suggested. Each pilot will see the times in their own time zone.	Un código OACI es una etapa donde se aterriza. Unas coordenadas (48.8566, 2.3522) son un encuentro en vuelo. Se proponen tus referencias VFR guardadas. Cada piloto verá las horas en su zona horaria.
+Un pilote de ce vol n'est pas dans tes amis : il restera affiché hors ligne.	A pilot in this flight is not in your friends: they will stay shown as offline.	Un piloto de este vuelo no está entre tus amigos: seguirá apareciendo sin conexión.
+Vol de groupe	Group flight	Vuelo en grupo
+👥 Vol de groupe	👥 Group flight	👥 Vuelo en grupo
+📂 Ouvrir un vol de groupe reçu	📂 Open a received group flight	📂 Abrir un vuelo en grupo recibido
+Vol de groupe créé	Group flight created	Vuelo en grupo creado
+Vol de groupe mis à jour	Group flight updated	Vuelo en grupo actualizado
+Vol de groupe prêt à partager	Group flight ready to share	Vuelo en grupo listo para compartir
+Vol de groupe retiré	Group flight removed	Vuelo en grupo eliminado
+Vol de groupe : prépare étapes et rendez-vous, envoie le fichier, et vois en vol la distance et l'heure d'arrivée de chaque ami connecté.	Group flight: plan legs and rendezvous points, send the file, and see in flight the distance and arrival time of each connected friend.	Vuelo en grupo: prepara etapas y encuentros, envía el archivo y ve en vuelo la distancia y la hora de llegada de cada amigo conectado.
+▶ Rejouer	▶ Replay	▶ Repetir
+Plan 3°	3° path	Senda 3°
+vert	green	verde
+orange	orange	naranja
+rouge	red	rojo
+Relief ×3	Height ×3	Relieve ×3
+HAUT FT	HGT FT	ALT FT
+👥 Amis	👥 Friends	👥 Amigos
+{0} à droite	{0} right	{0} a la derecha
+{0} à gauche	{0} left	{0} a la izquierda
+Écran principal · {0}	Main screen · {0}	Pantalla principal · {0}
+Changer de langue en vol : le suivi et le tracé restent affichés, et le vol n'est plus proposé comme interrompu.	Changing language in flight: the tracking and the flown path stay on screen, and the flight is no longer offered as interrupted.	Cambiar de idioma en vuelo: el seguimiento y el trazado siguen en pantalla, y el vuelo ya no se propone como interrumpido.
+À jour · {0}	Up to date · {0}	Al día · {0}
+{0} NM restants	{0} NM to go	{0} NM restantes
+◎ Suivre l'avion	◎ Follow the aircraft	◎ Seguir el avión
+🌐 Importer VATSIM / IVAO	🌐 Import VATSIM / IVAO	🌐 Importar VATSIM / IVAO
+Après le toucher : le suivi reste affiché « en cours » jusqu'au parking, au lieu d'attendre un décollage.	After touchdown: tracking stays shown as “in progress” until parking, instead of waiting for takeoff.	Después de la toma: el seguimiento sigue «en curso» hasta el aparcamiento, en vez de esperar un despegue.
 `);

@@ -4,38 +4,41 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FlightBrief — le copilote de tous les simmers</title>
-<meta name="description" content="FlightBrief prépare tes vols, les suit en direct sur Microsoft Flight Simulator et X-Plane, t'annonce tes callouts à voix haute comme un vrai copilote, transforme ta tablette en EFB avec l'ATC en ligne et range tout dans ton carnet de vol. Pour les streamers : overlays OBS, bot Twitch, passagers du chat et Stream Deck. Gratuit, open source, 100 % local, en français, anglais et espagnol.">
+<meta name="description" content="FlightBrief prépare tes vols, les suit en direct sur Microsoft Flight Simulator et X-Plane, t'annonce tes callouts à voix haute comme un vrai copilote, transforme ta tablette en EFB avec l'ATC en ligne et range tout dans ton carnet de vol. Pour les streamers : overlays OBS, bot Twitch, passagers du chat et Stream Deck. Gratuit, open source, sans compte FlightBrief, en français, anglais et espagnol.">
 <meta name="theme-color" content="#0c1226">
 <meta property="og:title" content="FlightBrief — le copilote de tous les simmers">
 <meta property="og:description" content="Copilote vocal, EFB sur tablette avec l'ATC en ligne, idées de vol avec events VATSIM, logbook, gratte-pays et Flight Wrapped — plus overlays OBS, bot Twitch et Stream Deck pour les streamers. Gratuit et open source.">
-<meta property="og:image" content="img/globe.jpg">
+<meta property="og:image" content="https://llcenlive.github.io/FlightBrief/img/globe.jpg">
 <link rel="alternate" hreflang="fr" href="https://llcenlive.github.io/FlightBrief/">
 <link rel="alternate" hreflang="en" href="https://llcenlive.github.io/FlightBrief/en/">
 <link rel="alternate" hreflang="es" href="https://llcenlive.github.io/FlightBrief/es/">
 <link rel="alternate" hreflang="x-default" href="https://llcenlive.github.io/FlightBrief/en/">
-<link rel="icon" href="icon.png">
-<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
+<script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
 
 <!-- ================= NAVIGATION ================= -->
 <nav class="nav" id="nav">
   <div class="nav-inner">
-    <a class="brand" href="#top"><img src="icon.png" alt=""> FlightBrief</a>
-    <div class="nav-links">
+    <a class="brand" href="#top"><img src="icon-192.png" alt=""> FlightBrief</a>
+    <button class="nav-menu" id="navMenu" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <div class="nav-links" id="navLinks">
       <a href="fonctionnalites.html">Fonctionnalités</a>
-      <a href="app/">Version en ligne</a>
       <a href="#comment">Comment ça marche</a>
       <a href="#twitch">Stream</a>
       <a href="#mobile">Appli mobile</a>
+      <a href="#plateformes">Compatibilité</a>
       <a href="#faq">FAQ</a>
     </div>
     <div class="lang-switch" data-no-i18n><a href="./" hreflang="fr" lang="fr" aria-current="page">FR</a><a href="en/" hreflang="en" lang="en">EN</a><a href="es/" hreflang="es" lang="es">ES</a></div>
-    <a class="btn btn-main" href="#telecharger">Télécharger</a>
+    <a class="btn btn-ghost nav-web" href="app/">Version web</a>
+    <a class="btn btn-main nav-dl" href="#telecharger">Télécharger</a>
   </div>
 </nav>
 
@@ -45,76 +48,33 @@
   <div class="contrail" aria-hidden="true"></div>
   <div class="wrap hero-grid">
     <div>
-      <a class="pill-new" id="pillNew" href="#nouveautes"><b>Nouveau</b> v2.1.0 · events VATSIM et IVAO, carrière repensée, tours →</a>
-      <h1>Ton copilote de vol, <span class="grad">que tu streames ou non.</span></h1>
-      <p class="lead">FlightBrief prépare ton vol, le suit en direct dans Microsoft Flight Simulator ou X-Plane, t'annonce tes callouts comme un vrai copilote, transforme ta tablette en EFB — et range tout dans ton carnet de vol. Et si tu streames, ton chat monte à bord.</p>
+      <a class="pill-new" id="pillNew" href="#nouveautes"><b>Nouveau</b> <span data-no-i18n>v2.5.0</span> · <span>voir les nouveautés</span> →</a>
+      <h1>Du briefing au replay, <span class="grad">retrouve tout ton vol au même endroit.</span></h1>
+      <p class="lead">Importe ton plan SimBrief, suis ton vol sur PC ou tablette et revois ton approche en 3D dans FlightBrief. Compatible avec Microsoft Flight Simulator et X-Plane.</p>
       <div class="hero-cta">
         <a class="btn btn-main" id="heroDl" href="#telecharger">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
           <span class="btn-stack">Télécharger pour Windows<span class="btn-sub" id="heroDlSub">Gratuit · un seul fichier .exe</span></span>
         </a>
-        <a class="btn btn-ghost" href="#comment">Découvrir ↓</a>
+        <a class="btn btn-ghost hero-web" href="app/">Essayer dans le navigateur</a>
       </div>
       <div class="hero-note">
-        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>100 % gratuit</span>
-        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Aucun compte</span>
-        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Tes données restent chez toi</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Gratuit</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Sans compte FlightBrief</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Suivi en direct avec l'application de bureau</span>
         <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Français · English · Español</span>
       </div>
     </div>
 
-    <div class="scene" aria-hidden="true">
+    <div class="demo">
+      <input type="radio" name="demo" id="demo1" checked><input type="radio" name="demo" id="demo2"><input type="radio" name="demo" id="demo3">
+      <div class="demo-tabs"><label for="demo1">Briefing</label><label for="demo2">En vol</label><label for="demo3">Rejeu</label></div>
       <div class="window">
-        <div class="win-bar"><i></i><i></i><i></i><span>FlightBrief</span></div>
-        <div class="win-body">
-          <div class="brief">
-            <div class="brief-top"><div><small>Briefing de vol</small><strong>AFR23F</strong></div><span class="tag-ifr">IFR</span></div>
-            <div class="route">
-              <div class="ap"><b>LFPG</b><small>Paris CDG</small></div>
-              <svg viewBox="0 0 200 40" preserveAspectRatio="none"><defs><linearGradient id="rg"><stop offset="0" stop-color="#7cc4ff" stop-opacity=".3"/><stop offset=".5" stop-color="#7cc4ff"/><stop offset="1" stop-color="#7cc4ff" stop-opacity=".3"/></linearGradient></defs><path d="M4 30 Q100 -6 196 30" fill="none" stroke="url(#rg)" stroke-width="2" stroke-dasharray="5 6"/><text x="93" y="16" font-size="15" fill="#ffb36b">✈</text></svg>
-              <div class="ap"><b>LFBO</b><small>Toulouse</small></div>
-            </div>
-            <div class="chips">
-              <div class="chip"><small>Appareil</small><b>A320neo</b></div>
-              <div class="chip"><small>Niveau</small><b class="sky">FL350</b></div>
-              <div class="chip"><small>Durée</small><b class="sky">1h15</b></div>
-            </div>
-          </div>
-          <div class="win-row">
-            <div class="mini"><small>Heures de vol · 6 mois</small><div class="bars"><i style="height:38%"></i><i style="height:55%"></i><i style="height:44%"></i><i style="height:72%"></i><i style="height:61%"></i><i style="height:92%"></i></div></div>
-            <div class="mini"><small>Carnet de vol</small><div class="big">128 <span>vols</span></div><small style="letter-spacing:0; text-transform:none; font-weight:500;">283 h · 53 aéroports</small></div>
-          </div>
-        </div>
+        <a class="demo-view" href="img/app-briefing-fr.jpg" target="_blank" title="Voir en taille réelle"><img src="img/app-briefing-fr.jpg" alt="Le Briefing de FlightBrief : le plan LFPG vers LFBO importé et sa route sur la carte" width="1860" height="1170" fetchpriority="high"></a>
+        <a class="demo-view" href="img/app-vol-fr.jpg" target="_blank" title="Voir en taille réelle"><img src="img/app-vol-fr.jpg" alt="Le même vol en croisière : position de l'avion, distance restante, arrivée estimée et début de descente" width="1860" height="1170" loading="lazy"></a>
+        <a class="demo-view" href="img/app-rejeu-fr.jpg" target="_blank" title="Voir en taille réelle"><img src="img/app-rejeu-fr.jpg" alt="Le rejeu 3D de l'approche en piste 14R, avec le PFD reconstitué" width="1860" height="1170" loading="lazy"></a>
       </div>
-
-      <div class="phone">
-        <div class="phone-screen">
-          <div class="phone-notch"></div>
-          <div class="ph-map">
-            <svg viewBox="0 0 200 196">
-              <path d="M20 170 C40 150 60 120 70 100 S100 60 118 52" fill="none" stroke="#4fe3a6" stroke-width="3" stroke-linecap="round"/>
-              <path d="M118 52 L178 24" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.5" stroke-dasharray="3 5"/>
-              <circle cx="20" cy="170" r="4" fill="#f4f6fc"/><circle cx="178" cy="24" r="4" fill="#f4f6fc"/>
-              <g transform="translate(118 52) rotate(62)"><path d="M0 -10 L3 -2 L10 2 L10 4 L3 3 L3 8 L6 10 L6 11 L0 10 L-6 11 L-6 10 L-3 8 L-3 3 L-10 4 L-10 2 L-3 -2 Z" fill="#ffb36b"/></g>
-            </svg>
-            <span class="ph-live"><i></i>EN DIRECT</span>
-          </div>
-          <div class="ph-body">
-            <div class="ph-route">LFPG → LFBO</div>
-            <div class="ph-sub">Croisière · AFR23F</div>
-            <div class="ph-prog"><i></i></div>
-            <div class="ph-grid">
-              <div><small>Altitude</small><b>35 000 ft</b></div>
-              <div><small>Vit. sol</small><b>452 kt</b></div>
-              <div><small>Restant</small><b>118 NM</b></div>
-              <div><small>Arrivée</small><b>14:58</b></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="float f1"><div class="ico">🧈</div><div><b>Note A+ · −84 ft/min</b><small>1,09 G · LFBO 14R</small></div></div>
-      <div class="float f2"><div class="ico">🎯</div><div><b>Pari gagné par Viewer42</b><small>à 6 ft/min près · 23 pronostics</small></div></div>
+      <p class="demo-note">Vraies vues de l'application, avec un vol de démonstration de Paris à Toulouse.</p>
     </div>
   </div>
 
@@ -136,7 +96,7 @@
 <div class="values">
   <div class="wrap values-grid">
     <div class="value"><div class="vi" style="background:rgba(255,179,107,.14); color:var(--sun);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.35-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.65-9.5 9-9.5 9z"/></svg></div><div><b>Gratuit, pour toujours</b><span>Pas d'abonnement, pas de pub, rien de verrouillé.</span></div></div>
-    <div class="value"><div class="vi" style="background:rgba(79,227,166,.13); color:var(--mint);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div><div><b>100 % chez toi</b><span>Aucun compte, aucun cloud : tout reste sur ton PC.</span></div></div>
+    <div class="value"><div class="vi" style="background:rgba(79,227,166,.13); color:var(--mint);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div><div><b>Ton carnet chez toi</b><span>Enregistré sur ton PC, sans compte FlightBrief. Tu choisis ce que tu partages.</span></div></div>
     <div class="value"><div class="vi" style="background:rgba(124,196,255,.14); color:var(--sky);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg></div><div><b>Branché sur MSFS et X-Plane</b><span>Suivi automatique du roulage au parking.</span></div></div>
     <div class="value"><div class="vi" style="background:rgba(145,70,255,.18); color:#b995ff;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg></div><div><b>Pensé pour Twitch</b><span>Trois sources OBS et un bot qui fait jouer ton chat.</span></div></div>
   </div>
@@ -150,10 +110,33 @@
       <h2 style="margin-top:12px;">Un vol, trois moments.</h2>
       <p class="lead">FlightBrief t'accompagne avant, pendant et après chaque vol — sans jongler entre dix fenêtres.</p>
     </div>
+    <div class="film reveal">
+      <video controls muted playsinline preload="none" poster="img/app-vol-fr.jpg" width="1240" height="780" aria-label="FlightBrief en 45 secondes">
+        <source src="img/demo-fr.mp4" type="video/mp4">
+        <track kind="captions" src="img/demo-fr.vtt" srclang="fr" label="Français" default>
+      </video>
+      <p class="demo-note">FlightBrief en 45 secondes, sous-titré et sans son. Vol de démonstration, en accéléré.</p>
+    </div>
     <div class="steps">
       <div class="step reveal"><div class="glow" style="background:var(--sky);"></div><div class="num" style="background:var(--sky);">1</div><h3>Tu prépares</h3><p>Ton plan de vol s'importe depuis SimBrief en un clic, et ta carte de briefing apparaît aussitôt sur ton stream.</p><ul><li>« Où voler aujourd'hui ? » : météo, ATC en ligne et events</li><li>Import SimBrief et cartes d'aéroport en un clic</li><li>Météo METAR / TAF et calculateurs</li></ul></div>
       <div class="step reveal"><div class="glow" style="background:var(--sun);"></div><div class="num" style="background:var(--sun);">2</div><h3>Tu voles</h3><p>Lance le suivi : altitude, vitesse, phases de vol et progression s'affichent en direct — sur ton PC et sur ta tablette.</p><ul><li>Copilote vocal : callouts, rappels et annonces cabine</li><li>EFB sur tablette avec l'ATC en ligne</li><li>Début de descente et heure d'arrivée en direct</li></ul></div>
       <div class="step reveal"><div class="glow" style="background:var(--mint);"></div><div class="num" style="background:var(--mint);">3</div><h3>Tu gardes tout</h3><p>À l'arrivée, le vol rejoint ton carnet avec sa trace, ton taux au toucher et ses statistiques.</p><ul><li>Atterrissage noté de A+ à F, approche rejouée en 3D</li><li>Gratte-pays, défis aéroports et Flight Wrapped</li><li>Carrières, tours et hangar avec les stats de chaque avion</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= USAGES ================= -->
+<section id="usages" style="padding-top:20px;">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">Selon ton usage</span>
+      <h2 style="margin-top:12px;">Et toi, tu voles comment ?</h2>
+      <p class="lead">Un exemple concret, et ce qu'il te faut.</p>
+    </div>
+    <div class="faq reveal">
+      <details name="usage"><summary>Je vole en ligne</summary><p>Tu pars de Paris vers Toulouse sur VATSIM. La carte du Briefing montre les contrôleurs en ligne et tes amis connectés. En vol, les contrôleurs s'affichent aussi sur ta tablette. Après l'arrivée, tes anciens vols du réseau s'importent dans ton carnet.</p><b>Ce qu'il te faut</b><ul><li>Un compte VATSIM ou IVAO et le logiciel pilote du réseau : FlightBrief ne t'y connecte pas</li><li>Ton numéro de membre (CID ou VID), seulement pour importer tes vols</li></ul><p><a href="fonctionnalites.html#simmers">Voir les fonctions pour tous les simmers →</a></p></details>
+      <details name="usage"><summary>Je vole en VFR</summary><p>Tu prépares Toussus-le-Noble → Orléans. Tu poses tes repères sur la carte : caps, distances, temps et carburant de chaque branche se calculent avec le vent. Le journal de navigation s'imprime, et la carte suit tes repères pendant le vol.</p><b>Ce qu'il te faut</b><ul><li>Un départ et une arrivée avec un code OACI</li><li>La vitesse, la consommation de ton avion et le vent, que tu saisis toi-même</li><li>Pas besoin de SimBrief ni de compte</li></ul><p><a href="app/">Essayer dans le navigateur →</a></p></details>
+      <details name="usage"><summary>Je streame</summary><p>Tu ajoutes l'overlay de vol dans OBS : altitude, trajet et progression s'affichent en direct. Avant l'arrivée, ton chat parie sur ton toucher avec !pari 180, puis la carte d'atterrissage apparaît à l'écran.</p><b>Ce qu'il te faut</b><ul><li>OBS, avec une source Navigateur, sur le même PC que FlightBrief</li><li>Pour que le bot réponde dans le chat : ta propre application Twitch, gratuite, créée avec l'assistant</li><li>Pour les prédictions en points de chaîne : une chaîne Affiliée ou Partenaire</li></ul><p><a href="#twitch">Voir ce que ton chat peut faire →</a></p></details>
     </div>
   </div>
 </section>
@@ -220,73 +203,6 @@
 
     <div class="feature reveal">
       <div class="f-text">
-        <span class="kicker">Pour ton stream</span>
-        <h2>Des overlays à ton image, prêts pour OBS.</h2>
-        <p>Copie un lien, colle-le dans OBS : ta carte de briefing, ta télémétrie en direct et tes alertes apparaissent dans ta scène, et se mettent à jour toutes seules pendant le vol.</p>
-        <ul class="checks">
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="#ffb36b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" stroke-opacity=".3"/><path d="m7.5 12 3 3 6-6"/></svg>Couleurs, polices, disposition et thèmes pour coller à ta chaîne</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="#ffb36b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" stroke-opacity=".3"/><path d="m7.5 12 3 3 6-6"/></svg>Tu choisis les infos affichées : phase, altitude, radio, début de descente, heure d'arrivée…</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="#ffb36b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" stroke-opacity=".3"/><path d="m7.5 12 3 3 6-6"/></svg>Une source « Alertes » : carte d'atterrissage, paris et succès qui s'affichent à l'écran</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="#ffb36b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" stroke-opacity=".3"/><path d="m7.5 12 3 3 6-6"/></svg>Textes libres pour ton Discord ou un partenaire</li>
-        </ul>
-      </div>
-      <div class="f-visual">
-        <div class="halo" style="background:var(--sun);"></div>
-        <div class="frame">
-          <div class="stream" aria-hidden="true">
-            <div class="clouds"></div><div class="wing"></div><span class="rec">● LIVE</span>
-            <div class="ov-card"><div class="t">AFR23F <i>IFR</i></div><div class="r">LFPG<span></span>LFBO</div><small>A320neo · FL350 · ILS 14R</small></div>
-            <div class="ov-bar">
-              <div><small>Phase</small><b class="g">Croisière</b></div>
-              <div><small>Altitude</small><b>35 000 ft</b></div>
-              <div><small>Cap</small><b>196°</b></div>
-              <div><small>Radio</small><b>128.305</b></div>
-              <div><small>Descente</small><b>dans 12 min</b></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="feature rev reveal" id="twitch">
-      <div class="f-text">
-        <span class="kicker">Pour les streamers · ton chat Twitch</span>
-        <h2>Ton chat monte à bord.</h2>
-        <p>Le bot de FlightBrief répond aux questions de tes viewers sur le vol en cours, et lance un pari sur ton atterrissage dès le début de la descente. Celui qui devine le taux au toucher le plus juste gagne, et son nom s'affiche à l'écran.</p>
-        <ul class="checks">
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="#b995ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" stroke-opacity=".3"/><path d="m7.5 12 3 3 6-6"/></svg><span><b>!eta</b>, <b>!route</b>, <b>!metar</b>, <b>!avion</b>, <b>!alt</b>, <b>!landing</b> : les réponses viennent directement de ton vol</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="#b995ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" stroke-opacity=".3"/><path d="m7.5 12 3 3 6-6"/></svg><span>Paris <b>!pari 180</b> ouverts et fermés automatiquement, podium à l'écran et classement des meilleurs parieurs</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="#b995ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" stroke-opacity=".3"/><path d="m7.5 12 3 3 6-6"/></svg>Donne-lui le nom que tu veux. Sans compte connecté, il lit quand même le chat et répond sur l'overlay</li>
-                  <li><svg viewBox="0 0 24 24" fill="none" stroke="#b995ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" stroke-opacity=".3"/><path d="m7.5 12 3 3 6-6"/></svg>À bord : les viewers embarquent, gagnent des miles, tamponnent leur passeport et se font survoler</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="#b995ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" stroke-opacity=".3"/><path d="m7.5 12 3 3 6-6"/></svg>Prédictions Twitch : le chat mise ses points de chaîne sur ton taux de toucher</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="#b995ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" stroke-opacity=".3"/><path d="m7.5 12 3 3 6-6"/></svg>Tu ne streames pas ? Un interrupteur, et toute la partie live disparaît</li>
-        </ul>
-      </div>
-      <div class="f-visual">
-        <div class="halo" style="background:var(--violet);"></div>
-        <div aria-hidden="true">
-          <div class="chatbox">
-            <div class="cb-head">Chat du stream <span>142 spectateurs</span></div>
-            <div class="cb-body">
-              <div class="cb-msg"><b class="c1">Kéro</b> : on arrive quand ? <code>!eta</code></div>
-              <div class="cb-msg"><span class="bdg">BOT</span><b class="bot">FlightBot</b> : [FlightBot] ETA LFBO : 21:47 (dans 38 min) · 212 NM restants · début de descente dans 12 min</div>
-              <div class="cb-msg"><span class="bdg">BOT</span><b class="bot">FlightBot</b> : 🛬 Les paris d'atterrissage sont ouverts ! <code>!pari 180</code></div>
-              <div class="cb-msg"><b class="c2">Viewer42</b> : <code>!pari 150</code></div>
-              <div class="cb-msg"><b class="c3">PiloteDu59</b> : <code>!pari 120</code> il va beurrer 🧈</div>
-              <div class="cb-msg"><b class="c4">Ana</b> : <code>!pari 280</code> lol</div>
-            </div>
-          </div>
-          <div class="bet-pop">
-            <small>Pari gagné !</small>
-            <div class="act">−144 ft/min</div>
-            <div class="pods"><div>🥇<b>Viewer42</b><span>150 · ±6</span></div><div>🥈<b>PiloteDu59</b><span>120 · ±24</span></div><div>🥉<b>Kéro</b><span>180 · ±36</span></div></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="feature reveal">
-      <div class="f-text">
         <span class="kicker">Nouveau · chaque atterrissage</span>
         <h2>Ton toucher, décortiqué.</h2>
         <p>FlightBrief lit la vitesse verticale exacte au moment de l'impact, mesurée par le simulateur, et pas une valeur approchée. Il note ton atterrissage et te le fait revivre en 3D.</p>
@@ -338,12 +254,15 @@
         <ul class="checks">
           <li><svg viewBox="0 0 24 24" fill="none" stroke="#7cc4ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" stroke-opacity=".3"/><path d="m7.5 12 3 3 6-6"/></svg>Relecture de chaque vol : carte, profil d'altitude, point de toucher</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="#7cc4ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" stroke-opacity=".3"/><path d="m7.5 12 3 3 6-6"/></svg>Statistiques : heures, distance, aéroports, appareils préférés</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#7cc4ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" stroke-opacity=".3"/><path d="m7.5 12 3 3 6-6"/></svg>Cette année ou depuis toujours : change de période et compare deux années</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="#7cc4ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" stroke-opacity=".3"/><path d="m7.5 12 3 3 6-6"/></svg>Survole un aéroport pour voir toutes ses liaisons</li>
         </ul>
       </div>
       <div class="f-visual">
         <div class="halo" style="background:var(--sky);"></div>
         <div class="frame"><img src="img/globe.jpg" alt="Le globe de FlightBrief : tous les vols d'un pilote au départ de Paris, à travers l'Europe" loading="lazy" width="1500" height="910"></div>
+        <div class="frame frame-2"><img src="img/app-profil-fr.jpg" alt="Les statistiques du profil : la période Cette année, comparée à l'année précédente" loading="lazy" width="1224" height="789"></div>
+        <p class="demo-note">Statistiques d'un carnet de démonstration.</p>
       </div>
     </div>
 
@@ -433,6 +352,73 @@
       </div>
     </div>
 
+    <div class="feature reveal">
+      <div class="f-text">
+        <span class="kicker">Pour ton stream</span>
+        <h2>Des overlays à ton image, prêts pour OBS.</h2>
+        <p>Copie un lien, colle-le dans OBS : ta carte de briefing, ta télémétrie en direct et tes alertes apparaissent dans ta scène, et se mettent à jour toutes seules pendant le vol.</p>
+        <ul class="checks">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#ffb36b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" stroke-opacity=".3"/><path d="m7.5 12 3 3 6-6"/></svg>Couleurs, polices, disposition et thèmes pour coller à ta chaîne</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#ffb36b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" stroke-opacity=".3"/><path d="m7.5 12 3 3 6-6"/></svg>Tu choisis les infos affichées : phase, altitude, radio, début de descente, heure d'arrivée…</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#ffb36b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" stroke-opacity=".3"/><path d="m7.5 12 3 3 6-6"/></svg>Une source « Alertes » : carte d'atterrissage, paris et succès qui s'affichent à l'écran</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#ffb36b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" stroke-opacity=".3"/><path d="m7.5 12 3 3 6-6"/></svg>Textes libres pour ton Discord ou un partenaire</li>
+        </ul>
+      </div>
+      <div class="f-visual">
+        <div class="halo" style="background:var(--sun);"></div>
+        <div class="frame">
+          <div class="stream" aria-hidden="true">
+            <div class="clouds"></div><div class="wing"></div><span class="rec">● LIVE</span>
+            <div class="ov-card"><div class="t">AFR23F <i>IFR</i></div><div class="r">LFPG<span></span>LFBO</div><small>A320neo · FL350 · ILS 14R</small></div>
+            <div class="ov-bar">
+              <div><small>Phase</small><b class="g">Croisière</b></div>
+              <div><small>Altitude</small><b>35 000 ft</b></div>
+              <div><small>Cap</small><b>196°</b></div>
+              <div><small>Radio</small><b>128.305</b></div>
+              <div><small>Descente</small><b>dans 12 min</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="feature rev reveal" id="twitch">
+      <div class="f-text">
+        <span class="kicker">Pour les streamers · ton chat Twitch</span>
+        <h2>Ton chat monte à bord.</h2>
+        <p>Le bot de FlightBrief répond aux questions de tes viewers sur le vol en cours, et lance un pari sur ton atterrissage dès le début de la descente. Celui qui devine le taux au toucher le plus juste gagne, et son nom s'affiche à l'écran.</p>
+        <ul class="checks">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#b995ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" stroke-opacity=".3"/><path d="m7.5 12 3 3 6-6"/></svg><span><b>!eta</b>, <b>!route</b>, <b>!metar</b>, <b>!avion</b>, <b>!alt</b>, <b>!landing</b> : les réponses viennent directement de ton vol</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#b995ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" stroke-opacity=".3"/><path d="m7.5 12 3 3 6-6"/></svg><span>Paris <b>!pari 180</b> ouverts et fermés automatiquement, podium à l'écran et classement des meilleurs parieurs</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#b995ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" stroke-opacity=".3"/><path d="m7.5 12 3 3 6-6"/></svg>Donne-lui le nom que tu veux. Sans compte connecté, il lit quand même le chat et répond sur l'overlay</li>
+                  <li><svg viewBox="0 0 24 24" fill="none" stroke="#b995ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" stroke-opacity=".3"/><path d="m7.5 12 3 3 6-6"/></svg>À bord : les viewers embarquent, gagnent des miles, tamponnent leur passeport et se font survoler</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#b995ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" stroke-opacity=".3"/><path d="m7.5 12 3 3 6-6"/></svg>Prédictions Twitch : le chat mise ses points de chaîne sur ton taux de toucher</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#b995ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" stroke-opacity=".3"/><path d="m7.5 12 3 3 6-6"/></svg>Tu ne streames pas ? Un interrupteur, et toute la partie live disparaît</li>
+        </ul>
+      </div>
+      <div class="f-visual">
+        <div class="halo" style="background:var(--violet);"></div>
+        <div aria-hidden="true">
+          <div class="chatbox">
+            <div class="cb-head">Chat du stream <span>142 spectateurs</span></div>
+            <div class="cb-body">
+              <div class="cb-msg"><b class="c1">Kéro</b> : on arrive quand ? <code>!eta</code></div>
+              <div class="cb-msg"><span class="bdg">BOT</span><b class="bot">FlightBot</b> : [FlightBot] ETA LFBO : 21:47 (dans 38 min) · 212 NM restants · début de descente dans 12 min</div>
+              <div class="cb-msg"><span class="bdg">BOT</span><b class="bot">FlightBot</b> : 🛬 Les paris d'atterrissage sont ouverts ! <code>!pari 180</code></div>
+              <div class="cb-msg"><b class="c2">Viewer42</b> : <code>!pari 150</code></div>
+              <div class="cb-msg"><b class="c3">PiloteDu59</b> : <code>!pari 120</code> il va beurrer 🧈</div>
+              <div class="cb-msg"><b class="c4">Ana</b> : <code>!pari 280</code> lol</div>
+            </div>
+          </div>
+          <div class="bet-pop">
+            <small>Pari gagné !</small>
+            <div class="act">−144 ft/min</div>
+            <div class="pods"><div>🥇<b>Viewer42</b><span>150 · ±6</span></div><div>🥈<b>PiloteDu59</b><span>120 · ±24</span></div><div>🥉<b>Kéro</b><span>180 · ±36</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
   </div>
 </section>
 
@@ -441,14 +427,40 @@
   <div class="wrap">
     <div class="sec-head reveal">
       <span class="kicker">Quoi de neuf</span>
-      <h2 style="margin-top:12px;" id="newsTitle">La version 2.1.0, en bref.</h2>
+      <h2 style="margin-top:12px;" id="newsTitle">La version 2.5.0, en bref.</h2>
       <p class="lead">Des nouveautés nées de vos idées en live.</p>
     </div>
     <div class="news three" id="newsGrid">
-      <div class="news-item reveal"><div class="ni" style="background:rgba(233,139,192,.16);">🎉</div><div><b>Events VATSIM et IVAO</b><p>Liste filtrable et fiche détaillée dans Outils, terrains en surbrillance sur la carte du Briefing, alerte quand ton départ ou ton arrivée accueille un event</p></div></div>
-      <div class="news-item reveal"><div class="ni" style="background:rgba(124,196,255,.16);">🧭</div><div><b>Carrière repensée</b><p>Bouton « + » (Nouvelle carrière / Nouveau tour), saisie dans des fenêtres, étapes ligne par ligne ou en collant la liste des aéroports</p></div></div>
-      <div class="news-item reveal"><div class="ni" style="background:rgba(79,227,166,.14);">🛬</div><div><b>Atterrissage</b><p>Assiette (pitch) et angle de crabe au toucher</p></div></div>
+      <div class="news-item reveal"><div class="ni" style="background:rgba(233,139,192,.16);">✈️</div><div><b>X-Plane 11 et 12</b><p>Tracker, rapport de vol, atterrissage mesuré, copilote vocal — rien à installer dans X-Plane (Admin → Simulateur)</p></div></div>
+      <div class="news-item reveal"><div class="ni" style="background:rgba(124,196,255,.16);">📷</div><div><b>Nouvel onglet Screens</b><p>Toutes tes captures, ajout d'images, rattachement à un vol</p></div></div>
+      <div class="news-item reveal"><div class="ni" style="background:rgba(79,227,166,.14);">🎨</div><div><b>Retouche photo dans l'appli</b><p>Filtres, recadrage, exposition, contraste, saturation, température, ombres, vignettage (image d'origine toujours gardée)</p></div></div>
     </div>
+    <p class="news-all"><a id="newsAll" href="https://github.com/LLCenLive/FlightBrief/releases">Toutes les nouveautés de cette version →</a></p>
+  </div>
+</section>
+
+<!-- ================= PLATEFORMES ================= -->
+<section id="plateformes" style="padding-top:40px;">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">Compatibilité</span>
+      <h2 style="margin-top:12px;">Où marche quoi ?</h2>
+      <p class="lead">L'appli Windows fait tout. Les autres écrans la complètent.</p>
+    </div>
+    <div class="plat-scroll reveal" tabindex="0" role="region" aria-label="Tableau de compatibilité">
+    <table class="plat">
+      <thead><tr><th></th><th scope="col">Appli Windows</th><th scope="col">Navigateur</th><th scope="col">Téléphone ou tablette, même Wi-Fi</th><th scope="col">Téléphone, hors ligne</th><th scope="col">EFB dans MSFS 2024</th></tr></thead>
+      <tbody>
+<tr><th scope="row">Préparer un vol</th><td class="y">✓</td><td class="y">✓</td><td>Consultation</td><td class="n">—</td><td>Consultation</td></tr>
+<tr><th scope="row">Suivre le vol en direct</th><td class="y">✓</td><td class="n">—</td><td class="y">✓</td><td class="n">—</td><td class="y">✓</td></tr>
+<tr><th scope="row">Carnet de vol</th><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td>Consultation</td><td>Consultation</td></tr>
+<tr><th scope="row">Overlays OBS et bot Twitch</th><td class="y">✓</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td>Contrôle</td></tr>
+<tr><th scope="row">A besoin du PC allumé</th><td>—</td><td>Non</td><td>Oui</td><td>Non</td><td>Oui</td></tr>
+<tr><th scope="row">Où sont les données</th><td>Fichier sur ton PC</td><td>Dans ce navigateur</td><td>Copie de ton PC</td><td>Dernière copie reçue</td><td>Lues sur ton PC</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="plat-note reveal"><b>Simulateurs :</b> Microsoft Flight Simulator 2020 et 2024 (SimConnect), X-Plane 11 et 12 (réseau local, sans plugin). Certains avions add-ons ne transmettent pas tous leurs systèmes : un rappel peut alors rester muet. Entre l'appli et le navigateur, tes données se transfèrent par un fichier (Réglages → Données). FlightBrief sert à la simulation uniquement, jamais à la navigation réelle.</p>
   </div>
 </section>
 
@@ -459,17 +471,18 @@
       <span class="kicker" style="color:#ffd3a8;">Prêt au décollage ?</span>
       <h2>Télécharge FlightBrief.</h2>
       <p class="lead">Un seul fichier, gratuit, pour Windows 10 et 11.</p>
-      <a class="btn btn-main" id="dlBtn" href="#">
+      <a class="btn btn-main" id="dlBtn" href="https://github.com/LLCenLive/FlightBrief/releases">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
         <span id="dlBtnText">Télécharger pour Windows</span>
       </a>
-      <div class="dl-meta" id="dlMeta">Recherche de la dernière version…</div>
+      <div class="dl-meta" id="dlMeta">Windows 10 et 11</div>
+      <div class="dl-hash hidden" id="dlHash">SHA-256 <code id="dlSha" data-no-i18n></code></div>
       <div class="dl-steps">
         <div class="dl-step"><span class="n">1</span><b>Télécharge</b><p>Le fichier <span id="dlName">FlightBrief-Setup.exe</span> — c'est le seul dont tu as besoin.</p></div>
-        <div class="dl-step"><span class="n">2</span><b>Double-clique</b><p>Si Windows affiche « Windows a protégé votre ordinateur » : <i>Informations complémentaires</i> → <i>Exécuter quand même</i>.</p></div>
+        <div class="dl-step"><span class="n">2</span><b>Double-clique</b><p>L'installeur n'est pas signé : Windows peut afficher « Éditeur inconnu ». <a href="#faq-signature">Vérifie le fichier</a> avant de continuer.</p></div>
         <div class="dl-step"><span class="n">3</span><b>C'est parti</b><p>FlightBrief s'installe et se lance tout seul. Les mises à jour suivantes s'installent ensuite en un clic depuis l'appli, et tes vols sont conservés.</p></div>
       </div>
-      <div class="dl-foot">Notes de version et anciennes versions sur <a id="releasesLink" href="#" target="_blank" rel="noopener">GitHub</a>.</div>
+      <div class="dl-foot">Notes de version et anciennes versions sur <a id="releasesLink" href="https://github.com/LLCenLive/FlightBrief/releases" target="_blank" rel="noopener">GitHub</a>.</div>
     </div>
   </div>
 </section>
@@ -487,14 +500,14 @@
       <details><summary>Je peux récupérer mon historique d'un autre outil ?</summary><p>Oui : Logbook → « Importer un historique ». Exporte tes vols en CSV depuis Little Navmap, Volanta ou un tableur ; FlightBrief reconnaît les colonnes tout seul et ne crée pas de doublons.</p></details>
       <details><summary>Ça marche avec mon Stream Deck ?</summary><p>Oui, Stream Deck classique, XL, Mini et Stream Deck + (molettes et écran tactile). Profil → Stream Deck → « Installer le plugin » : il s'installe en un clic, déjà appairé avec ton PC.</p></details>
       <details><summary>C'est vraiment gratuit ?</summary><p>Oui, et ça le restera : pas de version payante, pas d'abonnement, pas de publicité. FlightBrief est un projet perso partagé avec la communauté, sous licence libre MIT.</p></details>
-      <details><summary>Où vont mes données ?</summary><p>Nulle part : tout est enregistré dans un fichier sur ton PC, avec une sauvegarde automatique par jour. Il n'y a pas de compte à créer et rien n'est envoyé sur Internet. Même l'appli mobile se synchronise directement avec ton PC, par ton Wi-Fi.</p></details>
+      <details><summary>Où vont mes données ?</summary><p>Sur PC, ton carnet est enregistré localement, avec une sauvegarde automatique par jour. Il n'y a pas de compte FlightBrief. Les fonctions connectées interrogent les services concernés, et tu choisis les options de partage :</p><ul><li><b>Dès que tu t'en sers :</b> fond de carte (CARTO), météo (NOAA, MET Norway, VATSIM), ATC et events (VATSIM, IVAO), nouvelles versions (GitHub).</li><li><b>Avec ton pseudo ou ton identifiant :</b> SimBrief pour importer ton plan, VATSIM ou IVAO pour ton historique, Twitch si tu connectes le bot.</li><li><b>Seulement si tu publies :</b> captures et cartes d'atterrissage sur Discord (à la main, ou automatiquement si tu l'actives ; ça se coupe dans Réglages → Application), carnet public sur ton propre GitHub.</li></ul><p>La version web garde tout dans ton navigateur : effacer les données de navigation efface ton carnet. Exporte-le avant, depuis Réglages → Données.</p></details>
       <details><summary>Le bot Twitch a besoin de mon mot de passe ?</summary><p>Non. Pour qu'il lise ton chat, il suffit d'indiquer le nom de ta chaîne. Pour qu'il y réponde, tu déclares une fois ta propre application Twitch (un assistant te guide, 2 minutes), puis tu connectes un compte (le tien ou un compte créé pour le bot) sur la page officielle de Twitch, avec un simple code. FlightBrief ne voit jamais ton mot de passe, et l'accès est gardé chiffré sur ton PC.</p></details>
       <details><summary>Comment marchent les paris d'atterrissage ?</summary><p>Au début de ta descente, le bot annonce les paris. Tes viewers tapent <b>!pari</b> suivi d'un taux en ft/min (par exemple !pari 180). Les paris se ferment en courte finale, et au toucher le plus proche du taux réel gagne : son nom s'affiche à l'écran et il grimpe au classement. Tout se règle dans l'onglet Twitch.</p></details>
-      <details><summary>Windows affiche un avertissement, c'est normal ?</summary><p>Oui. L'installeur n'est pas signé (un certificat de signature coûte plusieurs centaines d'euros par an), alors Windows SmartScreen demande une confirmation la première fois. Clique sur « Informations complémentaires », puis sur « Exécuter quand même ». Le code est public sur GitHub si tu veux vérifier ce qu'il fait.</p></details>
+      <details id="faq-signature"><summary>Windows affiche un avertissement, c'est normal ?</summary><p>L'installeur n'est pas signé (un certificat coûte plusieurs centaines d'euros par an), donc Windows indique « Éditeur inconnu ». Télécharge-le uniquement depuis cette page ou depuis les versions GitHub du projet, puis compare son empreinte SHA-256 avec celle affichée sous le bouton de téléchargement. Dans PowerShell :</p><p><code data-no-i18n>Get-FileHash .\FlightBrief-Setup*.exe</code></p><p>Si les deux empreintes sont identiques, le fichier est bien celui publié et tu peux choisir de l'exécuter (« Informations complémentaires »). Sinon, supprime-le. Le code est public sur GitHub.</p></details>
       <details><summary>Quels simulateurs sont compatibles ?</summary><p>Le suivi en direct fonctionne avec Microsoft Flight Simulator (2020 et 2024) via SimConnect, et avec X-Plane 11 et 12, sans plugin à installer. Le briefing, le logbook, la carrière, l'ATC VATSIM / IVAO et les overlays fonctionnent sans simulateur.</p></details>
-      <details><summary>Comment installer l'appli sur mon téléphone ?</summary><p>Dans FlightBrief, onglet Admin → Application mobile : active l'accès et scanne le QR code. Une page te guide pas à pas (une seule fois), puis tu ajoutes l'appli à ton écran d'accueil. Elle marche sur iPhone et Android.</p></details>
+      <details><summary>Comment installer l'appli sur mon téléphone ?</summary><p>Dans FlightBrief, onglet Réglages → Application mobile : active l'accès et scanne le QR code. Une page te guide pas à pas (une seule fois), puis tu ajoutes l'appli à ton écran d'accueil. Elle marche sur iPhone et Android.</p></details>
       <details><summary>L'appli mobile marche sans mon PC ?</summary><p>Oui pour consulter : ton logbook, tes carrières, tes tours et ton hangar restent disponibles partout, même en mode avion. Pour les mettre à jour, ou pour suivre un vol en direct, ton téléphone doit être sur le même Wi-Fi que ton PC, avec FlightBrief ouvert.</p></details>
-      <details><summary>Et sur Mac ou Linux ?</summary><p>FlightBrief est distribué pour Windows. Sur Mac ou Linux, tu peux le lancer depuis le <a id="srcLink" href="#" target="_blank" rel="noopener" style="color:var(--sun);">code source</a> : le suivi de vol en direct y fonctionne avec X-Plane (Microsoft Flight Simulator n'existe que sur Windows).</p></details>
+      <details><summary>Et sur Mac ou Linux ?</summary><p>FlightBrief est distribué pour Windows. Sur Mac ou Linux, tu peux le lancer depuis le <a id="srcLink" href="https://github.com/LLCenLive/FlightBrief" target="_blank" rel="noopener" style="color:var(--sun);">code source</a> : le suivi de vol en direct y fonctionne avec X-Plane (Microsoft Flight Simulator n'existe que sur Windows).</p></details>
     </div>
   </div>
 </section>
@@ -507,7 +520,7 @@
         <span class="kicker">Le mot du créateur</span>
         <h2>Fait par un streamer, pour tous les simmers.</h2>
         <p>Salut, moi c'est Lucas ! Je ne suis pas développeur de métier : j'ai construit FlightBrief <strong>en vibe codant avec Claude</strong>, l'IA d'Anthropic, parce que j'en avais besoin pour mes propres lives. Beaucoup de fonctionnalités sont nées d'idées lancées par le chat.</p>
-        <p>Une idée, un bug ? Ouvre une <a id="issuesLink" href="#" target="_blank" rel="noopener" style="color:var(--sun);">issue sur GitHub</a>, ou viens m'en parler directement en live.</p>
+        <p>Une idée, un bug ? Ouvre une <a id="issuesLink" href="https://github.com/LLCenLive/FlightBrief/issues" target="_blank" rel="noopener" style="color:var(--sun);">issue sur GitHub</a>, ou viens m'en parler directement en live.</p>
         <a class="twitch" href="https://www.twitch.tv/LLCenLive" target="_blank" rel="noopener">
           <span class="tw"><svg viewBox="0 0 24 24"><path d="M4.3 3 3 6.4V20h4.6v2.5h2.6L12.7 20h3.7l5-5V3H4.3zm15.4 11.1-2.9 2.9h-4.6l-2.5 2.5V17H6V4.7h13.7v9.4zM17 7.7v5.1h-1.7V7.7H17zm-4.6 0v5.1h-1.7V7.7h1.7z"/></svg></span>
           <span><b>twitch.tv/LLCenLive</b><span>Viens voler avec nous en live →</span></span>
@@ -515,7 +528,7 @@
       </div>
       <div class="promises">
         <div class="promise"><b>Gratuit</b><span>Aujourd'hui et pour toujours.</span></div>
-        <div class="promise"><b>Zéro collecte</b><span>Aucune donnée envoyée sur Internet.</span></div>
+        <div class="promise"><b>Zéro collecte</b><span>FlightBrief n'a pas de serveur et ne reçoit rien.</span></div>
         <div class="promise"><b>Zéro pub</b><span>Pas de tracking, pas de revente.</span></div>
         <div class="promise"><b>Open source</b><span>Code public, licence MIT.</span></div>
       </div>
@@ -525,14 +538,15 @@
 
 <footer>
   <div class="wrap">
-    <a class="brand" href="#top"><img src="icon.png" alt="" style="width:26px;height:26px;border-radius:8px;"> FlightBrief</a>
+    <a class="brand" href="#top"><img src="icon-192.png" alt="" style="width:26px;height:26px;border-radius:8px;"> FlightBrief</a>
     <div class="fl">
       <a href="#telecharger">Télécharger</a>
-      <a id="repoLink" href="#" target="_blank" rel="noopener">Code source</a>
-      <a id="issuesLinkFooter" href="#" target="_blank" rel="noopener">Signaler un problème</a>
+      <a href="app/">Version web</a>
+      <a id="repoLink" href="https://github.com/LLCenLive/FlightBrief" target="_blank" rel="noopener">Code source</a>
+      <a id="issuesLinkFooter" href="https://github.com/LLCenLive/FlightBrief/issues" target="_blank" rel="noopener">Signaler un problème</a>
       <a href="https://www.twitch.tv/LLCenLive" target="_blank" rel="noopener">Twitch</a>
     </div>
-    <small>Licence MIT · Non affilié à Microsoft ni à Asobo Studio.</small>
+    <small>Licence MIT · Simulation uniquement · Non affilié à Microsoft, Asobo Studio ni Laminar Research.</small>
   </div>
 </footer>
 
@@ -541,10 +555,14 @@ const REPO_OWNER = 'LLCenLive';
 const REPO_NAME  = 'FlightBrief';
 const REPO_URL = `https://github.com/${REPO_OWNER}/${REPO_NAME}`;
 const $ = id => document.getElementById(id);
-$('repoLink').href = REPO_URL;
-$('srcLink').href = REPO_URL;
-['issuesLink','issuesLinkFooter'].forEach(id => $(id).href = `${REPO_URL}/issues`);
-$('releasesLink').href = `${REPO_URL}/releases`;
+
+// Menu du téléphone
+const menu = $('navMenu'), links = $('navLinks');
+const toggleMenu = open => { links.classList.toggle('open', open); menu.setAttribute('aria-expanded', open); };
+menu.addEventListener('click', () => toggleMenu(!links.classList.contains('open')));
+links.addEventListener('click', e => { if(e.target.closest('a')) toggleMenu(false); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && links.classList.contains('open')){ toggleMenu(false); menu.focus(); } });
+document.addEventListener('click', e => { if(!e.target.closest('#nav')) toggleMenu(false); });
 
 // Navigation plus opaque après le haut de page
 const nav = $('nav');
@@ -565,7 +583,7 @@ function fmtSize(b){ return b ? Math.round(b / 1048576) + (document.documentElem
 function fmtDate(iso){ return iso ? new Date(iso).toLocaleDateString(document.documentElement.lang, { day:'numeric', month:'long', year:'numeric' }) : ''; }
 // « Quoi de neuf » synchronisé avec la dernière Release GitHub : chaque ligne des notes de
 // version au format « 🛩️ Titre : description » devient une carte. Si les notes ne suivent pas
-// ce format (ou si l'API GitHub ne répond pas), les cartes écrites en dur ci-dessus restent.
+// ce format (ou si l'API GitHub ne répond pas), les cartes écrites par scripts/build-docs.js restent.
 const NEWS_TINTS = ['rgba(233,139,192,.16)','rgba(124,196,255,.16)','rgba(79,227,166,.14)','rgba(255,179,107,.16)','rgba(142,125,255,.18)','rgba(255,127,110,.16)'];
 function escHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function parseReleaseNotes(body){
@@ -601,29 +619,36 @@ function renderNews(release){
     return;
   }
   const lowerFirst = s => s.replace(/^\p{Lu}(?=\p{Ll})/u, c => c.toLowerCase()); // « Events VATSIM » → « events VATSIM »
-  $('newsGrid').innerHTML = items.map((it, i) => `<div class="news-item reveal in"><div class="ni" style="background:${NEWS_TINTS[i % NEWS_TINTS.length]};">${escHtml(it.icon)}</div><div><b>${escHtml(it.title)}</b><p>${escHtml(it.text)}</p></div></div>`).join('');
+  if(release.html_url) $('newsAll').href = release.html_url;
+  $('newsGrid').innerHTML = items.slice(0, 3).map((it, i) => `<div class="news-item reveal in"><div class="ni" style="background:${NEWS_TINTS[i % NEWS_TINTS.length]};">${escHtml(it.icon)}</div><div><b>${escHtml(it.title)}</b><p>${escHtml(it.text)}</p></div></div>`).join('');
   $('newsTitle').textContent = T(`La version ${v}, en bref.`);
   $('pillNew').innerHTML = `<b>${escHtml(T('Nouveau'))}</b> v${escHtml(v)} · ${escHtml(items.slice(0, 3).map(x => lowerFirst(x.title)).join(', '))} →`;
+}
+// Une seule version pour le badge, les nouveautés et le bouton : la plus récente qui a un installeur.
+function pickRelease(list){
+  for(const release of (list || []).filter(r => !r.draft && !r.prerelease)){
+    const exes = (release.assets || []).filter(a => /\.exe$/i.test(a.name));
+    const asset = exes.find(a => /setup/i.test(a.name)) || exes[0];
+    if(asset) return { release, asset };
+  }
+  return null;
 }
 (async function loadRelease(){
   try{
     const res = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases?per_page=15`);
     if(!res.ok) throw new Error('api');
-    const releases = (await res.json()).filter(r => !r.draft && !r.prerelease);
-    try{ renderNews(releases[0]); }catch(err){ /* on garde les nouveautés écrites en dur */ }
-    let release = null, asset = null;
-    for(const r of releases){
-      const exes = (r.assets || []).filter(a => /\.exe$/i.test(a.name));
-      const pick = exes.find(a => /setup/i.test(a.name)) || exes[0];
-      if(pick){ release = r; asset = pick; break; }
-    }
-    if(!asset) throw new Error('noexe');
+    const found = pickRelease(await res.json());
+    if(!found) throw new Error('noexe');
+    const { release, asset } = found;
+    try{ renderNews(release); }catch(err){ /* on garde les nouveautés écrites en dur */ }
     const url = asset.browser_download_url;
     $('dlBtn').href = url; $('heroDl').href = url;
     $('dlBtnText').textContent = `Télécharger FlightBrief ${release.tag_name}`;
     $('heroDlSub').textContent = `Gratuit · ${release.tag_name} · ${fmtSize(asset.size)}`;
     $('dlMeta').textContent = [`Version ${release.tag_name.replace(/^v/, '')}`, fmtSize(asset.size), fmtDate(release.published_at)].filter(Boolean).join(' · ');
     $('dlName').textContent = asset.name;
+    const sha = /^sha256:([0-9a-f]{64})$/i.exec(asset.digest || ''); // empreinte calculée par GitHub
+    if(sha){ $('dlSha').textContent = sha[1]; $('dlHash').classList.remove('hidden'); }
   }catch(e){
     $('dlBtn').href = `${REPO_URL}/releases`;
     $('heroDl').href = '#telecharger';

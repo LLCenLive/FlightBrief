@@ -360,3 +360,23 @@ body.six-tabs .tabbar button svg{width:21px; height:21px;}
 .vw-stage img{max-width:100%; max-height:100%; object-fit:contain;}
 .vw-nav{position:absolute; top:50%; transform:translateY(-50%); width:44px; height:64px; border:0; background:rgba(255,255,255,.08); font-size:30px; color:var(--text);}
 .vw-nav.prev{left:0; border-radius:0 12px 12px 0;} .vw-nav.next{right:0; border-radius:12px 0 0 12px;}
+
+/* v2.6 — bloc-notes manuscrit */
+.pad-tools{display:flex; gap:8px; margin-bottom:10px;} .pad-tools button,.pad-open{background:var(--panel); color:var(--text); border:1px solid var(--hairline); border-radius:10px; min-height:46px; padding:0 18px; font:600 15px var(--font-display);} .pad-open{width:100%; margin:14px 0;}
+#pad{display:block; width:100%; background:#0d1217; border:1px solid var(--hairline); border-radius:12px; touch-action:none;}
+
+/* ---------- v2.6 — mode nuit ---------- */
+.night-btn{flex:none; width:44px; height:44px; margin:-6px 0; border:0; background:none; color:var(--text-2); display:grid; place-items:center;}
+.night-btn svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linejoin:round;}
+.night-btn[aria-pressed=true]{color:var(--vfr);} .night-btn[aria-pressed=true] svg{fill:currentColor;}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--ifr); outline-offset:2px;}
+.night{--bg:#060202; --panel:#110605; --panel-2:#190a08; --hairline:rgba(255,120,90,.14); --text:#e08a72; --text-2:#a85f4d; --phosphor:#d9714f; --vfr:#d98a3a; --ifr:#c9745e; --danger:#ff5a4a;}
+.night .appbar,.night .tabbar{background:#0b0403;}
+.night .leaflet-tile-pane{filter:brightness(.55) sepia(1) hue-rotate(-30deg);}
+.night img:not(.leaflet-tile),.night canvas{filter:brightness(.6);}
+@media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important;} }
+
+/* ---------- v2.6 — veille long-courrier ---------- */
+.watch-card{display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; padding:12px 14px; margin-bottom:12px; border:1px solid var(--hairline); border-radius:14px; background:var(--panel);}
+.watch-card.alert{border-color:var(--vfr);} .watch-card.alert b{font-size:18px; color:var(--vfr);}
+.watch-card button{margin-left:auto; min-height:52px; padding:0 24px; border:0; border-radius:12px; background:var(--vfr); color:#0a0d11; font-weight:700;}
